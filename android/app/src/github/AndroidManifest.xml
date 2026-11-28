@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GitHub 판에만 더하는 권한: 앱이 받은 새 APK의 설치 화면을 띄우기(AppUpdatePlugin.java). 플레이 스토어 판에는 없다 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+</manifest>

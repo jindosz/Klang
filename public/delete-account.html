@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Klang 계정 삭제</title>
+<meta name="description" content="Klang 계정과 서버에 저장된 데이터를 지우는 방법" />
+<link rel="icon" href="favicon.ico" />
+<style>
+  :root { color-scheme: light dark; --bg: #f4f4f7; --card: #fff; --text: #1d1b22; --muted: #6b6676; --accent: #1c68c9; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #111114; --card: #1d1d22; --text: #ecebf0; --muted: #a8a4b3; --accent: #6aa8f5; } }
+  body { margin: 0; background: var(--bg); color: var(--text); word-break: keep-all; overflow-wrap: anywhere; font: 16px/1.7 system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+  section { background: var(--card); border-radius: 22px; padding: 4px 20px 12px; margin: 14px 0; }
+  h1 { font-size: 26px; margin: 8px 0 4px; }
+  h2 { font-size: 18px; margin: 18px 0 6px; }
+  p, li { margin: 6px 0; }
+  ol, ul { padding-left: 22px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Klang 계정 삭제</h1>
+  <p class="muted">계정을 지우면 서버에 저장된 내 데이터와 계정이 모두 지워지고, 되돌릴 수 없어요.</p>
+
+  <section>
+    <h2>앱에서 지우기</h2>
+    <ol>
+      <li>Klang 앱을 열고 <b>설정</b>(톱니바퀴)을 눌러요.</li>
+      <li>맨 위 <b>계정</b>을 눌러요.</li>
+      <li>아래쪽 <b>[계정 삭제]</b>를 누르고 확인해요.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>앱 없이 지우기(웹)</h2>
+    <p>앱을 이미 지웠다면 웹 앱에서 같은 방법으로 지울 수 있어요.</p>
+    <ol>
+      <li><a href="./">Klang 웹 앱</a>(jindosz.github.io/audio-gear)을 열어요.</li>
+      <li><b>설정 → 계정</b>에서 같은 이메일로 로그인해요.</li>
+      <li><b>[계정 삭제]</b>를 누르고 확인해요.</li>
+    </ol>
+    <p>비밀번호를 잊었다면 로그인 화면의 비밀번호 재설정 메일로 바꾼 뒤 지우면 돼요. 로그인이 안 되는 등 직접 지울 수 없으면 <a href="https://github.com/jindosz/audio-gear/issues" rel="noreferrer">GitHub 이슈</a>로 요청해 주세요(이슈에는 이메일 같은 개인정보를 적지 마세요. 확인 방법을 따로 안내해 드려요).</p>
+  </section>
+
+  <section>
+    <h2>지워지는 것과 남는 것</h2>
+    <ul>
+      <li><b>바로 지워짐</b>: 서버의 동기화 데이터(기기 목록, 측정치, 내 타깃, 비교 탭, 저장한 EQ, 내 귀 설정)와 로그인 계정(이메일)</li>
+      <li><b>남음</b>: 각 기기 안에 저장된 데이터. 앱을 지우거나 브라우저의 사이트 데이터를 지우면 사라져요.</li>
+      <li>따로 보관하는 백업 사본은 없어요. 자세한 내용은 <a href="privacy.html">개인정보처리방침</a>을 보세요.</li>
+    </ul>
+  </section>
+
+  <section lang="en">
+    <h2>Delete your account (English)</h2>
+    <p>In the Klang app or the <a href="./">web app</a>, open Settings → Account, sign in if needed, and tap <b>Delete account</b>. This permanently deletes all your synced data on the server (devices, measurements, custom targets, comparison tabs, EQ presets, hearing settings) and then your account. Data stored locally on each device stays until you uninstall the app or clear site data. If you can't sign in, open a <a href="https://github.com/jindosz/audio-gear/issues" rel="noreferrer">GitHub issue</a> (don't include personal info there).</p>
+  </section>
+</main>
+</body>
+</html>

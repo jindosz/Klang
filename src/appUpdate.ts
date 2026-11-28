@@ -6,7 +6,7 @@
 import { App } from '@capacitor/app'
 import { registerPlugin, type PluginListenerHandle } from '@capacitor/core'
 import { findUpdate, shouldCheck, type ReleaseInfo, type UpdateInfo } from './appUpdateCheck'
-import { currentBuildNumber } from './buildInfo'
+import { currentBuildNumber, STORE_BUILD } from './buildInfo'
 import { askConfirm } from './confirm'
 import { readPref, writePref } from './localPrefs'
 import { isAndroidApp } from './platform'
@@ -63,7 +63,8 @@ interface CheckOptions {
 }
 
 export async function checkForUpdate({ force = false, manual = false }: CheckOptions = {}): Promise<void> {
-  if (!isAndroidApp()) return
+  // 스토어 판은 업데이트를 스토어가 한다
+  if (!isAndroidApp() || STORE_BUILD) return
   if (busy) {
     // 앱을 열 때 하는 자동 확인이 아직 도는 중: 눌렀는데 아무 반응이 없으면 안 되니 알려 준다
     if (manual) showToast('업데이트를 확인하는 중이에요')
@@ -143,7 +144,7 @@ async function install(update: UpdateInfo): Promise<void> {
  * - 인터넷이 끊겼다가 다시 연결되면 확인
  */
 export function setupAutoUpdate(): () => void {
-  if (!isAndroidApp()) return () => {}
+  if (!isAndroidApp() || STORE_BUILD) return () => {}
   void checkForUpdate({ force: true })
 
   const onOnline = () => void checkForUpdate()

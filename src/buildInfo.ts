@@ -5,10 +5,16 @@ import { isAndroidApp } from './platform'
 const buildNumber: string | undefined = import.meta.env.VITE_BUILD_NUMBER
 const commit: string | undefined = import.meta.env.VITE_COMMIT
 
+/**
+ * 구글 플레이 스토어 판인지(CI가 스토어용 AAB를 만들 때 VITE_DIST=play로 웹을 다시 빌드한다).
+ * 스토어 판은 업데이트를 스토어가 하므로 GitHub 자체 업데이트(appUpdate.ts)와 그 설정 줄을 끈다
+ */
+export const STORE_BUILD: boolean = import.meta.env.VITE_DIST === 'play'
+
 /** 설정 화면에 보여줄 버전 문구. 예: "안드로이드 앱 0.1.5 (빌드 5) · 커밋 2e6e48c" */
 export function buildLabel(): string {
   if (!buildNumber) return '개발 중(빌드 번호 없음)'
-  const kind = isAndroidApp() ? `안드로이드 앱 0.1.${buildNumber} (빌드 ${buildNumber})` : `웹 (빌드 ${buildNumber})`
+  const kind = isAndroidApp() ? `안드로이드 앱${STORE_BUILD ? '(스토어)' : ''} 0.1.${buildNumber} (빌드 ${buildNumber})` : `웹 (빌드 ${buildNumber})`
   return commit ? `${kind} · 커밋 ${commit.slice(0, 7)}` : kind
 }
 

@@ -12,7 +12,7 @@ import { setSoundTagsEnabled, useSoundTagsEnabled } from '../useSoundTagger'
 import { Help } from './Help'
 import { isAndroidApp, saveTextFile } from '../platform'
 import { checkForUpdate, PREVIEW_UPDATES_KEY, previewUpdatesOn } from '../appUpdate'
-import { buildLabel } from '../buildInfo'
+import { buildLabel, STORE_BUILD } from '../buildInfo'
 import { ChevronRightIcon } from './Icons'
 import { SegmentedGroup } from './SegmentedGroup'
 import { askChoice, askConfirm } from '../confirm'
@@ -66,15 +66,20 @@ export function SettingsDialog({ open, onClose }: Props) {
           <CleanupRow />
           {/* 저장 공간 영구 보존은 브라우저 이야기라 안드로이드 앱에서는 숨긴다(앱 데이터는 앱을 지우기 전까지 남음) */}
           {!isAndroidApp() && <StorageRow />}
-          {isAndroidApp() && <PreviewUpdateRow />}
+          {isAndroidApp() && !STORE_BUILD && <PreviewUpdateRow />}
         </details>
-        {/* 안드로이드 앱: 새 정식 버전이 있는지 바로 확인(평소에는 앱을 열 때 자동으로 확인) */}
-        {isAndroidApp() && (
+        {/* 안드로이드 앱: 새 정식 버전이 있는지 바로 확인(평소에는 앱을 열 때 자동으로 확인). 스토어 판은 스토어가 업데이트 */}
+        {isAndroidApp() && !STORE_BUILD && (
           <button type="button" className="settings-row settings-link" onClick={() => checkForUpdate({ force: true, manual: true })}>
             <span>업데이트 확인</span>
             <ChevronRightIcon />
           </button>
         )}
+        {/* 개인정보처리방침(플레이 스토어는 앱 안에도 링크를 요구). 앱 안에서도 웹 사이트 주소로 열리게 전체 주소 */}
+        <a className="settings-row settings-link" href="https://jindosz.github.io/audio-gear/privacy.html" target="_blank" rel="noreferrer">
+          <span>개인정보처리방침</span>
+          <ChevronRightIcon />
+        </a>
         {/* 지금 쓰는 앱이 몇 번째 빌드인지(업데이트가 됐는지 확인용) */}
         <p className="settings-version">Klang · {buildLabel()}</p>
       </div>

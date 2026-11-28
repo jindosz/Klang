@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Klang 개인정보처리방침</title>
+<meta name="description" content="Klang 앱이 어떤 정보를 어디에 저장하고 어떻게 지우는지" />
+<link rel="icon" href="favicon.ico" />
+<style>
+  :root { color-scheme: light dark; --bg: #f4f4f7; --card: #fff; --text: #1d1b22; --muted: #6b6676; --accent: #1c68c9; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #111114; --card: #1d1d22; --text: #ecebf0; --muted: #a8a4b3; --accent: #6aa8f5; } }
+  body { margin: 0; background: var(--bg); color: var(--text); word-break: keep-all; overflow-wrap: anywhere; font: 16px/1.7 system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+  section { background: var(--card); border-radius: 22px; padding: 4px 20px 12px; margin: 14px 0; }
+  h1 { font-size: 26px; margin: 8px 0 4px; }
+  h2 { font-size: 18px; margin: 18px 0 6px; }
+  p, li { margin: 6px 0; }
+  ul { padding-left: 20px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  a { color: var(--accent); }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  td, th { text-align: left; vertical-align: top; padding: 6px 8px 6px 0; border-bottom: 1px solid color-mix(in srgb, var(--muted) 25%, transparent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Klang 개인정보처리방침</h1>
+  <p class="muted">시행일: 2026년 11월 28일 · 적용 대상: Klang 웹 앱(jindosz.github.io/audio-gear)과 안드로이드 앱</p>
+
+  <section>
+    <h2>한눈에 보기</h2>
+    <ul>
+      <li>Klang은 <b>로그인 없이</b> 쓸 수 있고, 그때는 모든 데이터가 <b>내 기기 안에만</b> 저장돼요.</li>
+      <li>계정을 만들면 PC와 폰을 맞추기 위해 <b>이메일과 내가 저장한 데이터</b>를 서버(Google Firebase)에 저장해요.</li>
+      <li><b>광고와 사용 분석 도구는 쓰지 않아요.</b> 정보를 팔거나 다른 곳에 넘기지 않아요.</li>
+      <li>언제든 앱의 <b>설정 → 계정 → 계정 삭제</b>로 서버의 데이터와 계정을 지울 수 있어요.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>1. 내 기기에만 저장하는 정보</h2>
+    <p>보유·찜한 기기, 받아 둔 측정치, 비교 탭, 내 타깃, 저장한 EQ, 화면 설정은 기기 안(브라우저 저장소 또는 앱 저장소)에 저장돼요. 로그인하지 않으면 이 정보는 기기 밖으로 나가지 않아요.</p>
+    <p><b>내 귀 균형·보정</b>(청력 측정 결과)도 기기 안에만 저장되고, 2번의 "내 귀 설정 동기화"를 직접 켰을 때만 서버에 올라가요. 이 기능은 의료용 검사가 아니에요.</p>
+  </section>
+
+  <section>
+    <h2>2. 계정을 만들 때 저장하는 정보</h2>
+    <table>
+      <tr><th>정보</th><th>쓰는 곳</th></tr>
+      <tr><td>이메일 주소, 비밀번호</td><td>로그인. 비밀번호는 Google Firebase Authentication이 암호화해 보관하고 개발자도 볼 수 없어요.</td></tr>
+      <tr><td>동기화 데이터: 기기 목록, 측정치, 내 타깃, 비교 탭, 저장한 EQ</td><td>내 다른 기기와 같은 내용으로 맞추기</td></tr>
+      <tr><td>내 귀 설정(켰을 때만)</td><td>내 다른 기기에도 같은 보정 적용</td></tr>
+    </table>
+    <p>서버는 Google Cloud Firestore(서울 지역, asia-northeast3)이고, 보안 규칙으로 <b>로그인한 본인만</b> 자기 데이터를 읽고 쓸 수 있어요. 로그인 과정에서 Google Firebase가 서비스 운영과 보안을 위해 접속 기록(IP 주소 등)을 처리할 수 있어요(<a href="https://firebase.google.com/support/privacy" rel="noreferrer">Firebase 개인정보 안내</a>).</p>
+  </section>
+
+  <section>
+    <h2>3. 외부에서 받아 오는 정보</h2>
+    <p>Klang은 공개된 측정 자료를 그때그때 받아 와요. 이때 내 기기가 아래 서버에 직접 접속하므로, 각 서버가 일반적인 접속 기록(IP 주소, 요청 시각)을 남길 수 있어요. 내 데이터를 이 서버들에 보내지는 않아요.</p>
+    <ul>
+      <li>AutoEQ 측정 목록·측정치: raw.githubusercontent.com (GitHub)</li>
+      <li>squig.link와 여러 리뷰어의 측정 사이트</li>
+      <li>GitHub API: GitHub에서 설치한 안드로이드 앱이 새 버전을 확인할 때(플레이 스토어 판은 하지 않음)</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>4. 안드로이드 앱 권한</h2>
+    <ul>
+      <li>오디오 설정 변경·포그라운드 서비스·알림: 폰 전체 EQ를 걸고, 화면을 닫아도 유지하고, 켜져 있다는 알림과 [끄기]를 보여 주기</li>
+      <li>부팅 완료 알림 받기: 폰을 다시 켜면 마지막 EQ를 다시 걸기</li>
+      <li>인터넷: 측정 자료 받기, 동기화</li>
+    </ul>
+    <p>EQ는 소리를 바꾸기만 하고, 재생 중인 소리를 녹음하거나 저장하지 않아요.</p>
+  </section>
+
+  <section>
+    <h2>5. 보관 기간과 삭제</h2>
+    <ul>
+      <li>서버의 데이터는 계정을 지울 때까지 보관해요. 앱에서 항목을 지우면 서버에서도 지워져요.</li>
+      <li><b>계정 삭제</b>: 앱 또는 웹 앱의 설정 → 계정 → [계정 삭제]를 누르면 서버의 내 데이터를 먼저 모두 지우고 계정을 지워요. 자세한 방법은 <a href="delete-account.html">계정 삭제 안내</a>를 보세요.</li>
+      <li>로그아웃하거나 계정을 지워도 <b>기기 안의 데이터는 그대로</b> 남아요. 기기 안 데이터는 앱을 지우거나 브라우저의 사이트 데이터를 지우면 사라져요.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>6. 아동</h2>
+    <p>Klang은 만 14세 미만 아동을 대상으로 하지 않으며, 아동의 정보를 일부러 모으지 않아요.</p>
+  </section>
+
+  <section>
+    <h2>7. 문의와 변경</h2>
+    <p>문의는 <a href="https://github.com/jindosz/audio-gear/issues" rel="noreferrer">GitHub 이슈</a>로 남겨 주세요. 이 방침이 바뀌면 이 페이지에 시행일과 함께 올려요.</p>
+  </section>
+
+  <section lang="en">
+    <h2>Summary (English)</h2>
+    <p>Klang works without an account; data then stays on your device. If you create an account, your email and the data you choose to sync (device list, measurements, custom targets, comparison tabs, EQ presets, and — only if you turn it on — hearing settings) are stored in Google Firebase (Firestore, Seoul region), readable only by you. We use no ads or analytics and never sell or share your data. Public measurement data is fetched directly from GitHub and squig.link sites. You can delete your server data and account anytime in Settings → Account → Delete account (see <a href="delete-account.html">account deletion</a>). Contact: <a href="https://github.com/jindosz/audio-gear/issues" rel="noreferrer">GitHub Issues</a>.</p>
+  </section>
+</main>
+</body>
+</html>

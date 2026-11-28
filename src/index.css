@@ -811,9 +811,14 @@ button.small {
   text-align: left;
 }
 
-/* 누르는 항목(버튼·label) */
+/* 누르는 항목(버튼·label·링크) */
 .settings-link {
   cursor: pointer;
+}
+/* 링크(<a>)로 된 줄(개인정보처리방침)도 버튼 줄과 똑같이: 밑줄·링크 색 없이 */
+a.settings-link {
+  color: inherit;
+  text-decoration: none;
 }
 
 @media (hover: hover) {

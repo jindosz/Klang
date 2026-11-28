@@ -72,8 +72,32 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          ./gradlew assembleRelease --no-daemon
-          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/audio-gear-0.1.$VERSION_CODE.apk"
+          # github 판(GitHub 자체 업데이트 포함). 판이 둘이라 판 이름이 들어간 작업·경로를 쓴다
+          ./gradlew assembleGithubRelease --no-daemon
+          cp app/build/outputs/apk/github/release/app-github-release.apk "$GITHUB_WORKSPACE/audio-gear-0.1.$VERSION_CODE.apk"
+
+      # 플레이 스토어용 AAB(업데이트 권한·코드 없음). 웹도 스토어 판(VITE_DIST=play)으로 다시 빌드해 넣는다.
+      # 폰에 바로 설치하는 파일이 아니라 Releases에는 안 올리고 Actions 실행 결과물(Artifacts)로만 남긴다
+      - name: 스토어용 AAB 빌드(서명)
+        env:
+          VITE_BUILD_NUMBER: ${{ github.run_number }}
+          VITE_COMMIT: ${{ github.sha }}
+          VITE_DIST: play
+          VERSION_CODE: ${{ github.run_number }}
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          npm run build:android
+          cd android
+          ./gradlew bundlePlayRelease --no-daemon
+          cp app/build/outputs/bundle/playRelease/app-play-release.aab "$GITHUB_WORKSPACE/klang-play-0.1.$VERSION_CODE.aab"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: klang-play-0.1.${{ github.run_number }}
+          path: klang-play-0.1.${{ github.run_number }}.aab
+          retention-days: 30
 
       # 파일 이름에 버전이 들어가 매번 달라지므로, 올리기 전에 그 릴리스의 이전 APK를 지운다(처음이면 릴리스가 없어 건너뜀)
       - name: 이전 APK 지우기
