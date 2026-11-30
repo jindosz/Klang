@@ -1,10 +1,45 @@
 rules_version = '2';
-// audio-gear 동기화 보안 규칙: 로그인한 사람은 자기 데이터(users/{자기 uid}/...)만 읽고 쓸 수 있다.
+// Klang 동기화 보안 규칙: 로그인한 사람은 자기 데이터(users/{자기 uid}/{묶음}/{id})만 읽고 쓸 수 있다.
+// 쓰기는 앱이 실제로 쓰는 모양만 받는다(firebaseBackend.ts): 정해진 묶음 6가지, 필드는
+// updatedAt(숫자)·syncedAt(서버 시각)·deleted(true) 또는 data(맵). 그 밖의 경로·필드·큰 곡선은 거절.
+// 문서 하나는 Firestore가 원래 1MB까지만 받는다. 문서 "개수" 제한은 규칙으로 할 수 없다.
 // Firebase 콘솔 → Firestore Database → 규칙(Rules)에 이 내용을 그대로 붙여 넣고 [게시].
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+    match /users/{uid}/{coll}/{docId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+
+      // 앱이 쓰는 묶음: 동기화 테이블 5개(types.ts의 SYNC_TABLES) + 내 귀 설정
+      function knownCollection() {
+        return coll in ['devices', 'measurements', 'targets', 'tabs', 'eqPresets', 'ear'];
+      }
+
+      // 측정치·타깃 곡선은 점 2만 개까지(보통 수백~수천 개)
+      function curveOk(d) {
+        return !('curve' in d) || (d.curve is list && d.curve.size() <= 20000);
+      }
+
+      function validDoc() {
+        let doc = request.resource.data;
+        return doc.keys().hasOnly(['updatedAt', 'syncedAt', 'deleted', 'data'])
+          && doc.updatedAt is number
+          // 받는 쪽이 이 시각으로 새 문서를 찾으므로 반드시 서버 시각(serverTimestamp)
+          && doc.syncedAt == request.time
+          && (
+            // 지운 표시: 내용 없이
+            (doc.get('deleted', false) == true && !('data' in doc))
+            // 보통 문서: 내용은 맵
+            || (!('deleted' in doc) && doc.data is map && curveOk(doc.data))
+          );
+      }
+
+      allow read, delete: if isOwner();
+      allow create, update: if isOwner()
+        && knownCollection()
+        && docId.size() <= 200
+        && validDoc();
     }
   }
 }

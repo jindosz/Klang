@@ -37,6 +37,14 @@ android {
             }
         }
     }
+    // 배포 종류 두 가지(2026-11-28):
+    //  github = 지금처럼 GitHub Releases에서 APK로 설치, 앱이 스스로 새 APK를 받아 업데이트(src/github)
+    //  play   = 구글 플레이 스토어용 AAB. 스토어 밖 자체 업데이트는 정책상 안 돼서 업데이트 권한·코드가 없다(src/play)
+    flavorDimensions = ["dist"]
+    productFlavors {
+        github { dimension "dist" }
+        play { dimension "dist" }
+    }
     buildTypes {
         release {
             if (canSign) {

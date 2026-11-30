@@ -1,5 +1,6 @@
 # main 브랜치에 푸시하면 GitHub 서버가 앱을 빌드해서 GitHub Pages에 올린다.
 # 저장소 Settings → Pages → Source를 "GitHub Actions"로 한 번 설정해 두어야 한다
+# 남이 만든 액션은 이름표(@v4) 대신 커밋 번호로 고정(이름표는 나중에 다른 코드로 옮겨 붙일 수 있어서). 올릴 땐 번호와 뒤 주석을 같이 바꾼다
 name: Deploy to GitHub Pages
 
 on:
@@ -21,8 +22,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
           cache: npm
@@ -32,7 +33,7 @@ jobs:
           # 설정 화면 맨 아래에 보이는 빌드 번호·커밋(src/buildInfo.ts)
           VITE_BUILD_NUMBER: ${{ github.run_number }}
           VITE_COMMIT: ${{ github.sha }}
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: dist
 
@@ -44,4 +45,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
