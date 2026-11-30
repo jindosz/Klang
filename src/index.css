@@ -3649,3 +3649,110 @@ button.select-option:active {
   padding: 24px 12px;
   text-align: center;
 }
+
+/* ---- 관리자 전용 받은 피드백 목록(FeedbackAdminDialog.tsx) ---- */
+.feedback-admin {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.feedback-admin-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.feedback-admin-empty {
+  margin: 16px 0;
+  text-align: center;
+}
+
+.feedback-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.feedback-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md, 14px);
+  background: var(--field);
+}
+
+.feedback-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.feedback-card-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+}
+
+.feedback-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--muted) 20%, transparent);
+}
+
+.feedback-badge.bug {
+  background: color-mix(in srgb, var(--danger) 18%, transparent);
+  color: var(--danger);
+}
+
+.feedback-badge.idea {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+}
+
+.feedback-card-msg {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.feedback-card-img-btn {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm, 10px);
+  overflow: hidden;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.feedback-card-img-btn img {
+  display: block;
+  max-width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+}
+
+.feedback-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+.feedback-lightbox img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm, 10px);
+}

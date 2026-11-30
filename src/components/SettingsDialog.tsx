@@ -30,6 +30,9 @@ import { EarEqResult } from './EarEqResult'
 import { getEarProfile, saveEarProfile, setEarEqOn, useEarProfile } from '../earEqStore'
 import { showToast } from '../toast'
 import { FeedbackDialog } from './FeedbackDialog'
+import { FeedbackAdminDialog } from './FeedbackAdminDialog'
+import { useAccount } from '../account'
+import { isAdminUser } from '../feedback'
 
 interface Props {
   open: boolean
@@ -38,6 +41,9 @@ interface Props {
 
 export function SettingsDialog({ open, onClose }: Props) {
   const [feedbackOpen, setFeedbackOpen] = useState(false)
+  const [adminOpen, setAdminOpen] = useState(false)
+  const account = useAccount()
+  const admin = isAdminUser(account.user?.uid)
   return (
     <Modal open={open} onClose={onClose} title="설정">
       <div className="settings">
@@ -79,6 +85,16 @@ export function SettingsDialog({ open, onClose }: Props) {
           <ChevronRightIcon />
         </button>
         <FeedbackDialog open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
+        {/* 관리자 전용: 본인 계정으로 로그인했을 때만 받은 피드백 목록(사진 포함) 표시 */}
+        {admin && (
+          <>
+            <button type="button" className="settings-row settings-link" onClick={() => setAdminOpen(true)}>
+              <span>받은 피드백 보기</span>
+              <ChevronRightIcon />
+            </button>
+            <FeedbackAdminDialog open={adminOpen} onClose={() => setAdminOpen(false)} />
+          </>
+        )}
         {/* 안드로이드·PC 앱: 새 버전이 있는지 바로 확인(평소에는 앱을 열 때 자동으로 확인). 스토어 판은 스토어가 업데이트 */}
         {((isAndroidApp() && !STORE_BUILD) || isPcApp()) && (
           <button type="button" className="settings-row settings-link" onClick={() => checkForUpdate({ force: true, manual: true })}>

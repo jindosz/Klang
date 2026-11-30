@@ -12,6 +12,33 @@ export interface FeedbackInput {
   image?: string
 }
 
+export interface FeedbackRecord extends FeedbackInput {
+  id: string
+  env: string
+  createdAt: number
+}
+
+/** 관리자 보기 노출용 UID(실제 접근 차단은 firestore.rules가 서버에서 수행) */
+export const ADMIN_UID = '9TxQDYGhYchJaLvJn5E16b4N5EH2'
+export const isAdminUser = (uid: string | undefined | null): boolean => uid === ADMIN_UID
+
+export const FEEDBACK_CATEGORY_LABELS: Record<FeedbackCategory, string> = {
+  bug: '버그',
+  idea: '개선',
+  other: '기타',
+}
+
+/** AI에게 바로 붙여넣기 좋게 피드백 한 건을 짧은 텍스트로 정리한다 */
+export function formatFeedbackForAi(item: FeedbackRecord): string {
+  const lines = [
+    `[${FEEDBACK_CATEGORY_LABELS[item.category]}] ${item.env}`,
+    item.message,
+  ]
+  if (item.contact) lines.push(`연락처: ${item.contact}`)
+  if (item.image) lines.push('(스크린샷 첨부됨)')
+  return lines.join('\n')
+}
+
 /** 서버 규칙(firestore.rules)과 맞춘 길이·크기·연타 제한 */
 export const FEEDBACK_LIMITS = {
   messageMax: 3000,
@@ -151,4 +178,20 @@ export async function sendFeedback(input: FeedbackInput): Promise<void> {
     image: input.image || undefined,
   })
   writePref(LAST_SENT_KEY, Date.now())
+}
+
+/** 관리자 전용: 받은 피드백 목록 불러오기 */
+export async function listFeedback(): Promise<FeedbackRecord[]> {
+  const { firebaseConfig } = await import('./firebaseConfig')
+  if (!firebaseConfig) throw new Error('서버가 설정되지 않았어요')
+  const { listFeedbackFromFirebase } = await import('./firebaseBackend')
+  return listFeedbackFromFirebase(firebaseConfig)
+}
+
+/** 관리자 전용: 피드백 한 건 삭제 */
+export async function deleteFeedback(id: string): Promise<void> {
+  const { firebaseConfig } = await import('./firebaseConfig')
+  if (!firebaseConfig) throw new Error('서버가 설정되지 않았어요')
+  const { deleteFeedbackFromFirebase } = await import('./firebaseBackend')
+  await deleteFeedbackFromFirebase(firebaseConfig, id)
 }

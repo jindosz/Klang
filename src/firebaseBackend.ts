@@ -14,10 +14,13 @@ import {
 import {
   addDoc,
   collection,
+  deleteDoc,
   doc,
   getDocs,
   getFirestore,
   initializeFirestore,
+  limit,
+  orderBy,
   query,
   serverTimestamp,
   Timestamp,
@@ -58,6 +61,11 @@ export interface FeedbackDocInput {
   image?: string
 }
 
+export interface FeedbackDocRecord extends FeedbackDocInput {
+  id: string
+  createdAt: number
+}
+
 /** 로그인 없이 피드백 한 건을 feedback 컬렉션에 저장(보안 규칙에서 create만 허용) */
 export async function submitFeedbackToFirebase(config: FirebaseConfig, input: FeedbackDocInput): Promise<void> {
   const db = getDb(config)
@@ -69,6 +77,31 @@ export async function submitFeedbackToFirebase(config: FirebaseConfig, input: Fe
     ...(input.image ? { image: input.image } : {}),
     createdAt: serverTimestamp(),
   })
+}
+
+/** 관리자 전용: 최신 피드백 최대 100건 읽기(보안 규칙에서 관리자 UID만 허용) */
+export async function listFeedbackFromFirebase(config: FirebaseConfig): Promise<FeedbackDocRecord[]> {
+  const db = getDb(config)
+  const snap = await getDocs(query(collection(db, 'feedback'), orderBy('createdAt', 'desc'), limit(100)))
+  return snap.docs.map((d) => {
+    const v = d.data() as Omit<FeedbackDocInput, 'category'> & { category?: string; createdAt?: Timestamp }
+    const category = v.category === 'bug' || v.category === 'idea' || v.category === 'other' ? v.category : 'other'
+    return {
+      id: d.id,
+      category,
+      message: typeof v.message === 'string' ? v.message : '',
+      env: typeof v.env === 'string' ? v.env : '',
+      contact: typeof v.contact === 'string' ? v.contact : undefined,
+      image: typeof v.image === 'string' ? v.image : undefined,
+      createdAt: v.createdAt?.toMillis() ?? 0,
+    }
+  })
+}
+
+/** 관리자 전용: 처리한 피드백 한 건 삭제(보안 규칙에서 관리자 UID만 허용) */
+export async function deleteFeedbackFromFirebase(config: FirebaseConfig, id: string): Promise<void> {
+  const db = getDb(config)
+  await deleteDoc(doc(db, 'feedback', id))
 }
 
 export function createFirebaseBackend(config: FirebaseConfig): SyncBackend {

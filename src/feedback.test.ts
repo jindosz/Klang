@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { approxDataUrlBytes, cooldownRemainingSec, FEEDBACK_LIMITS, validateFeedback } from './feedback'
+import { ADMIN_UID, approxDataUrlBytes, cooldownRemainingSec, FEEDBACK_LIMITS, formatFeedbackForAi, isAdminUser, validateFeedback } from './feedback'
 
 describe('validateFeedback', () => {
   it('정상 입력은 null을 돌려준다', () => {
@@ -42,5 +42,29 @@ describe('cooldownRemainingSec', () => {
 describe('approxDataUrlBytes', () => {
   it('base64 길이로 바이트 크기를 어림한다', () => {
     expect(approxDataUrlBytes('data:image/webp;base64,AAAAAAAA')).toBe(6)
+  })
+})
+
+describe('관리자 판별·AI 복사용 정리', () => {
+  it('관리자 UID만 참을 돌려준다', () => {
+    expect(isAdminUser(ADMIN_UID)).toBe(true)
+    expect(isAdminUser('other-uid')).toBe(false)
+    expect(isAdminUser(null)).toBe(false)
+  })
+
+  it('AI 복사용 문구를 깔끔하게 만든다', () => {
+    const text = formatFeedbackForAi({
+      id: '1',
+      category: 'bug',
+      message: '버튼이 안 눌려요',
+      env: 'PC 앱 0.1.16 | 1920x1080 | Windows',
+      contact: '홍길동',
+      image: 'data:image/webp;base64,AAAA',
+      createdAt: 1000,
+    })
+    expect(text).toContain('[버그] PC 앱 0.1.16 | 1920x1080 | Windows')
+    expect(text).toContain('버튼이 안 눌려요')
+    expect(text).toContain('연락처: 홍길동')
+    expect(text).toContain('(스크린샷 첨부됨)')
   })
 })

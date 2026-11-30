@@ -43,9 +43,14 @@ service cloud.firestore {
     }
 
     // 의견·버그 제보(feedback/{docId}): 로그인 없이도 누구나 생성(create) 가능.
-    // 클라이언트에서 읽기·수정·삭제는 모두 차단하고, 운영자만 Firebase 콘솔/Admin SDK로 확인한다.
+    // 읽기·삭제는 운영자 계정(UID)만 허용하고, 수정(update)은 모두 차단한다.
     // 스팸·초과 용량·허용되지 않은 필드를 막기 위해 필드 구조·크기·서버 시각을 엄격히 검증한다.
     match /feedback/{docId} {
+      // 운영자(앱 내 피드백 확인·삭제 권한) 판별
+      function isAdmin() {
+        return request.auth != null && request.auth.uid == '9TxQDYGhYchJaLvJn5E16b4N5EH2';
+      }
+
       // 첨부 이미지(선택): 400KB 이하 data URI이며 PNG/WebP/JPEG만 허용(긴 문자열 정규식 부담을 피하기 위해 앞부분 슬라이스로 검사)
       function validImage(doc) {
         return !('image' in doc) || (
@@ -85,7 +90,8 @@ service cloud.firestore {
 
       allow create: if docId.size() <= 100
         && isValidFeedback(request.resource.data);
-      allow read, update, delete: if false;
+      allow read, delete: if isAdmin();
+      allow update: if false;
     }
   }
 }
