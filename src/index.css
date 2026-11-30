@@ -3362,6 +3362,43 @@ button.select-option:active {
   height: 3px;
   border-radius: 2px;
 }
+.chart-legend.toggleable button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+/* 숨긴 곡선: 흐리게 + 가운데 줄 */
+.chart-legend.toggleable button.off {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+@media (hover: hover) {
+  .chart-legend.toggleable button:hover {
+    background: var(--field);
+  }
+}
+/* EQ 화면 "같은 조합의 EQ가 있어요" 줄 전체 버튼 */
+.notice-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: var(--radius-md, 14px);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
 .chart-legend i.dashed {
   background: repeating-linear-gradient(90deg, var(--muted) 0 4px, transparent 4px 7px);
 }
