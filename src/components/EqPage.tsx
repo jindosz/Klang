@@ -131,6 +131,10 @@ export function EqPage() {
     setActiveId(await addEqPreset({ name: `${name} 복사본`, measurementId, goal, filters }))
   }
 
+  async function handleRename(preset: EqPreset, name: string) {
+    await updateEqPreset(preset.id, { name })
+  }
+
   async function handleDelete(preset: EqPreset) {
     if (!(await askConfirm({ title: 'EQ 삭제', message: `"${preset.name}"을(를) 삭제할까요?`, ok: '삭제', danger: true }))) return
     const rest = presets!.filter((p) => p.id !== preset.id)
@@ -164,6 +168,8 @@ export function EqPage() {
             onNew={handleNew}
             newDisabled={false}
             onDelete={(p) => void handleDelete(p)}
+            onDuplicate={(p) => void handleDuplicate(p)}
+            onRename={(p, name) => void handleRename(p, name)}
           />
         </aside>
 
@@ -187,6 +193,11 @@ export function EqPage() {
             }}
             newDisabled={false}
             onDelete={(p) => void handleDelete(p)}
+            onDuplicate={(p) => {
+              void handleDuplicate(p)
+              setPickerOpen(false)
+            }}
+            onRename={(p, name) => void handleRename(p, name)}
           />
         </Modal>
 
@@ -249,6 +260,10 @@ function EqEditor({
     filters: preset.filters,
     curveMode: preset.curveMode,
   }))
+  // 목록 우클릭 메뉴에서 이름을 바꿨을 때 편집 칸의 이름 입력창도 같이 맞춘다
+  useEffect(() => {
+    setDraft((d) => (d.name === preset.name ? d : { ...d, name: preset.name }))
+  }, [preset.name])
   const [loadingTarget, setLoadingTarget] = useState(false)
   const [error, setError] = useState('')
   // "다른 기기 찾기" 팝업: 어느 칸(지금 쓰는 기기/목표)을 채우는지. null이면 닫힘

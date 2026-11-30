@@ -3756,3 +3756,52 @@ button.select-option:active {
   height: auto;
   border-radius: var(--radius-sm, 10px);
 }
+
+/* ---- 우클릭 컨텍스트 메뉴(ContextMenu.tsx) & 이름 바꾸기 팝업 ---- */
+.context-menu {
+  position: fixed;
+  z-index: 2000;
+  min-width: 156px;
+  padding: 6px;
+  border-radius: var(--radius-md, 14px);
+  background: var(--card);
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+button.context-menu-item {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm, 10px);
+  background: none;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+}
+
+button.context-menu-item.danger {
+  color: var(--danger);
+}
+
+@media (hover: hover) {
+  button.context-menu-item:hover {
+    background: var(--hover);
+  }
+  button.context-menu-item.danger:hover {
+    background: color-mix(in srgb, var(--danger) 12%, transparent);
+  }
+}
+
+.rename-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rename-form input {
+  width: 100%;
+}

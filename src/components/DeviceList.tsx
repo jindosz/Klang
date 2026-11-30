@@ -553,7 +553,19 @@ function Row({ name, sub, subEstimated, owned, starred, onStar, onOwn, colorInde
   const rowStyle = isSelected ? ({ ...style, '--c': seriesColor(colorIndex) } as CSSProperties) : style
 
   return (
-    <li className={className} style={rowStyle}>
+    <li
+      className={className}
+      style={rowStyle}
+      onContextMenu={
+        onMore
+          ? (e) => {
+              e.preventDefault()
+              e.stopPropagation()
+              onMore()
+            }
+          : undefined
+      }
+    >
       <button className="row-main" onClick={onClick} aria-pressed={isSelected} title={name}>
         <span className="device-name">
           {name}

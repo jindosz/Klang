@@ -36,6 +36,18 @@ function App() {
   // 로그인해 둔 기기면 서버를 불러와 동기화(account.ts). 로그인한 적 없으면 Firebase를 불러오지 않음
   useEffect(() => loadAccountIfSignedIn(), [])
   useEffect(() => setupAutoSync(), [])
+  // 앱처럼 동작하게 맨 땅 우클릭 시 브라우저 기본 메뉴를 숨긴다(입력창·글자 선택 중에는 복사/붙여넣기용으로 유지)
+  useEffect(() => {
+    const onContextMenu = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null
+      if (target?.closest('input, textarea, [contenteditable="true"]')) return
+      if (window.getSelection()?.toString()) return
+      e.preventDefault()
+    }
+    window.addEventListener('contextmenu', onContextMenu)
+    return () => window.removeEventListener('contextmenu', onContextMenu)
+  }, [])
+
   // 측정치 미리 받기에서 실패했던 것: 앱을 열고 10초 뒤(처음 화면 그리기와 겹치지 않게)·인터넷이 다시 연결될 때 다시 시도
   useEffect(() => {
     const retry = () => void retryFailedSummaries()
