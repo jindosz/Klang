@@ -4,6 +4,7 @@
 
 - 웹: **https://jindosz.github.io/Klang/** (PC·폰 브라우저, 홈 화면에 설치 가능)
 - 안드로이드 앱: [Releases → android-latest](https://github.com/jindosz/Klang/releases/tag/android-latest)에서 APK 설치 — 앱 안에서 **폰 전체 소리에 EQ**를 바로 걸 수 있습니다
+- Windows PC 앱(시험): [Releases → pc-latest](https://github.com/jindosz/Klang/releases/tag/pc-latest)에서 설치 파일 — VB-CABLE과 함께 **PC 소리에 EQ** ([설치 안내](docs/pc-install.md))
 
 <p>
   <img src="docs/images/compare-pc.png" alt="PC 화면: 세 헤드폰의 주파수 응답을 Harman 타깃과 겹쳐 비교" width="640">
