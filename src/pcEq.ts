@@ -173,6 +173,8 @@ let analyser: AnalyserNode | null = null
 let levelTimer: ReturnType<typeof setInterval> | null = null
 
 const dbToGain = (db: number) => Math.pow(10, db / 20)
+/** Windows 기본 출력을 바꾼 뒤 소리 통로를 열기 전에 기다리는 시간 */
+const SWITCH_SETTLE_MS = 400
 /** 값을 바꿀 때 툭 튀지 않게 이 시간(초)에 걸쳐 옮긴다 */
 const RAMP_S = 0.03
 
@@ -237,6 +239,15 @@ async function restart(): Promise<void> {
       // 실제 마이크를 고르면 내 목소리에 EQ가 걸려 나온다. 막지는 않고 알리기만
       console.warn('CABLE Output이 아닌 장치를 받는 쪽으로 골랐어요', input.label)
     }
+    // 1) Windows 기본 출력을 CABLE Input으로 먼저 바꾸고 원래 장치를 기억(src-tauri/src/winaudio.rs).
+    //    소리 통로를 연 뒤에 바꾸면 막 열린 출력이 기본 장치 변경에 휘말려 소리가 안 나거나 끊겼다(2026-11-30 실사용).
+    //    바뀐 게 자리 잡을 때까지 잠깐 기다린다
+    const begin = await pcAudio<{ originalName: string }>('pc_audio_begin')
+    originalName = begin.originalName
+    await new Promise((r) => setTimeout(r, SWITCH_SETTLE_MS))
+    const sink = pickSinkId(state.outputs, state.outputId, originalName)
+    if (sink === null) throw new Error(`내보낼 장치("${originalName}")를 찾지 못했어요. 내보내기 장치를 직접 골라 주세요`)
+    // 2) CABLE Output 받기
     stream = await navigator.mediaDevices.getUserMedia({
       audio: {
         deviceId: { exact: state.inputId },
@@ -251,13 +262,11 @@ async function restart(): Promise<void> {
     // 장치가 빠지면(케이블 제거 등) 멈추고 알린다
     track.addEventListener('ended', () => void stopPcEq('받는 장치가 끊겼어요'))
     const rate = track.getSettings().sampleRate
-    ctx = new AudioContext({ latencyHint: 'interactive', ...(rate ? { sampleRate: rate } : {}) }) as SinkAudioContext
-    // Windows 기본 출력을 CABLE Input으로 바꾸고 원래 장치를 기억(src-tauri/src/winaudio.rs). EQ 소리는 원래 장치로
-    const begin = await pcAudio<{ originalName: string }>('pc_audio_begin')
-    originalName = begin.originalName
-    const sink = pickSinkId(state.outputs, state.outputId, originalName)
-    if (sink === null) throw new Error(`내보낼 장치("${originalName}")를 찾지 못했어요. 내보내기 장치를 직접 골라 주세요`)
-    await ctx.setSinkId(sink)
+    // 3) 처음부터 내보낼 장치로 연다(기본 장치로 열었다가 옮기지 않음)
+    const options = { latencyHint: 'interactive', sinkId: sink, ...(rate ? { sampleRate: rate } : {}) } as AudioContextOptions
+    ctx = new AudioContext(options) as SinkAudioContext
+    // sinkId를 만들 때 못 받는 엔진이면 따로 지정
+    if ((ctx as SinkAudioContext & { sinkId?: string }).sinkId !== sink) await ctx.setSinkId(sink)
     source = ctx.createMediaStreamSource(stream)
     analyser = ctx.createAnalyser()
     analyser.fftSize = 2048
