@@ -1,5 +1,5 @@
-// 플랫폼(일반 브라우저 / 안드로이드 앱)마다 다르게 해야 하는 일을 모아 두는 창구.
-// 화면 코드는 여기 함수만 부르고, 플랫폼을 직접 확인하지 않는다(나중에 Windows 앱을 붙일 때도 여기만 고치면 되게).
+// 플랫폼(일반 브라우저 / 안드로이드 앱 / PC 앱)마다 다르게 해야 하는 일을 모아 두는 창구.
+// 화면 코드는 여기 함수만 부르고, 플랫폼을 직접 확인하지 않는다.
 import { Capacitor } from '@capacitor/core'
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem'
 import { Share } from '@capacitor/share'
@@ -7,6 +7,11 @@ import { Share } from '@capacitor/share'
 /** 안드로이드 앱(Capacitor) 안에서 열렸는지. 일반 브라우저·PWA면 false */
 export function isAndroidApp(): boolean {
   return Capacitor.getPlatform() === 'android'
+}
+
+/** Windows PC 앱(Tauri) 안에서 열렸는지. PC 앱 빌드(`vite build --mode tauri`, VITE_DIST=pc)에서만 참 */
+export function isPcApp(): boolean {
+  return import.meta.env.VITE_DIST === 'pc'
 }
 
 /** saveTextFile의 결과. 'cancelled'는 사용자가 공유 창을 그냥 닫은 경우 */

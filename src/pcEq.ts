@@ -1,4 +1,4 @@
-// PC(웹)에서 다른 앱 소리에 EQ 걸기(시험, 2026-11-30).
+// Windows PC 앱에서 다른 앱 소리에 EQ 걸기(시험, 2026-11-30. 웹 사이트에서는 끔).
 // 브라우저는 다른 앱 소리를 직접 못 바꾸므로, Windows 소리를 무료 가상 장치 VB-CABLE로 보내고
 //   CABLE Output(브라우저에는 마이크로 보임) → Web Audio EQ(피크 필터) → 고른 실제 장치(헤드폰·DAC)
 // 로 돌려 내보낸다. 소리가 한 번 돌아가서 수십 ms 늦다(청음에는 괜찮음).
@@ -7,7 +7,7 @@
 import { useSyncExternalStore } from 'react'
 import type { EqSettings } from './eqExport'
 import { readPref, writePref } from './localPrefs'
-import { isAndroidApp } from './platform'
+import { isPcApp } from './platform'
 
 export interface PcEqState {
   running: boolean
@@ -56,12 +56,11 @@ export function usePcEq(): PcEqState {
   )
 }
 
-/** 이 브라우저에서 쓸 수 있는지: PC 브라우저(폰 웹·안드로이드 앱 제외)이고, 마이크 입력과 출력 장치 고르기(크롬·엣지)가 될 때 */
+/** 쓸 수 있는지: Windows PC 앱에서만(웹 사이트는 EQ 파일을 만들어 넘기는 용도). 마이크 입력과 출력 장치 고르기가 될 때 */
 export function pcEqSupported(): boolean {
   return (
-    !isAndroidApp() &&
+    isPcApp() &&
     typeof navigator !== 'undefined' &&
-    !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) &&
     !!navigator.mediaDevices?.getUserMedia &&
     typeof AudioContext !== 'undefined' &&
     'setSinkId' in AudioContext.prototype
