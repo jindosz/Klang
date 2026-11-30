@@ -3,7 +3,7 @@
 // 걸어 둔 EQ를 고치면 바로 반영된다(값만 바꿔서 끊김 없음).
 import { useEffect } from 'react'
 import type { EqSettings } from '../eqExport'
-import { applyPcEq, chooseInput, chooseOutput, pcEqSupported, refreshDevices, stopPcEq, usePcEq, usePcEqLevel } from '../pcEq'
+import { applyPcEq, chooseInput, chooseOutput, pcEqSupported, refreshDevices, stopPcEq, testPcEq, usePcEq, usePcEqLevel } from '../pcEq'
 import { openExternal } from '../platform'
 import { Help } from './Help'
 import { Select } from './Select'
@@ -50,6 +50,11 @@ export function PcEqControl({ presetId, name, eq }: Props) {
         </ToggleButton>
         <span className="small muted">시험</span>
         {on && s.latencyMs !== null && <span className="small muted">· 지연 약 {s.latencyMs}ms+</span>}
+        {s.running && (
+          <button type="button" className="small" onClick={testPcEq} disabled={s.testing}>
+            소리 확인
+          </button>
+        )}
         {s.running && !on && s.applied && (
           <span className="small">
             지금 PC에 <strong>{s.applied.name}</strong> 적용 중{' '}
@@ -96,7 +101,8 @@ export function PcEqControl({ presetId, name, eq }: Props) {
 
       {named && !hasCable && <CableGuide />}
       {s.error && <p className="error small">{s.error}</p>}
-      {s.running && <LevelMeter />}
+      {s.running && s.sinkName && <p className="small muted">→ {s.sinkName}(으)로 내보내는 중</p>}
+      {s.testing && <LevelMeter />}
 
       <Help label="PC에 적용하는 법">
         <ol>
@@ -158,6 +164,9 @@ function LevelMeter() {
       <div className="pc-eq-level-bar" role="meter" aria-valuemin={-60} aria-valuemax={0} aria-valuenow={Math.round(db)}>
         <div style={{ width: `${pct}%` }} />
       </div>
+      <p className="small muted">
+        삐 소리가 두 번 들리면 내보내기는 정상이에요. 음악을 틀었을 때 막대가 움직이면 받기도 정상이에요.
+      </p>
       {quiet && (
         <p className="small warn-text">
           소리가 안 들어와요. 음악을 틀어 보세요. 그래도 막대가 안 움직이면 Windows 소리 출력이 CABLE Input인지, 받기가

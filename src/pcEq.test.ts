@@ -40,6 +40,11 @@ describe('pickSinkId', () => {
     expect(pickSinkId(outs, '', 'Speakers (Fosi Audio ZH3)')).toBe('zh3')
     expect(pickSinkId(outs, 'default', 'Speakers (Fosi Audio ZH3)')).toBe('zh3')
   })
+  it('브라우저가 USB 장치 이름 뒤에 붙이는 (vid:pid)는 무시하고 찾는다', async () => {
+    const { pickSinkId } = await import('./pcEq')
+    const usb = [{ deviceId: 'zh3', label: '스피커(Fosi Audio ZH3) (31b2:0011)' }]
+    expect(pickSinkId(usb, '', '스피커(Fosi Audio ZH3)')).toBe('zh3')
+  })
   it('원래 장치를 못 찾으면 null', async () => {
     const { pickSinkId } = await import('./pcEq')
     expect(pickSinkId(outs, '', '없는 장치')).toBeNull()

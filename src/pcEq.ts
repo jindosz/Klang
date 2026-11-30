@@ -24,6 +24,10 @@ export interface PcEqState {
   applied: { id: string; name: string } | null
   /** 브라우저가 알려 주는 지연(ms, 받는 쪽 지연은 빠져 있어 실제는 조금 더 길다) */
   latencyMs: number | null
+  /** EQ 소리를 실제로 내보내는 장치 이름(화면 표시: 엉뚱한 장치로 나가는지 확인용) */
+  sinkName: string
+  /** [소리 확인] 중(삐 소리 + 들어오는 소리 막대, 약 8초) */
+  testing: boolean
 }
 
 const INPUT_KEY = 'pcEq.input'
@@ -39,6 +43,8 @@ let state: PcEqState = {
   outputId: readPref<string>(OUTPUT_KEY, ''),
   applied: null,
   latencyMs: null,
+  sinkName: '',
+  testing: false,
 }
 const subscribers = new Set<() => void>()
 function set(patch: Partial<PcEqState>) {
@@ -81,8 +87,10 @@ export function pickSinkId(
     d.deviceId !== 'default' && d.deviceId !== 'communications' && !/CABLE Input/i.test(d.label)
   const chosen = outputs.find((d) => d.deviceId === chosenId)
   if (chosen && real(chosen)) return chosen.deviceId
-  const want = originalName.trim().toLowerCase()
-  const match = outputs.find((d) => real(d) && d.label.trim().toLowerCase() === want)
+  // 크롬 계열은 USB 장치 이름 뒤에 " (31b2:0011)" 같은 장치 번호를 붙인다 → 떼고 비교
+  const norm = (name: string) => name.replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i, '').trim().toLowerCase()
+  const want = norm(originalName)
+  const match = outputs.find((d) => real(d) && norm(d.label) === want)
   return match?.deviceId ?? null
 }
 
@@ -143,6 +151,7 @@ export function chooseOutput(id: string): void {
   set({ outputId: id })
   if (ctx && state.running) {
     const sink = pickSinkId(state.outputs, id, originalName) ?? ''
+    set({ sinkName: state.outputs.find((d) => d.deviceId === sink)?.label ?? sink })
     ctx.setSinkId(sink).catch((err: unknown) => set({ error: `내보낼 장치를 바꾸지 못했어요: ${err instanceof Error ? err.message : err}` }))
   }
 }
@@ -254,12 +263,12 @@ async function restart(): Promise<void> {
     analyser.fftSize = 2048
     connectChain(lastEq.eq)
     if (ctx.state === 'suspended') await ctx.resume()
-    startLevel()
     set({
       running: true,
       starting: false,
       applied: { id: lastEq.id, name: lastEq.name },
       latencyMs: Math.round(((ctx.baseLatency ?? 0) + (ctx.outputLatency ?? 0)) * 1000) || null,
+      sinkName: state.outputs.find((d) => d.deviceId === sink)?.label ?? sink,
     })
   } catch (err) {
     await closeAudio()
@@ -287,7 +296,7 @@ export async function stopPcEq(error = ''): Promise<void> {
   await closeAudio()
   // Windows 기본 출력을 원래 장치로
   await pcAudio('pc_audio_end').catch((e) => (error ||= `소리 출력을 되돌리지 못했어요: ${e}`))
-  set({ running: false, starting: false, applied: null, latencyMs: null, error })
+  set({ running: false, starting: false, applied: null, latencyMs: null, sinkName: '', testing: false, error })
 }
 
 /** PC 앱(Rust) 명령 부르기. Tauri 부품은 PC 앱에서만 불러온다 */
@@ -330,6 +339,38 @@ function stopLevel() {
   levelTimer = null
   level = { db: -100, quiet: false }
   levelSubs.forEach((n) => n())
+}
+
+const TEST_MS = 8000
+let testTimer: ReturnType<typeof setTimeout> | null = null
+
+/**
+ * [소리 확인]: 켜져 있을 때 EQ 소리가 나가는 장치로 삐 소리(-20dBFS, 1kHz, 0.4초 두 번)를 내고,
+ * 약 8초 동안 들어오는 소리 막대를 보여 준다. 삐 소리가 들리면 내보내기는 정상, 막대가 움직이면 받기도 정상
+ */
+export function testPcEq(): void {
+  if (!ctx || !state.running) return
+  const t = ctx.currentTime + 0.05
+  for (const start of [t, t + 0.6]) {
+    const osc = ctx.createOscillator()
+    const g = ctx.createGain()
+    osc.frequency.value = 1000
+    g.gain.setValueAtTime(0, start)
+    g.gain.linearRampToValueAtTime(0.1, start + 0.01)
+    g.gain.setValueAtTime(0.1, start + 0.39)
+    g.gain.linearRampToValueAtTime(0, start + 0.4)
+    osc.connect(g).connect(ctx.destination)
+    osc.start(start)
+    osc.stop(start + 0.41)
+  }
+  startLevel()
+  set({ testing: true })
+  if (testTimer) clearTimeout(testTimer)
+  testTimer = setTimeout(() => {
+    testTimer = null
+    stopLevel()
+    set({ testing: false })
+  }, TEST_MS)
 }
 
 /** 레벨 미터용(0.1초마다 바뀌어서 다른 상태와 따로) */
