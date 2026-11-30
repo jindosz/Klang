@@ -35,6 +35,10 @@ import { AlertIcon, ChevronDownIcon, SearchIcon } from './Icons'
 import { CatalogPickDialog } from './CatalogPickDialog'
 import { findSamePreset } from '../eqPresetList'
 import { askConfirm } from '../confirm'
+import { BAND_LIMITS, dragBand, wheelQ } from '../eqDrag'
+
+/** 손가락 화면인지(휠 안내를 빼려고) */
+const coarsePointer = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
 
 const FrChart = lazy(() => import('./FrChart').then((m) => ({ default: m.FrChart })))
 
@@ -539,9 +543,15 @@ function EqEditor({
             ]}
             yTitle="EQ (dB)"
             signed
+            // 밴드 점을 끌어 주파수·게인을, 점 위에서 휠로 Q를 바꾼다(밴드 표와 같은 값)
+            handles={filters.map((f) => ({ x: f.freq, y: f.gain }))}
+            onHandleDrag={(i, x, y) => update({ filters: filters.map((f, j) => (j === i ? dragBand(f, x, y) : f)), curveMode: false })}
+            onHandleWheel={(i, deltaY) => update({ filters: filters.map((f, j) => (j === i ? wheelQ(f, deltaY) : f)), curveMode: false })}
+            yRange={[BAND_LIMITS.gain.min, BAND_LIMITS.gain.max]}
           />
         </Suspense>
       </div>
+      {filters.length > 0 && <p className="muted small eq-drag-hint">점을 끌어 주파수·게인을 바꿔요{coarsePointer ? '' : '. 점 위에서 휠을 굴리면 폭(Q)'}</p>}
       {/* 앱에서 곡선 그대로 걸 때만 곡선이 3개라 어느 게 무엇인지 범례로 */}
       {phoneCurve && (
         <ChartLegend

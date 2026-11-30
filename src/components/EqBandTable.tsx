@@ -3,17 +3,14 @@ import { useState } from 'react'
 import type { PeakFilter } from '../eq'
 import { CloseIcon, PlusIcon } from './Icons'
 import { askConfirm } from '../confirm'
+import { BAND_LIMITS } from '../eqDrag'
 
 interface Props {
   filters: PeakFilter[]
   onChange: (filters: PeakFilter[]) => void
 }
 
-const LIMITS = {
-  freq: { min: 20, max: 20000 },
-  gain: { min: -15, max: 15 },
-  q: { min: 0.1, max: 10 },
-}
+const LIMITS = BAND_LIMITS
 const MAX_BANDS = 20
 
 export function EqBandTable({ filters, onChange }: Props) {

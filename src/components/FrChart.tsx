@@ -33,7 +33,20 @@ interface Props {
   signed?: boolean
   /** 바깥 상자에 더할 CSS 클래스 */
   className?: string
+  /** 손으로 끌 수 있는 점(EQ 밴드: x = 주파수, y = 게인). 있으면 점을 그리고 끌기·휠을 받는다 */
+  handles?: { x: number; y: number }[]
+  /** 점을 끌 때(끈 자리의 주파수·dB) */
+  onHandleDrag?: (index: number, x: number, y: number) => void
+  /** 점 위에서 마우스 휠(deltaY: 위로 굴리면 음수) */
+  onHandleWheel?: (index: number, deltaY: number) => void
+  /** 세로축 범위 고정(점을 끌 때 축이 출렁이지 않게) */
+  yRange?: [number, number]
 }
+
+/** 끌 수 있는 점 데이터셋 이름(툴팁에서 뺀다) */
+const HANDLE_LABEL = '__handles'
+/** 점을 잡았다고 보는 거리(px): 마우스는 촘촘하게, 손가락은 넉넉하게 */
+const GRAB_PX = { mouse: 12, touch: 24 }
 
 // 그래프 점 하나: x = 주파수(Hz), y = dB (값이 없으면 null)
 type XY = { x: number; y: number | null }
@@ -52,11 +65,21 @@ function cssVar(name: string): string {
 /** 손가락으로 본 값 표시가 사라지기까지(ms, 손가락을 뗀 뒤) */
 const TOOLTIP_HIDE_MS = 1000
 
-export function FrChart({ grid, series, yTitle, signed = false, className }: Props) {
+export function FrChart({ grid, series, yTitle, signed = false, className, handles, onHandleDrag, onHandleWheel, yRange }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const chartRef = useRef<Chart<'line', XY[]> | null>(null)
   // 테마(시스템 설정 또는 설정 팝업에서 고른 값)가 바뀌면 그래프 색을 다시 읽도록 쓴다
   const scheme = useResolvedTheme()
+  // 끌기 처리는 처음 한 번 붙여 두는 이벤트에서 하므로, 최신 점·콜백을 ref로 넘긴다
+  const handlesRef = useRef(handles)
+  const dragCb = useRef(onHandleDrag)
+  const wheelCb = useRef(onHandleWheel)
+  const draggingRef = useRef(false)
+  useEffect(() => {
+    handlesRef.current = handles
+    dragCb.current = onHandleDrag
+    wheelCb.current = onHandleWheel
+  })
 
   // 차트는 처음에 한 번 만들고, 화면이 사라질 때 없앤다
   useEffect(() => {
@@ -95,6 +118,7 @@ export function FrChart({ grid, series, yTitle, signed = false, className }: Pro
         },
         plugins: {
           tooltip: {
+            filter: (item) => item.dataset.label !== HANDLE_LABEL,
             callbacks: {
               title: (items) => `${formatHz(items[0].parsed.x ?? 0)}Hz`,
             },
@@ -123,6 +147,66 @@ export function FrChart({ grid, series, yTitle, signed = false, className }: Pro
       clearTimeout(hideTimer)
       hideTimer = setTimeout(hide, TOOLTIP_HIDE_MS)
     }
+    // ---- 끌 수 있는 점(EQ 밴드) ----
+    // 가장 가까운 점(잡을 수 있는 거리 안)의 순번, 없으면 -1
+    const nearest = (e: PointerEvent | WheelEvent, grab: number) => {
+      const list = handlesRef.current
+      if (!list?.length) return -1
+      const sx = chart.scales.x
+      const sy = chart.scales.y
+      let best = -1
+      let bestDist = grab
+      list.forEach((h, i) => {
+        const d = Math.hypot(sx.getPixelForValue(h.x) - e.offsetX, sy.getPixelForValue(h.y) - e.offsetY)
+        if (d <= bestDist) {
+          best = i
+          bestDist = d
+        }
+      })
+      return best
+    }
+    let dragIndex = -1
+    const dragTo = (e: PointerEvent) => {
+      const x = chart.scales.x.getValueForPixel(e.offsetX)
+      const y = chart.scales.y.getValueForPixel(e.offsetY)
+      if (x !== undefined && y !== undefined) dragCb.current?.(dragIndex, x, y)
+    }
+    const handleDown = (e: PointerEvent) => {
+      const i = nearest(e, e.pointerType === 'mouse' ? GRAB_PX.mouse : GRAB_PX.touch)
+      if (i < 0) return
+      dragIndex = i
+      draggingRef.current = true
+      canvas.setPointerCapture(e.pointerId)
+      e.preventDefault()
+      chart.setActiveElements([])
+      chart.tooltip?.setActiveElements([], { x: 0, y: 0 })
+    }
+    const handleMove = (e: PointerEvent) => {
+      if (dragIndex >= 0) {
+        dragTo(e)
+        return
+      }
+      // 마우스를 점 위에 올리면 잡을 수 있다는 손 모양
+      if (e.pointerType === 'mouse' && handlesRef.current?.length) {
+        canvas.style.cursor = nearest(e, GRAB_PX.mouse) >= 0 ? 'grab' : ''
+      }
+    }
+    const handleUp = () => {
+      dragIndex = -1
+      draggingRef.current = false
+    }
+    const handleWheel = (e: WheelEvent) => {
+      const i = nearest(e, GRAB_PX.mouse)
+      if (i < 0 || !wheelCb.current) return
+      e.preventDefault() // 점 위에서는 화면 대신 Q를 굴린다
+      wheelCb.current(i, e.deltaY)
+    }
+    canvas.addEventListener('pointerdown', handleDown)
+    canvas.addEventListener('pointermove', handleMove)
+    canvas.addEventListener('pointerup', handleUp)
+    canvas.addEventListener('pointercancel', handleUp)
+    canvas.addEventListener('wheel', handleWheel, { passive: false })
+
     const pressEvents = ['pointerdown', 'touchstart']
     const releaseEvents = ['pointerup', 'pointercancel', 'touchend', 'touchcancel']
     pressEvents.forEach((t) => canvas.addEventListener(t, press, { passive: true }))
@@ -130,6 +214,11 @@ export function FrChart({ grid, series, yTitle, signed = false, className }: Pro
     return () => {
       clearTimeout(hideTimer)
       pressEvents.forEach((t) => canvas.removeEventListener(t, press))
+      canvas.removeEventListener('pointerdown', handleDown)
+      canvas.removeEventListener('pointermove', handleMove)
+      canvas.removeEventListener('pointerup', handleUp)
+      canvas.removeEventListener('pointercancel', handleUp)
+      canvas.removeEventListener('wheel', handleWheel)
       releaseEvents.forEach((t) => canvas.removeEventListener(t, release))
       chart.destroy()
     }
@@ -160,6 +249,27 @@ export function FrChart({ grid, series, yTitle, signed = false, className }: Pro
       })
     })
 
+    // 끌 수 있는 점(EQ 밴드): 선 없이 큰 점만, 곡선들 위에
+    if (handles?.length) {
+      const dataset = previous.get(datasetKey(HANDLE_LABEL, -1)) ?? { label: HANDLE_LABEL, data: [] }
+      const accent = cssVar('--accent')
+      chart.data.datasets.push(
+        Object.assign(dataset, {
+          label: HANDLE_LABEL,
+          data: handles.map((h) => ({ x: h.x, y: h.y })),
+          showLine: false,
+          pointRadius: 6,
+          pointHoverRadius: 8,
+          pointHitRadius: 0,
+          pointBackgroundColor: accent,
+          pointBorderColor: cssVar('--card') || '#fff',
+          pointBorderWidth: 2,
+          borderColor: accent,
+          order: -1,
+        }),
+      )
+    }
+
     const { x, y } = chart.options.scales!
     for (const axis of [x!, y!]) {
       axis.grid = { color: gridLine }
@@ -167,16 +277,20 @@ export function FrChart({ grid, series, yTitle, signed = false, className }: Pro
       axis.ticks = { ...axis.ticks, color: text }
     }
     y!.title = { display: true, text: yTitle, color: text }
+    y!.min = yRange?.[0]
+    y!.max = yRange?.[1]
     chart.options.plugins!.tooltip!.callbacks!.label = (item) => {
       const v = item.parsed.y ?? 0
       return ` ${item.dataset.label}: ${signed && v > 0 ? '+' : ''}${v.toFixed(1)} dB`
     }
-    chart.update()
-  }, [grid, series, yTitle, signed, scheme])
+    // 끄는 동안은 애니메이션 없이 바로(손을 따라오게)
+    chart.update(draggingRef.current ? 'none' : undefined)
+  }, [grid, series, yTitle, signed, scheme, handles, yRange])
 
   return (
     <div className={className ? `chart-box ${className}` : 'chart-box'}>
-      <canvas ref={canvasRef} role="img" aria-label="주파수 응답 그래프" />
+      {/* 점을 끌 수 있으면 손가락으로 끌 때 화면이 스크롤되지 않게 */}
+      <canvas ref={canvasRef} role="img" aria-label="주파수 응답 그래프" style={handles?.length ? { touchAction: 'none' } : undefined} />
     </div>
   )
 }
