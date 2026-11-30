@@ -26,3 +26,4 @@ dist-ssr
 # 안드로이드 서명 키(저장소에 올리지 않음)
 *.jks
 *.keystore
+docs/intro/klang-intro.png

@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Klang 소개</title>
+<!--
+  Klang 소개 글(커뮤니티에 올릴 긴 이미지용). 고친 뒤 이미지로 다시 찍기:
+    node docs/intro/render.cjs   → docs/intro/klang-intro.png (폭 720px × 2배)
+  스크린샷은 docs/intro/img/ (다크 테마로 찍은 실제 앱 화면)
+-->
+<style>
+  @font-face {
+    font-family: 'Pretendard';
+    src: url('../../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2-variations');
+    font-weight: 45 920;
+  }
+  :root {
+    --bg: #0a0f1a;
+    --card: #121a2a;
+    --card2: #18223a;
+    --line: #233150;
+    --text: #e9eef8;
+    --muted: #93a0b8;
+    --accent: #5aa2f7;
+    --accent2: #2f7be6;
+    --good: #4cc38a;
+    --bad: #f07a6a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { width: 720px; margin: 0 auto; padding: 0 0 40px; }
+
+  /* 머리 */
+  .hero {
+    padding: 44px 36px 32px;
+    background:
+      radial-gradient(120% 80% at 100% 0%, rgba(59, 140, 240, 0.28), transparent 60%),
+      radial-gradient(80% 60% at 0% 100%, rgba(21, 80, 168, 0.25), transparent 60%);
+  }
+  .brand { display: flex; align-items: center; gap: 16px; }
+  .brand img { width: 72px; height: 72px; border-radius: 18px; box-shadow: 0 8px 24px rgba(30, 100, 220, 0.45); }
+  .brand h1 { margin: 0; font-size: 44px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
+  .ver { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px; background: rgba(90, 162, 247, 0.16); color: var(--accent); font-size: 14px; font-weight: 700; vertical-align: middle; }
+  .tagline { margin: 26px 0 10px; font-size: 30px; font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; }
+  .tagline em { font-style: normal; color: var(--accent); }
+  .lead { margin: 0; color: #c7d0e0; font-size: 16px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip { padding: 4px 12px; border-radius: 999px; background: var(--card2); color: #c7d0e0; font-size: 13px; font-weight: 600; }
+  .shot { display: block; width: 100%; border-radius: 16px; border: 1px solid var(--line); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45); }
+  .hero .shot { margin-top: 26px; }
+
+  /* 구역 */
+  section { margin: 22px 20px 0; padding: 30px 26px 28px; background: var(--card); border-radius: 24px; border: 1px solid var(--line); }
+  .kicker { color: var(--accent); font-size: 13px; font-weight: 800; letter-spacing: 0.04em; }
+  h2 { margin: 6px 0 14px; font-size: 26px; font-weight: 800; line-height: 1.35; letter-spacing: -0.02em; }
+  h3 { margin: 0 0 4px; font-size: 16px; font-weight: 750; }
+  p { margin: 8px 0; }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+  b { color: #fff; font-weight: 750; }
+  ul.dots { margin: 14px 0 0; padding: 0; list-style: none; }
+  ul.dots li { position: relative; margin: 8px 0; padding-left: 18px; }
+  ul.dots li::before { content: ''; position: absolute; left: 2px; top: 0.7em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .card { padding: 16px 18px; border-radius: 16px; background: var(--card2); }
+  .card p { margin: 0; color: #c2cbdc; font-size: 14px; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; margin-top: 16px; }
+  .phone { display: block; width: 100%; border-radius: 22px; border: 1px solid var(--line); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45); }
+  .callout { margin-top: 16px; padding: 14px 18px; border-radius: 14px; background: rgba(90, 162, 247, 0.1); border: 1px solid rgba(90, 162, 247, 0.28); font-size: 14px; color: #cfe0f8; }
+  .warn { background: rgba(240, 160, 90, 0.1); border-color: rgba(240, 160, 90, 0.3); color: #f5d9bd; }
+
+  /* 되는 것 / 안 되는 것 */
+  .intro-box { margin-top: 22px; }
+  .yesno { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+  .yesno .card h3 { display: flex; align-items: center; gap: 8px; }
+  .yesno ul { margin: 8px 0 0; padding-left: 18px; font-size: 14px; color: #c2cbdc; }
+  .yesno li { margin: 4px 0; }
+  .dot { width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 13px; font-weight: 900; color: #0a0f1a; }
+  .dot.y { background: var(--good); }
+  .dot.n { background: var(--bad); }
+
+  /* 단계 */
+  ol.steps { margin: 16px 0 0; padding: 0; list-style: none; counter-reset: s; }
+  ol.steps li { counter-increment: s; position: relative; margin: 10px 0; padding: 14px 16px 14px 56px; border-radius: 14px; background: var(--card2); }
+  ol.steps li::before { content: counter(s); position: absolute; left: 16px; top: 14px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #3b8cf0, #1550a8); font-weight: 800; font-size: 14px; }
+  ol.steps p { margin: 2px 0 0; color: #c2cbdc; font-size: 14px; }
+  code { padding: 1px 6px; border-radius: 6px; background: #0d1422; color: #cfe0f8; font-family: inherit; font-size: 0.95em; }
+
+  .num { font-size: 34px; font-weight: 800; color: var(--accent); line-height: 1.1; }
+
+  footer { margin: 34px 20px 0; padding: 28px 24px; text-align: center; border-top: 1px solid var(--line); }
+  footer img { width: 56px; height: 56px; border-radius: 14px; }
+  footer .name { margin-top: 10px; font-size: 22px; font-weight: 800; }
+  footer p { margin: 4px 0; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div class="brand">
+      <img src="img/icon.png" alt="" />
+      <h1>Klang<span class="ver">0.1.87</span></h1>
+    </div>
+    <p class="tagline">헤드폰 측정치를 겹쳐 보고,<br /><em>폰에서 바로 들어봐요</em></p>
+    <p class="lead">AutoEQ·squig.link의 공개 측정치 수만 개를 검색해 그래프로 비교하고, 지금 쓰는 헤드폰에 EQ를 걸어 다른 기기 소리를 미리 들어보는 앱이에요.</p>
+    <div class="chips">
+      <span class="chip">웹 · 안드로이드</span>
+      <span class="chip">무료 · 광고 없음</span>
+      <span class="chip">로그인 없이 바로</span>
+    </div>
+    <img class="shot" src="img/pc-compare.png" alt="비교 그래프 화면" />
+
+    <section class="intro-box" style="margin: 22px 0 0">
+      <div class="kicker">00 · 먼저 알아 두기</div>
+      <h2>웹에서도, 안드로이드 앱에서도 돼요</h2>
+      <p class="muted">비교·추천·EQ 계산은 어디서나 같고, 다른 앱 소리에 EQ를 직접 거는 건 안드로이드 앱만 할 수 있어요.</p>
+      <div class="yesno">
+        <div class="card">
+          <h3><span class="dot y">✓</span>되는 것</h3>
+          <ul>
+            <li>측정치 검색·비교, 비슷한 기기 찾기</li>
+            <li>EQ 자동 계산, PC용 Equalizer APO·Wavelet 파일 내보내기</li>
+            <li><b>안드로이드: 폰 전체 EQ 직접 적용</b></li>
+            <li>PC ↔ 폰 동기화, 백업</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3><span class="dot n">✕</span>안 되는 것</h3>
+          <ul>
+            <li>아이폰은 다른 앱 소리에 EQ를 걸 수 없어요(iOS 제한)</li>
+            <li>PC는 EQ를 직접 못 걸고 파일로 내보내요</li>
+            <li>crinacle 측정치는 없어요(재사용을 원하지 않아서 뺐어요)</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </header>
+
+  <section>
+    <div class="kicker">01 · 기기 목록</div>
+    <h2>보고 싶은 기기를 바로 찾아요</h2>
+    <div class="split">
+      <img class="phone" src="img/phone-list.png" alt="폰 기기 목록" />
+      <div>
+        <div class="num">13,000+</div>
+        <p class="muted small">헤드폰 3천 · 이어폰 1만 개 넘는 기기<br />(AutoEQ + squig.link 리뷰어 120여 곳)</p>
+        <ul class="dots">
+          <li>검색하고 눌러서 바로 비교에 넣어요</li>
+          <li><b>보유</b>·<b>찜</b>한 기기는 위에 따로 모여요</li>
+          <li><b>필터</b>: 브랜드 · 측정자 · 유선/무선 · ANC · 오픈/밀폐</li>
+          <li>측정치로 뽑은 <b>성향 태그</b>(저음 강함, 고음 어두움, 치찰음 피크…)</li>
+          <li>폰에서는 목록을 옆으로 밀어 헤드폰 ↔ 이어폰</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="kicker">02 · 비교 그래프</div>
+    <h2>여러 기기를 한 그래프에 겹쳐요</h2>
+    <img class="shot" src="img/pc-target.png" alt="타깃과 차이 그래프" />
+    <div class="grid2">
+      <div class="card"><h3>비교 탭</h3><p>브라우저 탭처럼 여러 비교를 열어 두고, 폰은 옆으로 밀어 넘겨요.</p></div>
+      <div class="card"><h3>타깃 곡선</h3><p>Harman 등 타깃을 점선으로 깔고, 리그가 다르면 알려 줘요.</p></div>
+      <div class="card"><h3>차이 그래프</h3><p>기준을 고르면 나머지가 얼마나 다른지 아래에 따로 그려요.</p></div>
+      <div class="card"><h3>측정자별 비교</h3><p>같은 기기도 측정자마다 따로 받아 나란히 볼 수 있어요.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="kicker">03 · 비슷한 기기 찾기</div>
+    <h2>소리가 비슷한 기기를<br />숫자로 찾아요</h2>
+    <img class="shot" src="img/pc-recommend.png" alt="비슷한 기기 찾기" />
+    <ul class="dots">
+      <li>곡선끼리의 거리(dB)로 순위를 매기고, 왜 비슷한지 한 줄로 알려 줘요</li>
+      <li><b>같은 측정자</b>의 측정치를 먼저 보여 줘요. 같은 기기도 측정 환경이 다르면 차이가 크게 나와서예요</li>
+      <li>"보유 기기 평균"을 기준으로 놓고 <b>저음 · 중고음 · 고음</b>을 조금씩 바꿔 내 취향을 찾을 수 있어요</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="kicker">04 · EQ로 들어보기</div>
+    <h2>지금 헤드폰으로<br />다른 헤드폰 소리를 들어봐요</h2>
+    <div class="split">
+      <img class="phone" src="img/phone-eq-dialog.png" alt="EQ로 들어보기" />
+      <ol class="steps" style="margin-top: 0">
+        <li><h3>지금 쓰는 기기</h3><p>보유 기기의 측정치를 골라요</p></li>
+        <li><h3>들어볼 소리</h3><p>비교 중인 기기나 타깃을 골라요</p></li>
+        <li><h3>자동 계산</h3><p>둘의 차이만큼 EQ를 만들고, 얼마나 비슷해졌는지 dB로 보여 줘요<br /><b>HD 600 → HD 800 S: 차이 2.0dB → 0.2dB</b></p></li>
+        <li><h3>같은 측정자로 맞추기</h3><p>측정자가 다르면 한 번에 같은 측정자 측정치로 바꿔 더 정확하게</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="kicker">05 · 폰 전체 EQ · 안드로이드</div>
+    <h2>스포티파이·유튜브 뮤직에<br />바로 걸려요</h2>
+    <div class="split">
+      <div>
+        <ul class="dots" style="margin-top: 0">
+          <li>EQ 앱을 따로 켤 필요 없이 Klang에서 <b>[폰에 적용]</b> 한 번</li>
+          <li>127밴드로 <b>목표 곡선을 그대로</b> 걸어요(필터로 줄이지 않아서 더 정확)</li>
+          <li>고치면 0.3초 뒤 자동으로 다시 걸리고, 끊김이 없어요</li>
+          <li>앱을 닫아도 유지되고, 알림에서 바로 끌 수 있어요</li>
+          <li>폰을 다시 켜도 마지막 EQ가 돌아와요</li>
+        </ul>
+        <div class="callout">PC는 Equalizer APO(Windows), 폰 다른 앱은 Wavelet용 파일로 내보낼 수 있어요.</div>
+      </div>
+      <img class="phone" src="img/phone-eq-page.png" alt="EQ 화면" />
+    </div>
+  </section>
+
+  <section>
+    <div class="kicker">06 · 내 귀 맞춤</div>
+    <h2>내 귀에 맞게 한 번 더</h2>
+    <div class="split">
+      <img class="phone" src="img/phone-ear.png" alt="내 귀 균형" />
+      <div>
+        <div class="card" style="margin-bottom: 12px"><h3>내 귀 균형</h3><p>삐 소리가 머리 가운데서 들리게 맞추면 왼쪽·오른쪽 음량 차이를 잡아 줘요.</p></div>
+        <div class="card"><h3>내 귀 보정</h3><p>주파수마다 겨우 들리는 크기를 재서, 덜 들리는 곳을 조금 채워 줘요. 어떤 EQ 위에도 함께 걸려요.</p></div>
+        <div class="callout warn">의료용 청력 검사가 아니에요. 차이가 크게 나오면 병원에서 확인해 주세요.</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="kicker">07 · 계정 · 백업</div>
+    <h2>PC와 폰을 같은 내용으로</h2>
+    <div class="grid2">
+      <div class="card"><h3>로그인 없이 다 돼요</h3><p>모든 데이터는 기기 안에 저장돼요. 계정은 원할 때만.</p></div>
+      <div class="card"><h3>자동 동기화</h3><p>이메일로 로그인하면 보유 기기·EQ·비교 탭이 PC와 폰에서 맞춰져요.</p></div>
+      <div class="card"><h3>백업 파일</h3><p>JSON 파일 하나로 내보내고 가져와요.</p></div>
+      <div class="card"><h3>내 정보는 나만</h3><p>서버에서는 본인만 자기 데이터를 읽고 쓸 수 있어요. 광고·분석 도구 없음.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="kicker">08 · 시작하기</div>
+    <h2>이렇게 시작해요</h2>
+    <ol class="steps">
+      <li><h3>웹(PC · 폰 브라우저)</h3><p><code>jindosz.github.io/audio-gear</code> 에 들어가면 바로 써요. 홈 화면에 추가하면 앱처럼 열려요.</p></li>
+      <li><h3>안드로이드 앱</h3><p>GitHub <code>jindosz/audio-gear</code> → Releases에서 APK를 받아 설치해요. 처음엔 "이 출처 허용"을 켜야 해요.</p></li>
+      <li><h3>업데이트</h3><p>앱을 열면 새 버전을 알려 주고, 앱 안에서 받아 설치해요.</p></li>
+    </ol>
+  </section>
+
+  <footer>
+    <img src="img/icon.png" alt="" />
+    <div class="name">Klang 0.1.87</div>
+    <p>Made by jindosz</p>
+    <p>측정치는 AutoEQ와 squig.link 리뷰어들의 것이에요. 앱에 넣어 배포하지 않고 볼 때마다 받아 와요.</p>
+  </footer>
+</main>
+</body>
+</html>
