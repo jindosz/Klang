@@ -354,250 +354,268 @@ function EqEditor({
 
   return (
     <>
-      <div className="row">
-        <input
-          className="eq-name"
-          value={draft.name}
-          onChange={(e) => update({ name: e.target.value })}
-          aria-label="EQ 이름"
-          placeholder="EQ 이름"
-        />
-        <button type="button" onClick={onDuplicate}>
-          복제
-        </button>
-        <button type="button" className="danger" onClick={onDelete}>
-          삭제
-        </button>
-      </div>
+      <div className="eq-main">
+        <div className="eq-head-group">
+          <div className="row">
+            <input
+              className="eq-name"
+              value={draft.name}
+              onChange={(e) => update({ name: e.target.value })}
+              aria-label="EQ 이름"
+              placeholder="EQ 이름"
+            />
+            <button type="button" onClick={onDuplicate}>
+              복제
+            </button>
+            <button type="button" className="danger" onClick={onDelete}>
+              삭제
+            </button>
+          </div>
+        </div>
 
-      {/* 안드로이드 앱에서만 보임: 이 EQ를 폰 전체 소리에 걸기 */}
-      <PhoneEqControl presetId={preset.id} name={draft.name} eq={phoneEq} />
-      {/* PC 브라우저(크롬·엣지)에서만 보임: VB-CABLE로 받은 PC 소리에 이 EQ를 걸기(시험) */}
-      {/* 자동 계산 직후(curveMode)면 폰과 같이 목표 곡선을 그대로(컨볼버) 건다 */}
-      <PcEqControl presetId={preset.id} name={draft.name} eq={phoneEq} />
-      {(isAndroidApp() || isPcApp()) && draft.curveMode && wantedEq && (
-        <p
-          className="muted small"
-          title={`${applyWhere}에는 필터 10개로 바꾸지 않고 목표 곡선을 1/6옥타브까지 그대로 걸어요. 밴드를 고치면 밴드로 걸어요. EQ 앱 내보내기는 밴드를 써요`}
-        >
-          {applyWhere}에는 목표 곡선을 그대로 걸어요(밴드를 고치면 밴드로)
-        </p>
-      )}
+        <div className="eq-pickers-group">
+          <div className="row eq-pickers">
+            <div className="eq-pick-group">
+              <label>
+                지금 쓰는 기기{' '}
+                <Select
+                  value={current?.measurement.id ?? ''}
+                  onChange={(e) => update({ measurementId: e.target.value, curveMode: false })}
+                >
+                  {!current && (
+                    <option value="" disabled>
+                      [다른 기기]로 찾아 주세요
+                    </option>
+                  )}
+                  {ownedOptions.length > 0 && (
+                    <optgroup label="보유 기기">
+                      {ownedOptions.map((o) => (
+                        <option key={o.measurement.id} value={o.measurement.id}>
+                          {o.label}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                  {otherOptions.length > 0 && (
+                    <optgroup label="그 밖의 내 기기">
+                      {otherOptions.map((o) => (
+                        <option key={o.measurement.id} value={o.measurement.id}>
+                          {o.label}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                </Select>
+              </label>
+              <button
+                type="button"
+                className="find-device"
+                onClick={() => setFindFor('current')}
+                title="전체 기기 목록에서 찾기"
+              >
+                <SearchIcon size={16} /> 다른 기기
+              </button>
+            </div>
+            <span aria-hidden="true">→</span>
+            <div className="eq-pick-group">
+              <label>
+                목표{' '}
+                <Select value={draft.goal} onChange={(e) => handleGoal(e.target.value)} disabled={loadingTarget}>
+                  <option value="">없음 (직접 조정)</option>
+                  <optgroup label="기기 측정치">
+                    {options
+                      .filter((o) => o !== current)
+                      .map((o) => (
+                        <option key={o.measurement.id} value={`m:${o.measurement.id}`}>
+                          {o.label}
+                        </option>
+                      ))}
+                  </optgroup>
+                  {customTargets && customTargets.length > 0 && (
+                    <optgroup label="내 타깃">
+                      {customTargets.map((t) => (
+                        <option key={t.id} value={`t:${t.id}`}>
+                          {t.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                  {targetGroups.map((c) => (
+                    <optgroup key={c} label={`${categoryLabels[c]} 타깃`}>
+                      {BUILTIN_TARGETS.filter((t) => t.category === c).map((t) => (
+                        <option key={t.id} value={`t:${t.id}`}>
+                          {t.name} ({rigLabels[t.rig]})
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </Select>
+              </label>
+              <button
+                type="button"
+                className="find-device"
+                onClick={() => setFindFor('goal')}
+                title="전체 기기 목록에서 찾기"
+              >
+                <SearchIcon size={16} /> 다른 기기
+              </button>
+            </div>
+            {loadingTarget && <span className="muted small">타깃 받는 중…</span>}
+          </div>
+          {error && <p className="error small">{error}</p>}
+          {/* 전체 기기 목록에서 고르기. 맞은편 칸의 측정자에 맞춘다(직접 올린 측정치는 맞출 측정자가 없음) */}
+          <CatalogPickDialog
+            open={findFor !== null}
+            onClose={() => setFindFor(null)}
+            title={findFor === 'goal' ? '목표 기기 찾기' : '지금 쓰는 기기 찾기'}
+            preferCategory={category}
+            preferredSource={knownSource(findFor === 'goal' ? current?.measurement.source : goal?.source)}
+            onPicked={(id) => {
+              if (findFor === 'goal') update({ goal: `m:${id}`, curveMode: false })
+              else update({ measurementId: id, curveMode: false })
+              setFindFor(null)
+            }}
+          />
+          {/* 같은 "기기 → 목표" 조합이 다른 EQ에 있으면 알려 준다(같은 EQ를 또 만들지 않게) */}
+          {sameAs && (
+            // 줄 전체가 버튼: 어디를 눌러도 그 EQ를 연다
+            <button type="button" className="notice small notice-link" onClick={() => onOpenPreset(sameAs.id)}>
+              <span>
+                같은 조합의 EQ가 있어요: <strong>{sameAs.name}</strong>
+              </span>
+              <ChevronRightIcon size={16} />
+            </button>
+          )}
 
-      <div className="row eq-pickers">
-        <div className="eq-pick-group">
-          <label>
-            지금 쓰는 기기{' '}
-            <Select
-              value={current?.measurement.id ?? ''}
-              onChange={(e) => update({ measurementId: e.target.value, curveMode: false })}
+          {goal && goal.category !== category && (
+            <p className="warning small" title="헤드폰과 이어폰은 측정 방식이 달라 EQ 결과가 부정확합니다">
+              <AlertIcon size={15} /> {categoryLabels[category]}↔{categoryLabels[goal.category]}: 결과가 부정확할 수 있어요
+            </p>
+          )}
+          {current && goal?.source && goal.source !== current.measurement.source && (
+            <p
+              className="warning small"
+              title={`${sourceLabel(current.measurement.source)} / ${sourceLabel(goal.source)} — 측정 환경 차이까지 EQ에 섞이므로 같은 측정자를 고르는 것이 좋습니다`}
             >
-              {!current && (
-                <option value="" disabled>
-                  [다른 기기]로 찾아 주세요
-                </option>
-              )}
-              {ownedOptions.length > 0 && (
-                <optgroup label="보유 기기">
-                  {ownedOptions.map((o) => (
-                    <option key={o.measurement.id} value={o.measurement.id}>
-                      {o.label}
-                    </option>
-                  ))}
-                </optgroup>
-              )}
-              {otherOptions.length > 0 && (
-                <optgroup label="그 밖의 내 기기">
-                  {otherOptions.map((o) => (
-                    <option key={o.measurement.id} value={o.measurement.id}>
-                      {o.label}
-                    </option>
-                  ))}
-                </optgroup>
-              )}
-            </Select>
-          </label>
-          <button
-            type="button"
-            className="find-device"
-            onClick={() => setFindFor('current')}
-            title="전체 기기 목록에서 찾기"
-          >
-            <SearchIcon size={16} /> 다른 기기
-          </button>
+              <AlertIcon size={15} /> 측정자가 달라요
+            </p>
+          )}
         </div>
-        <span aria-hidden="true">→</span>
-        <div className="eq-pick-group">
-          <label>
-            목표{' '}
-            <Select value={draft.goal} onChange={(e) => handleGoal(e.target.value)} disabled={loadingTarget}>
-              <option value="">없음 (직접 조정)</option>
-              <optgroup label="기기 측정치">
-                {options
-                  .filter((o) => o !== current)
-                  .map((o) => (
-                    <option key={o.measurement.id} value={`m:${o.measurement.id}`}>
-                      {o.label}
-                    </option>
-                  ))}
-              </optgroup>
-              {customTargets && customTargets.length > 0 && (
-                <optgroup label="내 타깃">
-                  {customTargets.map((t) => (
-                    <option key={t.id} value={`t:${t.id}`}>
-                      {t.name}
-                    </option>
-                  ))}
-                </optgroup>
-              )}
-              {targetGroups.map((c) => (
-                <optgroup key={c} label={`${categoryLabels[c]} 타깃`}>
-                  {BUILTIN_TARGETS.filter((t) => t.category === c).map((t) => (
-                    <option key={t.id} value={`t:${t.id}`}>
-                      {t.name} ({rigLabels[t.rig]})
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </Select>
-          </label>
-          <button
-            type="button"
-            className="find-device"
-            onClick={() => setFindFor('goal')}
-            title="전체 기기 목록에서 찾기"
-          >
-            <SearchIcon size={16} /> 다른 기기
-          </button>
-        </div>
-        {loadingTarget && <span className="muted small">타깃 받는 중…</span>}
-      </div>
-      {error && <p className="error small">{error}</p>}
-      {/* 전체 기기 목록에서 고르기. 맞은편 칸의 측정자에 맞춘다(직접 올린 측정치는 맞출 측정자가 없음) */}
-      <CatalogPickDialog
-        open={findFor !== null}
-        onClose={() => setFindFor(null)}
-        title={findFor === 'goal' ? '목표 기기 찾기' : '지금 쓰는 기기 찾기'}
-        preferCategory={category}
-        preferredSource={knownSource(findFor === 'goal' ? current?.measurement.source : goal?.source)}
-        onPicked={(id) => {
-          if (findFor === 'goal') update({ goal: `m:${id}`, curveMode: false })
-          else update({ measurementId: id, curveMode: false })
-          setFindFor(null)
-        }}
-      />
-      {/* 같은 "기기 → 목표" 조합이 다른 EQ에 있으면 알려 준다(같은 EQ를 또 만들지 않게) */}
-      {sameAs && (
-        // 줄 전체가 버튼: 어디를 눌러도 그 EQ를 연다
-        <button type="button" className="notice small notice-link" onClick={() => onOpenPreset(sameAs.id)}>
-          <span>
-            같은 조합의 EQ가 있어요: <strong>{sameAs.name}</strong>
-          </span>
-          <ChevronRightIcon size={16} />
-        </button>
-      )}
 
-      {goal && goal.category !== category && (
-        <p className="warning small" title="헤드폰과 이어폰은 측정 방식이 달라 EQ 결과가 부정확합니다">
-          <AlertIcon size={15} /> {categoryLabels[category]}↔{categoryLabels[goal.category]}: 결과가 부정확할 수 있어요
-        </p>
-      )}
-      {current && goal?.source && goal.source !== current.measurement.source && (
-        <p
-          className="warning small"
-          title={`${sourceLabel(current.measurement.source)} / ${sourceLabel(goal.source)} — 측정 환경 차이까지 EQ에 섞이므로 같은 측정자를 고르는 것이 좋습니다`}
-        >
-          <AlertIcon size={15} /> 측정자가 달라요
-        </p>
-      )}
-
-      {current && before && after ? (
-        <>
+        <div className="eq-charts-group">
+          {current && before && after ? (
+            <>
+              <ChartLegend
+                items={[
+                  { key: 'orig', label: `원래: ${current.label}`, colorIndex: 1 },
+                  { key: 'after', label: phoneCurve ? `${applyWhere}에 걸면` : 'EQ 적용 후', colorIndex: 0 },
+                  ...(goal ? [{ key: 'goal', label: `목표: ${goal.label}`, colorIndex: null }] : []),
+                ]}
+                hidden={hidden}
+                onToggle={toggleCurve}
+              />
+              <div className="eq-chart">
+                <Suspense fallback={<p className="muted">그래프 불러오는 중…</p>}>
+                  <FrChart
+                    grid={FINE_GRID}
+                    series={[
+                      ...(shown('orig') ? [{ label: '원래', colorIndex: 1, values: before }] : []),
+                      ...(shown('after')
+                        ? [{ label: phoneCurve ? `${applyWhere}에 걸면` : 'EQ 적용 후', colorIndex: 0, values: phoneCurve && phoneAfter ? phoneAfter : after }]
+                        : []),
+                      ...(goal && goalCurve && shown('goal') ? [{ label: goal.label, colorIndex: null, values: goalCurve }] : []),
+                    ]}
+                    yTitle="dB (300Hz~3kHz 평균 = 0)"
+                  />
+                </Suspense>
+              </div>
+            </>
+          ) : (
+            // 처음 쓰는 경우: 저장된 기기가 없어도 [다른 기기]로 전체 목록에서 찾아 받으면 된다
+            <p className="notice">
+              지금 쓰는 기기를 골라 주세요. 옆의{' '}
+              <button type="button" className="link" onClick={() => setFindFor('current')}>
+                다른 기기
+              </button>
+              로 전체 목록에서 찾아 받을 수 있어요.
+            </p>
+          )}
+          <div className="eq-chart small-chart">
+            <Suspense fallback={null}>
+              <FrChart
+                grid={FINE_GRID}
+                series={[
+                  ...(phoneCurve && shown('phone') ? [{ label: `${applyWhere}에 거는 EQ`, colorIndex: 2, values: phoneCurve }] : []),
+                  ...(shown('bands') ? [{ label: phoneCurve ? '밴드(내보내기)' : '만든 EQ', colorIndex: 0, values: response }] : []),
+                  ...(wantedEq && shown('need') ? [{ label: '목표까지 필요한 EQ', colorIndex: null, values: wantedEq }] : []),
+                ]}
+                yTitle="EQ (dB)"
+                signed
+                // 밴드 점을 끌어 주파수·게인을, 점 위에서 휠로 Q를 바꾼다(밴드 표와 같은 값)
+                handles={shown('bands') ? filters.map((f) => ({ x: f.freq, y: f.gain })) : undefined}
+                onHandleDrag={(i, x, y) => update({ filters: filters.map((f, j) => (j === i ? dragBand(f, x, y) : f)), curveMode: false })}
+                onHandleWheel={(i, deltaY) => update({ filters: filters.map((f, j) => (j === i ? wheelQ(f, deltaY) : f)), curveMode: false })}
+                yRange={[BAND_LIMITS.gain.min, BAND_LIMITS.gain.max]}
+              />
+            </Suspense>
+          </div>
+          {/* 범례를 눌러 곡선을 켜고 끈다(힌트를 범례 아래에 두어, 켜고 끌 때 버튼 위치가 흔들리지 않게) */}
           <ChartLegend
             items={[
-              { key: 'orig', label: `원래: ${current.label}`, colorIndex: 1 },
-              { key: 'after', label: phoneCurve ? `${applyWhere}에 걸면` : 'EQ 적용 후', colorIndex: 0 },
-              ...(goal ? [{ key: 'goal', label: `목표: ${goal.label}`, colorIndex: null }] : []),
+              ...(phoneCurve ? [{ key: 'phone', label: `${applyWhere}에 거는 EQ`, colorIndex: 2 }] : []),
+              { key: 'bands', label: phoneCurve ? '밴드(내보내기)' : '만든 EQ', colorIndex: 0 },
+              ...(wantedEq ? [{ key: 'need', label: '목표까지 필요한 EQ', colorIndex: null }] : []),
             ]}
             hidden={hidden}
             onToggle={toggleCurve}
           />
-          <div className="eq-chart">
-            <Suspense fallback={<p className="muted">그래프 불러오는 중…</p>}>
-              <FrChart
-                grid={FINE_GRID}
-                series={[
-                  ...(shown('orig') ? [{ label: '원래', colorIndex: 1, values: before }] : []),
-                  ...(shown('after')
-                    ? [{ label: phoneCurve ? `${applyWhere}에 걸면` : 'EQ 적용 후', colorIndex: 0, values: phoneCurve && phoneAfter ? phoneAfter : after }]
-                    : []),
-                  ...(goal && goalCurve && shown('goal') ? [{ label: goal.label, colorIndex: null, values: goalCurve }] : []),
-                ]}
-                yTitle="dB (300Hz~3kHz 평균 = 0)"
-              />
-            </Suspense>
+          {filters.length > 0 && shown('bands') && (
+            <p className="muted small eq-drag-hint">
+              점을 끌어 주파수·게인을 바꿔요{coarsePointer ? '' : '. 점 위에서 휠을 굴리면 폭(Q)'}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="eq-side">
+        <div className="eq-apply-group">
+          {/* 안드로이드 앱에서만 보임: 이 EQ를 폰 전체 소리에 걸기 */}
+          <PhoneEqControl presetId={preset.id} name={draft.name} eq={phoneEq} />
+          {/* PC 앱에서만 보임: VB-CABLE로 받은 PC 소리에 이 EQ를 걸기(시험) */}
+          {/* 자동 계산 직후(curveMode)면 폰과 같이 목표 곡선을 그대로(컨볼버) 건다 */}
+          <PcEqControl presetId={preset.id} name={draft.name} eq={phoneEq} />
+          {(isAndroidApp() || isPcApp()) && draft.curveMode && wantedEq && (
+            <p
+              className="muted small"
+              title={`${applyWhere}에는 필터 10개로 바꾸지 않고 목표 곡선을 1/6옥타브까지 그대로 걸어요. 밴드를 고치면 밴드로 걸어요. EQ 앱 내보내기는 밴드를 써요`}
+            >
+              {applyWhere}에는 목표 곡선을 그대로 걸어요(밴드를 고치면 밴드로)
+            </p>
+          )}
+        </div>
+
+        <div className="eq-bands-group">
+          <div className="row">
+            <button
+              type="button"
+              className="primary"
+              onClick={handleAuto}
+              disabled={!wantedEq}
+              title={!current ? '지금 쓰는 기기를 먼저 고르세요' : wantedEq ? undefined : '목표를 먼저 고르세요'}
+            >
+              목표에 맞춰 자동 계산
+            </button>
+            <span className="small muted">
+              밴드 {filters.length}개 · 프리앰프 {preamp.toFixed(1)}dB
+              {remaining !== null && ` · 남은 차이 ${remaining.toFixed(1)}dB`}
+            </span>
           </div>
-        </>
-      ) : (
-        // 처음 쓰는 경우: 저장된 기기가 없어도 [다른 기기]로 전체 목록에서 찾아 받으면 된다
-        <p className="notice">
-          지금 쓰는 기기를 골라 주세요. 옆의{' '}
-          <button type="button" className="link" onClick={() => setFindFor('current')}>
-            다른 기기
-          </button>
-          로 전체 목록에서 찾아 받을 수 있어요.
-        </p>
-      )}
-      <div className="eq-chart small-chart">
-        <Suspense fallback={null}>
-          <FrChart
-            grid={FINE_GRID}
-            series={[
-              ...(phoneCurve && shown('phone') ? [{ label: `${applyWhere}에 거는 EQ`, colorIndex: 2, values: phoneCurve }] : []),
-              ...(shown('bands') ? [{ label: phoneCurve ? '밴드(내보내기)' : '만든 EQ', colorIndex: 0, values: response }] : []),
-              ...(wantedEq && shown('need') ? [{ label: '목표까지 필요한 EQ', colorIndex: null, values: wantedEq }] : []),
-            ]}
-            yTitle="EQ (dB)"
-            signed
-            // 밴드 점을 끌어 주파수·게인을, 점 위에서 휠로 Q를 바꾼다(밴드 표와 같은 값)
-            handles={shown('bands') ? filters.map((f) => ({ x: f.freq, y: f.gain })) : undefined}
-            onHandleDrag={(i, x, y) => update({ filters: filters.map((f, j) => (j === i ? dragBand(f, x, y) : f)), curveMode: false })}
-            onHandleWheel={(i, deltaY) => update({ filters: filters.map((f, j) => (j === i ? wheelQ(f, deltaY) : f)), curveMode: false })}
-            yRange={[BAND_LIMITS.gain.min, BAND_LIMITS.gain.max]}
-          />
-        </Suspense>
+
+          <EqBandTable filters={filters} onChange={(f) => update({ filters: f, curveMode: false })} />
+
+          {filters.length > 0 && <EqExport eq={{ filters, preamp }} name={draft.name} />}
+        </div>
       </div>
-      {filters.length > 0 && shown('bands') && <p className="muted small eq-drag-hint">점을 끌어 주파수·게인을 바꿔요{coarsePointer ? '' : '. 점 위에서 휠을 굴리면 폭(Q)'}</p>}
-      {/* 범례를 눌러 곡선을 켜고 끈다(곡선이 겹쳐 보기 힘들 때) */}
-      <ChartLegend
-        items={[
-          ...(phoneCurve ? [{ key: 'phone', label: `${applyWhere}에 거는 EQ`, colorIndex: 2 }] : []),
-          { key: 'bands', label: phoneCurve ? '밴드(내보내기)' : '만든 EQ', colorIndex: 0 },
-          ...(wantedEq ? [{ key: 'need', label: '목표까지 필요한 EQ', colorIndex: null }] : []),
-        ]}
-        hidden={hidden}
-        onToggle={toggleCurve}
-      />
-
-      <div className="row">
-        <button
-          type="button"
-          className="primary"
-          onClick={handleAuto}
-          disabled={!wantedEq}
-          title={!current ? '지금 쓰는 기기를 먼저 고르세요' : wantedEq ? undefined : '목표를 먼저 고르세요'}
-        >
-          목표에 맞춰 자동 계산
-        </button>
-        <span className="small muted">
-          밴드 {filters.length}개 · 프리앰프 {preamp.toFixed(1)}dB
-          {remaining !== null && ` · 남은 차이 ${remaining.toFixed(1)}dB`}
-        </span>
-      </div>
-
-      <EqBandTable filters={filters} onChange={(f) => update({ filters: f, curveMode: false })} />
-
-      {filters.length > 0 && <EqExport eq={{ filters, preamp }} name={draft.name} />}
     </>
   )
 }

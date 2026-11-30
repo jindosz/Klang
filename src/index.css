@@ -3431,3 +3431,100 @@ button.select-option:active {
     min-height: 40px;
   }
 }
+
+/* ---- EQ 편집 칸 구조: 좁은 화면은 예전 1단 순서 그대로, 넓은 화면(1400px+)은 좌/우 2단 ---- */
+.eq-main,
+.eq-side {
+  display: contents;
+}
+
+.eq-head-group,
+.eq-apply-group,
+.eq-pickers-group,
+.eq-charts-group,
+.eq-bands-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.eq-head-group { order: 1; }
+.eq-apply-group { order: 2; }
+.eq-apply-group:empty { display: none; }
+.eq-pickers-group { order: 3; }
+.eq-charts-group { order: 4; }
+.eq-bands-group { order: 5; }
+
+@media (min-width: 1400px) {
+  .eq-page > *,
+  .eq-layout {
+    max-width: 2200px;
+  }
+
+  .eq-editor {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(440px, 500px);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .eq-main,
+  .eq-side {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .eq-side {
+    position: sticky;
+    top: 0;
+  }
+
+  .eq-head-group,
+  .eq-apply-group,
+  .eq-pickers-group,
+  .eq-charts-group,
+  .eq-bands-group {
+    order: 0;
+  }
+
+  .eq-page .eq-chart {
+    height: clamp(340px, 38vh, 480px);
+  }
+
+  .eq-page .eq-chart.small-chart {
+    height: clamp(190px, 24vh, 280px);
+  }
+
+  /* 오른쪽 칸 안에서 받기·내보내기 선택 상자가 너무 좁아지지 않게 */
+  .eq-side .pc-eq-devices {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .eq-side .pc-eq-devices > button {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  /* 오른쪽 칸(440~500px) 안에 밴드 표 5열이 가로 스크롤 없이 딱 맞게 */
+  .eq-side .eq-bands table {
+    width: 100%;
+  }
+
+  .eq-side .eq-bands th,
+  .eq-side .eq-bands td {
+    padding: 4px 5px;
+  }
+
+  .eq-side .eq-bands input[type='range'] {
+    flex: 1 1 90px;
+    width: auto;
+    min-width: 80px;
+  }
+
+  .eq-side .eq-bands .num-input {
+    width: 68px;
+  }
+}
