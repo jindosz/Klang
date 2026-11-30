@@ -2,8 +2,8 @@
 
 헤드폰·이어폰의 **주파수 응답(FR) 그래프를 겹쳐 비교**하고, 소리가 비슷한 기기를 찾고, 지금 쓰는 기기에 EQ를 걸어 **다른 기기 소리를 흉내 내 보는** 개인용 앱입니다.
 
-- 웹: **https://jindosz.github.io/audio-gear/** (PC·폰 브라우저, 홈 화면에 설치 가능)
-- 안드로이드 앱: [Releases → android-latest](https://github.com/jindosz/audio-gear/releases/tag/android-latest)에서 APK 설치 — 앱 안에서 **폰 전체 소리에 EQ**를 바로 걸 수 있습니다
+- 웹: **https://jindosz.github.io/Klang/** (PC·폰 브라우저, 홈 화면에 설치 가능)
+- 안드로이드 앱: [Releases → android-latest](https://github.com/jindosz/Klang/releases/tag/android-latest)에서 APK 설치 — 앱 안에서 **폰 전체 소리에 EQ**를 바로 걸 수 있습니다
 
 <p>
   <img src="docs/images/compare-pc.png" alt="PC 화면: 세 헤드폰의 주파수 응답을 Harman 타깃과 겹쳐 비교" width="640">
@@ -27,10 +27,10 @@
 ## 설치·업데이트
 
 ### 웹
-https://jindosz.github.io/audio-gear/ 를 열면 됩니다. Chrome에서는 주소창의 설치 아이콘(폰은 메뉴 → "홈 화면에 추가")으로 앱처럼 설치할 수 있고, 새 버전은 자동으로 받아집니다. 데이터는 그 브라우저 안에만 저장됩니다(서버 없음).
+https://jindosz.github.io/Klang/ 를 열면 됩니다. Chrome에서는 주소창의 설치 아이콘(폰은 메뉴 → "홈 화면에 추가")으로 앱처럼 설치할 수 있고, 새 버전은 자동으로 받아집니다. 데이터는 그 브라우저 안에만 저장됩니다(서버 없음).
 
 ### 안드로이드 앱
-1. 폰에서 [android-latest](https://github.com/jindosz/audio-gear/releases/tag/android-latest)의 `audio-gear-0.1.N.apk`를 받아 설치합니다("출처를 알 수 없는 앱" 허용).
+1. 폰에서 [android-latest](https://github.com/jindosz/Klang/releases/tag/android-latest)의 `audio-gear-0.1.N.apk`를 받아 설치합니다("출처를 알 수 없는 앱" 허용).
 2. 이후 새 버전이 나오면 **앱을 열 때 "새 버전이 나왔어요"라고 물어봅니다.** [업데이트] → 안드로이드 설치 화면에서 [설치]만 누르면 됩니다(데이터 유지). 설정 → "업데이트 확인"으로 직접 확인할 수도 있습니다.
 3. 폰 전체 EQ를 쓸 때는 다른 EQ(Wavelet, 삼성 이퀄라이저·Dolby Atmos)를 꺼 두세요.
 

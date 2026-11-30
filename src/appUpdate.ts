@@ -13,11 +13,11 @@ import { isAndroidApp } from './platform'
 import { showToast } from './toast'
 
 /** 정식 빌드가 올라가는 릴리스(main 푸시 → .github/workflows/android.yml) */
-const RELEASE_URL = 'https://api.github.com/repos/jindosz/audio-gear/releases/tags/android-latest'
+const RELEASE_URL = 'https://api.github.com/repos/jindosz/Klang/releases/tags/android-latest'
 
 // ---- 시험용: 미리 보기 빌드까지 업데이트(설정 → 고급, 나중에 지울 것. 이 묶음과 SettingsDialog의 PreviewUpdateRow) ----
 /** 작업 브랜치 빌드가 올라가는 릴리스 */
-const PREVIEW_RELEASE_URL = 'https://api.github.com/repos/jindosz/audio-gear/releases/tags/android-preview'
+const PREVIEW_RELEASE_URL = 'https://api.github.com/repos/jindosz/Klang/releases/tags/android-preview'
 export const PREVIEW_UPDATES_KEY = 'update.preview'
 export const previewUpdatesOn = () => readPref<boolean>(PREVIEW_UPDATES_KEY, false)
 // ---- 시험용 끝 ----

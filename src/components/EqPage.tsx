@@ -29,6 +29,7 @@ import { EqExport } from './EqExport'
 import { EqPresetPicker } from './EqPresetPicker'
 import { Modal } from './Modal'
 import { Help } from './Help'
+import { PcEqControl } from './PcEqControl'
 import { PhoneEqControl, PhoneEqStatusBar } from './PhoneEqControl'
 import { AlertIcon, ChevronDownIcon, SearchIcon } from './Icons'
 import { CatalogPickDialog } from './CatalogPickDialog'
@@ -351,6 +352,8 @@ function EqEditor({
 
       {/* 안드로이드 앱에서만 보임: 이 EQ를 폰 전체 소리에 걸기 */}
       <PhoneEqControl presetId={preset.id} name={draft.name} eq={phoneEq} />
+      {/* PC 브라우저(크롬·엣지)에서만 보임: VB-CABLE로 받은 PC 소리에 이 EQ를 걸기(시험) */}
+      <PcEqControl presetId={preset.id} name={draft.name} eq={{ filters, preamp }} />
       {isAndroidApp() && draft.curveMode && wantedEq && (
         <p className="muted small" title="폰 EQ는 127밴드라 필터 10개로 바꾸지 않고 목표 곡선을 1/6옥타브까지 그대로 걸어요. 밴드를 고치면 밴드로 걸어요. PC·Wavelet 내보내기는 밴드를 써요">
           폰에는 목표 곡선을 그대로 걸어요(밴드를 고치면 밴드로)

@@ -114,12 +114,12 @@ jobs:
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: android-latest
-          name: audio-gear 안드로이드 앱 0.1.${{ github.run_number }} (빌드 ${{ github.run_number }})
+          name: Klang 안드로이드 앱 0.1.${{ github.run_number }} (빌드 ${{ github.run_number }})
           prerelease: false
           make_latest: true
           target_commitish: ${{ github.sha }}
           body: |
-            audio-gear 안드로이드 앱 최신 빌드입니다. 아래 audio-gear-0.1.${{ github.run_number }}.apk를 폰에서 받아 설치하세요.
+            Klang 안드로이드 앱 최신 빌드입니다. 아래 audio-gear-0.1.${{ github.run_number }}.apk를 폰에서 받아 설치하세요.
             처음 설치·데이터 옮기기 안내: docs/android-install.md
             버전: 0.1.${{ github.run_number }} (빌드 ${{ github.run_number }}) · 커밋: ${{ github.sha }}
           files: audio-gear-0.1.${{ github.run_number }}.apk
@@ -129,7 +129,7 @@ jobs:
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: android-preview
-          name: audio-gear 안드로이드 앱 미리 보기 0.1.${{ github.run_number }} (빌드 ${{ github.run_number }})
+          name: Klang 안드로이드 앱 미리 보기 0.1.${{ github.run_number }} (빌드 ${{ github.run_number }})
           prerelease: true
           make_latest: false
           target_commitish: ${{ github.sha }}

@@ -76,7 +76,7 @@ export function SettingsDialog({ open, onClose }: Props) {
           </button>
         )}
         {/* 개인정보처리방침(플레이 스토어는 앱 안에도 링크를 요구). 앱 안에서도 웹 사이트 주소로 열리게 전체 주소 */}
-        <a className="settings-row settings-link" href="https://jindosz.github.io/audio-gear/privacy.html" target="_blank" rel="noreferrer">
+        <a className="settings-row settings-link" href="https://jindosz.github.io/Klang/privacy.html" target="_blank" rel="noreferrer">
           <span>개인정보처리방침</span>
           <ChevronRightIcon />
         </a>

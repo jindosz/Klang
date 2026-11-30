@@ -8,9 +8,9 @@ import { VitePWA } from 'vite-plugin-pwa'
 // - capacitor: 안드로이드 앱용(`vite build --mode capacitor`). 앱 안에서는 파일을 상대 경로로 읽고,
 //   앱 자체가 파일을 들고 있어서 서비스 워커(오프라인 캐시)가 필요 없다
 export default defineConfig(({ command, isPreview, mode }) => ({
-  // GitHub Pages는 https://jindosz.github.io/audio-gear/ 처럼 저장소 이름 폴더 아래에서 열린다.
+  // GitHub Pages는 https://jindosz.github.io/Klang/ 처럼 저장소 이름 폴더 아래에서 열린다(대소문자까지 같아야 함, 2026-11-30 저장소 이름 audio-gear → Klang).
   // 빌드와 빌드 결과 미리보기(npm run preview)는 그 폴더 기준으로, 개발 서버는 그대로 / 에서 연다
-  base: mode === 'capacitor' ? './' : command === 'build' || isPreview ? '/audio-gear/' : '/',
+  base: mode === 'capacitor' ? './' : command === 'build' || isPreview ? '/Klang/' : '/',
   plugins: [
     react(),
     // PWA: 폰·PC에 앱처럼 설치하고, 한 번 연 뒤에는 인터넷 없이도 열리게 한다.
