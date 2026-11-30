@@ -1,0 +1,99 @@
+# Klang Windows PC 앱(Tauri) 설치 파일(klang-pc-0.1.<빌드 번호>-setup.exe)을 GitHub의 Windows 서버에서 만들어 Releases에 올린다.
+# main → "pc-latest"(정식), claude/** 작업 브랜치 → "pc-preview"(미리 보기). 설치 안내: docs/pc-install.md
+# 남이 만든 액션은 이름표(@v4) 대신 커밋 번호로 고정(이름표는 나중에 다른 코드로 옮겨 붙일 수 있어서). 올릴 땐 번호와 뒤 주석을 같이 바꾼다
+name: Windows app
+
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths:
+      - 'src/**'
+      - 'src-tauri/**'
+      - 'public/**'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.ts'
+      - '.env.tauri'
+      - '.github/workflows/windows.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write # Releases에 설치 파일을 올리려면 필요
+
+# 브랜치마다 따로 줄을 세운다(작업 브랜치 빌드가 main 빌드를 취소하지 않게)
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      TAG: ${{ github.ref == 'refs/heads/main' && 'pc-latest' || 'pc-preview' }}
+      FILE: klang-pc-0.1.${{ github.run_number }}-setup.exe
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: src-tauri
+
+      # 웹 화면을 PC 앱용으로 빌드(npm run build:pc, tauri.conf.json의 beforeBuildCommand)하고 설치 파일을 만든다.
+      # 버전은 안드로이드처럼 0.1.<Actions 실행 번호>. 앱이 확인할 업데이트 주소는 이 빌드가 올라가는 릴리스(pc-latest/pc-preview)의 latest.json.
+      # 업데이트 서명 키(Secrets TAURI_SIGNING_PRIVATE_KEY·_PASSWORD, docs/pc-install.md)가 있으면 서명 파일(.sig)을 만들어 latest.json도 올린다.
+      # 키가 없으면 설치 파일만(업데이트 없이) 만든다
+      - name: 설치 파일 빌드
+        shell: bash
+        env:
+          VITE_BUILD_NUMBER: ${{ github.run_number }}
+          VITE_COMMIT: ${{ github.sha }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          VERSION="0.1.${{ github.run_number }}"
+          BASE="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
+          if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then SIGN=true; else SIGN=false; echo "::warning::업데이트 서명 키 Secrets가 없어 자동 업데이트 파일 없이 빌드합니다(docs/pc-install.md)"; fi
+          CONFIG=$(printf '{"version":"%s","bundle":{"createUpdaterArtifacts":%s},"plugins":{"updater":{"endpoints":["%s/latest.json"]}}}' "$VERSION" "$SIGN" "$BASE")
+          npx tauri build --config "$CONFIG"
+          cp src-tauri/target/release/bundle/nsis/*-setup.exe "$FILE"
+          if [ "$SIGN" = true ]; then
+            SIG=$(cat src-tauri/target/release/bundle/nsis/*-setup.exe.sig)
+            node -e '
+              const [version, url, signature] = process.argv.slice(1)
+              const latest = { version, notes: "Klang PC 앱 " + version, pub_date: new Date().toISOString(),
+                platforms: { "windows-x86_64": { signature, url } } }
+              require("fs").writeFileSync("latest.json", JSON.stringify(latest, null, 2))
+            ' "$VERSION" "$BASE/$FILE" "$SIG"
+          fi
+
+      # 파일 이름에 버전이 들어가 매번 달라지므로, 올리기 전에 그 릴리스의 이전 설치 파일과 latest.json을 지운다(처음이면 릴리스가 없어 건너뜀)
+      - name: 이전 설치 파일 지우기
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for name in $(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' 2>/dev/null | grep -E '\.exe$|^latest\.json$' || true); do
+            gh release delete-asset "$TAG" "$name" --repo "$GITHUB_REPOSITORY" -y
+          done
+
+      # make_latest: false — 저장소의 "Latest" 표시는 안드로이드 정식(android-latest)에 둔다
+      - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          tag_name: ${{ env.TAG }}
+          name: Klang PC 앱 ${{ github.ref == 'refs/heads/main' && '' || '미리 보기 ' }}0.1.${{ github.run_number }} (빌드 ${{ github.run_number }})
+          prerelease: ${{ github.ref != 'refs/heads/main' }}
+          make_latest: false
+          target_commitish: ${{ github.sha }}
+          body: |
+            Klang Windows PC 앱입니다. 아래 ${{ env.FILE }}를 받아 실행하세요.
+            처음 실행할 때 "Windows의 PC 보호" 창이 뜨면 [추가 정보] → [실행]을 누르면 돼요(코드 서명이 없어서 떠요). 한 번 설치하면 다음부터는 앱 안에서 자동 업데이트돼요. 안내: docs/pc-install.md
+            버전: 0.1.${{ github.run_number }} (빌드 ${{ github.run_number }}) · 브랜치: ${{ github.ref_name }} · 커밋: ${{ github.sha }}
+          files: |
+            ${{ env.FILE }}
+            latest.json

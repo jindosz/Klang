@@ -10,7 +10,10 @@ import { CatalogDataBox } from './CatalogDataBox'
 import { startAllSummaryJobs, useSummaryJob } from '../summaryJob'
 import { setSoundTagsEnabled, useSoundTagsEnabled } from '../useSoundTagger'
 import { Help } from './Help'
-import { isAndroidApp, saveTextFile } from '../platform'
+import { isAndroidApp, isPcApp, openExternal, saveTextFile } from '../platform'
+
+/** 개인정보처리방침(배포 사이트) */
+const PRIVACY_URL = 'https://jindosz.github.io/Klang/privacy.html'
 import { checkForUpdate, PREVIEW_UPDATES_KEY, previewUpdatesOn } from '../appUpdate'
 import { buildLabel, STORE_BUILD } from '../buildInfo'
 import { ChevronRightIcon } from './Icons'
@@ -68,18 +71,18 @@ export function SettingsDialog({ open, onClose }: Props) {
           {!isAndroidApp() && <StorageRow />}
           {isAndroidApp() && !STORE_BUILD && <PreviewUpdateRow />}
         </details>
-        {/* 안드로이드 앱: 새 정식 버전이 있는지 바로 확인(평소에는 앱을 열 때 자동으로 확인). 스토어 판은 스토어가 업데이트 */}
-        {isAndroidApp() && !STORE_BUILD && (
+        {/* 안드로이드·PC 앱: 새 버전이 있는지 바로 확인(평소에는 앱을 열 때 자동으로 확인). 스토어 판은 스토어가 업데이트 */}
+        {((isAndroidApp() && !STORE_BUILD) || isPcApp()) && (
           <button type="button" className="settings-row settings-link" onClick={() => checkForUpdate({ force: true, manual: true })}>
             <span>업데이트 확인</span>
             <ChevronRightIcon />
           </button>
         )}
-        {/* 개인정보처리방침(플레이 스토어는 앱 안에도 링크를 요구). 앱 안에서도 웹 사이트 주소로 열리게 전체 주소 */}
-        <a className="settings-row settings-link" href="https://jindosz.github.io/Klang/privacy.html" target="_blank" rel="noreferrer">
+        {/* 개인정보처리방침(플레이 스토어는 앱 안에도 링크를 요구). 앱 안에서도 웹 사이트를 브라우저로 연다 */}
+        <button type="button" className="settings-row settings-link" onClick={() => void openExternal(PRIVACY_URL)}>
           <span>개인정보처리방침</span>
           <ChevronRightIcon />
-        </a>
+        </button>
         {/* 지금 쓰는 앱이 몇 번째 빌드인지(업데이트가 됐는지 확인용) */}
         <p className="settings-version">Klang · {buildLabel()}</p>
       </div>

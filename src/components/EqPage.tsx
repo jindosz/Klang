@@ -2,10 +2,10 @@
 // - 목록에서 누르면 바로 그 EQ로 바뀐다. 새로 만들기·복제·삭제
 // - 편집: 목표(다른 기기 측정치나 타깃)에 맞춰 자동 계산하거나, 밴드를 직접 고친다. 고친 내용은 자동 저장
 // - 그래프에서 "원래 → EQ 적용 후 → 목표"를 바로 비교하고, 다 만든 EQ는 기기 전체 EQ 앱에 넣는다
-import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { autoPreamp, EXACT_SMOOTHING, fitPeq, targetEq, totalResponse } from '../eq'
-import { isAndroidApp } from '../platform'
+import { isAndroidApp, isPcApp } from '../platform'
 import { categoryLabels, rigLabels, sourceLabel } from '../labels'
 import { EQ_ACTIVE_KEY, readPref, writePref } from '../localPrefs'
 import {
@@ -18,7 +18,6 @@ import {
   listMeasurements,
   updateEqPreset,
 } from '../repo'
-import { seriesColor } from '../selection'
 import { FINE_GRID, prepare } from '../similarity'
 import { BUILTIN_TARGETS, ensureTarget } from '../targets'
 import type { Device, DeviceCategory, EqPreset, FrCurve, Measurement, Target } from '../types'
@@ -31,10 +30,20 @@ import { Modal } from './Modal'
 import { Help } from './Help'
 import { PcEqControl } from './PcEqControl'
 import { PhoneEqControl, PhoneEqStatusBar } from './PhoneEqControl'
-import { AlertIcon, ChevronDownIcon, SearchIcon } from './Icons'
+import { AlertIcon, ChevronDownIcon, ChevronRightIcon, SearchIcon } from './Icons'
 import { CatalogPickDialog } from './CatalogPickDialog'
 import { findSamePreset } from '../eqPresetList'
 import { askConfirm } from '../confirm'
+import { BAND_LIMITS, dragBand, wheelQ } from '../eqDrag'
+
+/** 숨긴 그래프 곡선 열쇠 목록(localStorage) */
+const HIDDEN_CURVES_KEY = 'eq.hiddenCurves'
+
+/** 곡선 그대로 거는 곳(안내·그래프 이름) */
+const applyWhere = isPcApp() ? 'PC' : '폰'
+
+/** 손가락 화면인지(휠 안내를 빼려고) */
+const coarsePointer = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
 
 const FrChart = lazy(() => import('./FrChart').then((m) => ({ default: m.FrChart })))
 
@@ -222,6 +231,17 @@ function EqEditor({
   onDelete: () => void
 }) {
   const customTargets = useLiveQuery(listCustomTargets)
+  // 그래프에서 숨긴 곡선(범례를 눌러 켜고 끔, 이 브라우저에 기억)
+  const [hidden, setHidden] = useState<ReadonlySet<string>>(() => new Set(readPref<string[]>(HIDDEN_CURVES_KEY, [])))
+  const toggleCurve = (key: string) =>
+    setHidden((prev) => {
+      const next = new Set(prev)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      writePref(HIDDEN_CURVES_KEY, [...next])
+      return next
+    })
+  const shown = (key: string) => !hidden.has(key)
   const [draft, setDraft] = useState<Draft>(() => ({
     name: preset.name,
     measurementId: preset.measurementId,
@@ -289,7 +309,7 @@ function EqEditor({
         }
       : { filters, preamp }
   // 앱에서 곡선 그대로 걸 때는 그래프에도 폰에 실제로 거는 곡선과 그 결과를 그린다(웹은 내보내기라 밴드 그대로)
-  const phoneCurve = isAndroidApp() && 'curve' in phoneEq ? phoneEq.curve : null
+  const phoneCurve = (isAndroidApp() || isPcApp()) && 'curve' in phoneEq ? phoneEq.curve : null
   const phoneAfter = phoneCurve && before ? before.map((v, i) => (v === null ? null : v + phoneCurve[i])) : after
 
   async function handleGoal(value: string) {
@@ -353,10 +373,14 @@ function EqEditor({
       {/* 안드로이드 앱에서만 보임: 이 EQ를 폰 전체 소리에 걸기 */}
       <PhoneEqControl presetId={preset.id} name={draft.name} eq={phoneEq} />
       {/* PC 브라우저(크롬·엣지)에서만 보임: VB-CABLE로 받은 PC 소리에 이 EQ를 걸기(시험) */}
-      <PcEqControl presetId={preset.id} name={draft.name} eq={{ filters, preamp }} />
-      {isAndroidApp() && draft.curveMode && wantedEq && (
-        <p className="muted small" title="폰 EQ는 127밴드라 필터 10개로 바꾸지 않고 목표 곡선을 1/6옥타브까지 그대로 걸어요. 밴드를 고치면 밴드로 걸어요. PC·Wavelet 내보내기는 밴드를 써요">
-          폰에는 목표 곡선을 그대로 걸어요(밴드를 고치면 밴드로)
+      {/* 자동 계산 직후(curveMode)면 폰과 같이 목표 곡선을 그대로(컨볼버) 건다 */}
+      <PcEqControl presetId={preset.id} name={draft.name} eq={phoneEq} />
+      {(isAndroidApp() || isPcApp()) && draft.curveMode && wantedEq && (
+        <p
+          className="muted small"
+          title={`${applyWhere}에는 필터 10개로 바꾸지 않고 목표 곡선을 1/6옥타브까지 그대로 걸어요. 밴드를 고치면 밴드로 걸어요. EQ 앱 내보내기는 밴드를 써요`}
+        >
+          {applyWhere}에는 목표 곡선을 그대로 걸어요(밴드를 고치면 밴드로)
         </p>
       )}
 
@@ -464,12 +488,13 @@ function EqEditor({
       />
       {/* 같은 "기기 → 목표" 조합이 다른 EQ에 있으면 알려 준다(같은 EQ를 또 만들지 않게) */}
       {sameAs && (
-        <p className="notice small">
-          같은 조합의 EQ가 있어요: <strong>{sameAs.name}</strong>{' '}
-          <button type="button" className="link" onClick={() => onOpenPreset(sameAs.id)}>
-            열기
-          </button>
-        </p>
+        // 줄 전체가 버튼: 어디를 눌러도 그 EQ를 연다
+        <button type="button" className="notice small notice-link" onClick={() => onOpenPreset(sameAs.id)}>
+          <span>
+            같은 조합의 EQ가 있어요: <strong>{sameAs.name}</strong>
+          </span>
+          <ChevronRightIcon size={16} />
+        </button>
       )}
 
       {goal && goal.category !== category && (
@@ -488,30 +513,25 @@ function EqEditor({
 
       {current && before && after ? (
         <>
-          <ul className="legend">
-            <li style={{ '--c': seriesColor(1) } as CSSProperties}>
-              <span className="swatch" aria-hidden="true" />
-              원래: {current.label}
-            </li>
-            <li style={{ '--c': seriesColor(0) } as CSSProperties}>
-              <span className="swatch" aria-hidden="true" />
-              EQ 적용 후
-            </li>
-            {goal && (
-              <li>
-                <span className="swatch target" aria-hidden="true" />
-                목표: {goal.label}
-              </li>
-            )}
-          </ul>
+          <ChartLegend
+            items={[
+              { key: 'orig', label: `원래: ${current.label}`, colorIndex: 1 },
+              { key: 'after', label: phoneCurve ? `${applyWhere}에 걸면` : 'EQ 적용 후', colorIndex: 0 },
+              ...(goal ? [{ key: 'goal', label: `목표: ${goal.label}`, colorIndex: null }] : []),
+            ]}
+            hidden={hidden}
+            onToggle={toggleCurve}
+          />
           <div className="eq-chart">
             <Suspense fallback={<p className="muted">그래프 불러오는 중…</p>}>
               <FrChart
                 grid={FINE_GRID}
                 series={[
-                  { label: '원래', colorIndex: 1, values: before },
-                  { label: phoneCurve ? '폰에 걸면' : 'EQ 적용 후', colorIndex: 0, values: phoneCurve && phoneAfter ? phoneAfter : after },
-                  ...(goal && goalCurve ? [{ label: goal.label, colorIndex: null, values: goalCurve }] : []),
+                  ...(shown('orig') ? [{ label: '원래', colorIndex: 1, values: before }] : []),
+                  ...(shown('after')
+                    ? [{ label: phoneCurve ? `${applyWhere}에 걸면` : 'EQ 적용 후', colorIndex: 0, values: phoneCurve && phoneAfter ? phoneAfter : after }]
+                    : []),
+                  ...(goal && goalCurve && shown('goal') ? [{ label: goal.label, colorIndex: null, values: goalCurve }] : []),
                 ]}
                 yTitle="dB (300Hz~3kHz 평균 = 0)"
               />
@@ -533,25 +553,31 @@ function EqEditor({
           <FrChart
             grid={FINE_GRID}
             series={[
-              ...(phoneCurve ? [{ label: '폰에 거는 EQ', colorIndex: 2, values: phoneCurve }] : []),
-              { label: phoneCurve ? '밴드(내보내기)' : '만든 EQ', colorIndex: 0, values: response },
-              ...(wantedEq ? [{ label: '목표까지 필요한 EQ', colorIndex: null, values: wantedEq }] : []),
+              ...(phoneCurve && shown('phone') ? [{ label: `${applyWhere}에 거는 EQ`, colorIndex: 2, values: phoneCurve }] : []),
+              ...(shown('bands') ? [{ label: phoneCurve ? '밴드(내보내기)' : '만든 EQ', colorIndex: 0, values: response }] : []),
+              ...(wantedEq && shown('need') ? [{ label: '목표까지 필요한 EQ', colorIndex: null, values: wantedEq }] : []),
             ]}
             yTitle="EQ (dB)"
             signed
+            // 밴드 점을 끌어 주파수·게인을, 점 위에서 휠로 Q를 바꾼다(밴드 표와 같은 값)
+            handles={shown('bands') ? filters.map((f) => ({ x: f.freq, y: f.gain })) : undefined}
+            onHandleDrag={(i, x, y) => update({ filters: filters.map((f, j) => (j === i ? dragBand(f, x, y) : f)), curveMode: false })}
+            onHandleWheel={(i, deltaY) => update({ filters: filters.map((f, j) => (j === i ? wheelQ(f, deltaY) : f)), curveMode: false })}
+            yRange={[BAND_LIMITS.gain.min, BAND_LIMITS.gain.max]}
           />
         </Suspense>
       </div>
-      {/* 앱에서 곡선 그대로 걸 때만 곡선이 3개라 어느 게 무엇인지 범례로 */}
-      {phoneCurve && (
-        <ChartLegend
-          items={[
-            { label: '폰에 거는 EQ', colorIndex: 2 },
-            { label: '밴드(내보내기)', colorIndex: 0 },
-            ...(wantedEq ? [{ label: '목표까지 필요한 EQ', colorIndex: null }] : []),
-          ]}
-        />
-      )}
+      {filters.length > 0 && shown('bands') && <p className="muted small eq-drag-hint">점을 끌어 주파수·게인을 바꿔요{coarsePointer ? '' : '. 점 위에서 휠을 굴리면 폭(Q)'}</p>}
+      {/* 범례를 눌러 곡선을 켜고 끈다(곡선이 겹쳐 보기 힘들 때) */}
+      <ChartLegend
+        items={[
+          ...(phoneCurve ? [{ key: 'phone', label: `${applyWhere}에 거는 EQ`, colorIndex: 2 }] : []),
+          { key: 'bands', label: phoneCurve ? '밴드(내보내기)' : '만든 EQ', colorIndex: 0 },
+          ...(wantedEq ? [{ key: 'need', label: '목표까지 필요한 EQ', colorIndex: null }] : []),
+        ]}
+        hidden={hidden}
+        onToggle={toggleCurve}
+      />
 
       <div className="row">
         <button

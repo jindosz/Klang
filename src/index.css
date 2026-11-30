@@ -1628,6 +1628,48 @@ body.resizing {
 .pc-eq .warn {
   color: var(--warning, #c77a1a);
 }
+.pc-eq-level {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 4px 10px;
+}
+.pc-eq-level p {
+  grid-column: 1 / -1;
+}
+.pc-eq-level-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 25%, transparent);
+  overflow: hidden;
+}
+.pc-eq-level-bar > div {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.1s linear;
+}
+.pc-eq .warn-text {
+  color: var(--warning, #c77a1a);
+}
+.cable-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md, 14px);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.cable-guide ol {
+  margin: 4px 0;
+  padding-left: 20px;
+}
+.cable-guide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
 .pc-eq .help ol {
   margin: 4px 0;
   padding-left: 20px;
@@ -3319,6 +3361,43 @@ button.select-option:active {
   width: 14px;
   height: 3px;
   border-radius: 2px;
+}
+.chart-legend.toggleable button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+/* 숨긴 곡선: 흐리게 + 가운데 줄 */
+.chart-legend.toggleable button.off {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+@media (hover: hover) {
+  .chart-legend.toggleable button:hover {
+    background: var(--field);
+  }
+}
+/* EQ 화면 "같은 조합의 EQ가 있어요" 줄 전체 버튼 */
+.notice-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: var(--radius-md, 14px);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 .chart-legend i.dashed {
   background: repeating-linear-gradient(90deg, var(--muted) 0 4px, transparent 4px 7px);
