@@ -2003,6 +2003,8 @@ dependencies = [
  "tauri-plugin-process",
  "tauri-plugin-single-instance",
  "tauri-plugin-updater",
+ "windows",
+ "windows-core",
 ]
 
 [[package]]

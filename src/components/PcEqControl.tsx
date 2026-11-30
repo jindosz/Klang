@@ -3,7 +3,7 @@
 // 걸어 둔 EQ를 고치면 바로 반영된다(값만 바꿔서 끊김 없음).
 import { useEffect } from 'react'
 import type { EqSettings } from '../eqExport'
-import { applyPcEq, chooseInput, chooseOutput, pcEqSupported, refreshDevices, stopPcEq, usePcEq } from '../pcEq'
+import { applyPcEq, chooseInput, chooseOutput, pcEqSupported, refreshDevices, stopPcEq, usePcEq, usePcEqLevel } from '../pcEq'
 import { openExternal } from '../platform'
 import { Help } from './Help'
 import { Select } from './Select'
@@ -80,6 +80,7 @@ export function PcEqControl({ presetId, name, eq }: Props) {
           <label>
             <span className="small muted">내보내기</span>
             <Select value={s.outputId} onChange={(e) => chooseOutput(e.target.value)}>
+              <option value="">자동(켜기 전에 듣던 장치)</option>
               {s.outputs.map((d) => (
                 <option key={d.deviceId} value={d.deviceId}>
                   {d.label || '이름 없는 장치'}
@@ -95,11 +96,7 @@ export function PcEqControl({ presetId, name, eq }: Props) {
 
       {named && !hasCable && <CableGuide />}
       {s.error && <p className="error small">{s.error}</p>}
-      {s.running && (
-        <p className="small muted">
-          끝나면 Windows 소리 출력을 원래 장치로 되돌려 주세요. CABLE Input인 채로 두면 이 탭을 닫았을 때 소리가 안 나요
-        </p>
-      )}
+      {s.running && <LevelMeter />}
 
       <Help label="PC에 적용하는 법">
         <ol>
@@ -107,14 +104,15 @@ export function PcEqControl({ presetId, name, eq }: Props) {
             무료 가상 장치 <b>VB-CABLE</b>(vb-audio.com)을 설치하고 PC를 다시 켜요
           </li>
           <li>
-            Windows 설정 → 소리 → 출력을 <b>CABLE Input</b>으로 바꿔요(이제 다른 앱 소리가 Klang으로 와요)
+            받기 = <b>CABLE Output</b>, 내보내기 = 자동(켜기 전에 듣던 장치) 또는 실제 헤드폰·DAC를 고르고 [PC에 적용]
           </li>
           <li>
-            여기서 받기 = <b>CABLE Output</b>, 내보내기 = 실제로 듣는 헤드폰·DAC를 고르고 [PC에 적용]
+            켜면 Windows 소리 출력이 <b>CABLE Input</b>으로 바뀌어 다른 앱 소리가 Klang을 거쳐요. 끄거나 Klang을 닫으면 원래
+            장치로 돌아가요
           </li>
-          <li>이 탭(또는 설치한 Klang 창)을 열어 둔 동안만 소리가 나요. 끝나면 출력을 원래 장치로 되돌려요</li>
+          <li>켜져 있는 동안 키보드 볼륨 키는 실제 장치 볼륨을 바꿔요</li>
         </ol>
-        <p>소리가 한 번 돌아가서 수십 ms 늦어요. 음악 청음에는 괜찮고, 게임·영상은 살짝 어긋날 수 있어요. 크롬·엣지에서 돼요.</p>
+        <p>소리가 한 번 돌아가서 수십 ms 늦어요. 음악 청음에는 괜찮고, 게임·영상은 살짝 어긋날 수 있어요.</p>
       </Help>
     </div>
   )
@@ -146,6 +144,26 @@ function CableGuide() {
           다시 찾기
         </button>
       </div>
+    </div>
+  )
+}
+
+/** 들어오는 소리 막대(-60dB ~ 0dB). 3초 넘게 조용하면 원인 안내 */
+function LevelMeter() {
+  const { db, quiet } = usePcEqLevel()
+  const pct = Math.max(0, Math.min(100, ((db + 60) / 60) * 100))
+  return (
+    <div className="pc-eq-level">
+      <span className="small muted">들어오는 소리</span>
+      <div className="pc-eq-level-bar" role="meter" aria-valuemin={-60} aria-valuemax={0} aria-valuenow={Math.round(db)}>
+        <div style={{ width: `${pct}%` }} />
+      </div>
+      {quiet && (
+        <p className="small warn-text">
+          소리가 안 들어와요. 음악을 틀어 보세요. 그래도 막대가 안 움직이면 Windows 소리 출력이 CABLE Input인지, 받기가
+          CABLE Output인지 확인해 주세요
+        </p>
+      )}
     </div>
   )
 }

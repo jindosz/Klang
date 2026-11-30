@@ -1628,6 +1628,30 @@ body.resizing {
 .pc-eq .warn {
   color: var(--warning, #c77a1a);
 }
+.pc-eq-level {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 4px 10px;
+}
+.pc-eq-level p {
+  grid-column: 1 / -1;
+}
+.pc-eq-level-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 25%, transparent);
+  overflow: hidden;
+}
+.pc-eq-level-bar > div {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.1s linear;
+}
+.pc-eq .warn-text {
+  color: var(--warning, #c77a1a);
+}
 .cable-guide {
   display: flex;
   flex-direction: column;

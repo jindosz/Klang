@@ -24,3 +24,33 @@ describe('pcEqSupported', () => {
     expect((await import('./pcEq')).pcEqSupported()).toBe(true)
   })
 })
+
+describe('pickSinkId', () => {
+  const outs = [
+    { deviceId: 'default', label: 'Default - CABLE Input (VB-Audio Virtual Cable)' },
+    { deviceId: 'zh3', label: 'Speakers (Fosi Audio ZH3)' },
+    { deviceId: 'k66', label: 'Headphones (K66)' },
+  ]
+  it('직접 고른 실제 장치는 그대로', async () => {
+    const { pickSinkId } = await import('./pcEq')
+    expect(pickSinkId(outs, 'k66', 'Speakers (Fosi Audio ZH3)')).toBe('k66')
+  })
+  it('자동(빈 값)이나 "기본 장치"면 켜기 전 원래 장치로(기본은 이제 CABLE이라 소리가 돎)', async () => {
+    const { pickSinkId } = await import('./pcEq')
+    expect(pickSinkId(outs, '', 'Speakers (Fosi Audio ZH3)')).toBe('zh3')
+    expect(pickSinkId(outs, 'default', 'Speakers (Fosi Audio ZH3)')).toBe('zh3')
+  })
+  it('원래 장치를 못 찾으면 null', async () => {
+    const { pickSinkId } = await import('./pcEq')
+    expect(pickSinkId(outs, '', '없는 장치')).toBeNull()
+  })
+})
+
+describe('levelDb', () => {
+  it('조용하면 -100, 꽉 찬 사인파는 약 -3dB', async () => {
+    const { levelDb } = await import('./pcEq')
+    expect(levelDb(new Float32Array(128))).toBe(-100)
+    const sine = new Float32Array(480).map((_, i) => Math.sin((2 * Math.PI * i) / 48))
+    expect(levelDb(sine)).toBeCloseTo(-3, 0)
+  })
+})

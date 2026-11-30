@@ -67,6 +67,33 @@ export function pcEqSupported(): boolean {
   )
 }
 
+/**
+ * EQ 소리를 내보낼 장치 id. 직접 고른 실제 장치면 그것, "자동"(빈 값)·"기본 장치"·CABLE이면
+ * 켜기 전 원래 장치(originalName, Windows가 알려 준 이름)와 이름이 같은 장치. 못 찾으면 null.
+ * (켜면 Windows 기본 출력이 CABLE로 바뀌어서 "기본 장치"로 내보내면 소리가 다시 CABLE로 들어와 돈다)
+ */
+export function pickSinkId(
+  outputs: { deviceId: string; label: string }[],
+  chosenId: string,
+  originalName: string,
+): string | null {
+  const real = (d: { deviceId: string; label: string }) =>
+    d.deviceId !== 'default' && d.deviceId !== 'communications' && !/CABLE Input/i.test(d.label)
+  const chosen = outputs.find((d) => d.deviceId === chosenId)
+  if (chosen && real(chosen)) return chosen.deviceId
+  const want = originalName.trim().toLowerCase()
+  const match = outputs.find((d) => real(d) && d.label.trim().toLowerCase() === want)
+  return match?.deviceId ?? null
+}
+
+/** 소리 크기(dBFS, 실효값). 아주 조용하면 -100 */
+export function levelDb(samples: Float32Array): number {
+  let sum = 0
+  for (const v of samples) sum += v * v
+  const rms = Math.sqrt(sum / Math.max(1, samples.length))
+  return rms < 1e-5 ? -100 : 20 * Math.log10(rms)
+}
+
 /** VB-CABLE 장치 이름 */
 const isCableOutput = (d: MediaDeviceInfo) => /CABLE Output/i.test(d.label)
 const isCableInput = (d: MediaDeviceInfo) => /CABLE Input/i.test(d.label)
@@ -83,12 +110,15 @@ export async function refreshDevices(askPermission = false): Promise<void> {
     }
     const all = await navigator.mediaDevices.enumerateDevices()
     const inputs = all.filter((d) => d.kind === 'audioinput' && d.deviceId !== 'communications')
-    // CABLE Input으로 내보내면 소리가 다시 들어와 끝없이 돈다 → 목록에서 뺀다
-    const outputs = all.filter((d) => d.kind === 'audiooutput' && d.deviceId !== 'communications' && !isCableInput(d))
+    // CABLE Input으로 내보내면 소리가 다시 들어와 끝없이 돈다 → 목록에서 뺀다.
+    // "기본 장치"도 뺀다: 켜면 기본 출력이 CABLE로 바뀌어 같은 문제가 생김(대신 화면의 "자동" = 켜기 전 원래 장치)
+    const outputs = all.filter(
+      (d) => d.kind === 'audiooutput' && d.deviceId !== 'communications' && d.deviceId !== 'default' && !isCableInput(d),
+    )
     const patch: Partial<PcEqState> = { inputs, outputs, error: '' }
     // 처음이거나 고른 장치가 없어졌으면: 받는 쪽은 CABLE Output을, 내보내는 쪽은 기본 장치를 고른다
     if (!inputs.some((d) => d.deviceId === state.inputId)) patch.inputId = inputs.find(isCableOutput)?.deviceId ?? ''
-    if (!outputs.some((d) => d.deviceId === state.outputId)) patch.outputId = outputs.find((d) => d.deviceId === 'default')?.deviceId ?? outputs[0]?.deviceId ?? ''
+    if (state.outputId && !outputs.some((d) => d.deviceId === state.outputId)) patch.outputId = ''
     set(patch)
   } catch (err) {
     set({ error: permissionText(err) })
@@ -112,7 +142,8 @@ export function chooseOutput(id: string): void {
   writePref(OUTPUT_KEY, id)
   set({ outputId: id })
   if (ctx && state.running) {
-    ctx.setSinkId(id).catch((err: unknown) => set({ error: `내보낼 장치를 바꾸지 못했어요: ${err instanceof Error ? err.message : err}` }))
+    const sink = pickSinkId(state.outputs, id, originalName) ?? ''
+    ctx.setSinkId(sink).catch((err: unknown) => set({ error: `내보낼 장치를 바꾸지 못했어요: ${err instanceof Error ? err.message : err}` }))
   }
 }
 
@@ -127,6 +158,10 @@ let source: MediaStreamAudioSourceNode | null = null
 let preampNode: GainNode | null = null
 let filterNodes: BiquadFilterNode[] = []
 let lastEq: { id: string; name: string; eq: EqSettings } | null = null
+/** 켜기 전 Windows 기본 출력 이름(PC 앱이 알려 줌). "자동" 내보내기 장치 */
+let originalName = ''
+let analyser: AnalyserNode | null = null
+let levelTimer: ReturnType<typeof setInterval> | null = null
 
 const dbToGain = (db: number) => Math.pow(10, db / 20)
 /** 값을 바꿀 때 툭 튀지 않게 이 시간(초)에 걸쳐 옮긴다 */
@@ -150,6 +185,8 @@ function connectChain(eq: EqSettings) {
   })
   const chain: AudioNode[] = [source, preampNode, ...filterNodes, ctx.destination]
   for (let i = 0; i < chain.length - 1; i++) chain[i].connect(chain[i + 1])
+  // 들어오는 소리 크기 재기(EQ 전, 소리 길에는 영향 없음)
+  if (analyser) source.connect(analyser)
 }
 
 /** 이 EQ를 PC 소리에 건다(이미 켜져 있으면 값만 바꿔 끊김 없이) */
@@ -206,10 +243,18 @@ async function restart(): Promise<void> {
     track.addEventListener('ended', () => void stopPcEq('받는 장치가 끊겼어요'))
     const rate = track.getSettings().sampleRate
     ctx = new AudioContext({ latencyHint: 'interactive', ...(rate ? { sampleRate: rate } : {}) }) as SinkAudioContext
-    if (state.outputId) await ctx.setSinkId(state.outputId)
+    // Windows 기본 출력을 CABLE Input으로 바꾸고 원래 장치를 기억(src-tauri/src/winaudio.rs). EQ 소리는 원래 장치로
+    const begin = await pcAudio<{ originalName: string }>('pc_audio_begin')
+    originalName = begin.originalName
+    const sink = pickSinkId(state.outputs, state.outputId, originalName)
+    if (sink === null) throw new Error(`내보낼 장치("${originalName}")를 찾지 못했어요. 내보내기 장치를 직접 골라 주세요`)
+    await ctx.setSinkId(sink)
     source = ctx.createMediaStreamSource(stream)
+    analyser = ctx.createAnalyser()
+    analyser.fftSize = 2048
     connectChain(lastEq.eq)
     if (ctx.state === 'suspended') await ctx.resume()
+    startLevel()
     set({
       running: true,
       starting: false,
@@ -218,11 +263,14 @@ async function restart(): Promise<void> {
     })
   } catch (err) {
     await closeAudio()
+    await pcAudio('pc_audio_end').catch(() => {})
     set({ running: false, starting: false, applied: null, error: permissionText(err) })
   }
 }
 
 async function closeAudio() {
+  stopLevel()
+  analyser = null
   stream?.getTracks().forEach((t) => t.stop())
   stream = null
   source = null
@@ -233,9 +281,64 @@ async function closeAudio() {
   if (c) await c.close().catch(() => {})
 }
 
-/** 끄기. Windows 출력이 아직 CABLE이면 소리가 안 나므로 화면에서 되돌리기를 안내한다 */
+/** 끄기: EQ를 멈추고 Windows 기본 출력을 원래 장치로 되돌린다 */
 export async function stopPcEq(error = ''): Promise<void> {
   lastEq = null
   await closeAudio()
+  // Windows 기본 출력을 원래 장치로
+  await pcAudio('pc_audio_end').catch((e) => (error ||= `소리 출력을 되돌리지 못했어요: ${e}`))
   set({ running: false, starting: false, applied: null, latencyMs: null, error })
+}
+
+/** PC 앱(Rust) 명령 부르기. Tauri 부품은 PC 앱에서만 불러온다 */
+async function pcAudio<T = void>(cmd: 'pc_audio_begin' | 'pc_audio_end'): Promise<T> {
+  const { invoke } = await import('@tauri-apps/api/core')
+  return invoke<T>(cmd)
+}
+
+// ---- 들어오는 소리 크기(레벨 미터) ----
+
+export interface PcEqLevel {
+  /** 지금 소리 크기(dBFS) */
+  db: number
+  /** 3초 넘게 거의 소리가 없음 → "소리가 안 들어와요" 안내 */
+  quiet: boolean
+}
+/** 이보다 작으면 조용하다고 봄 */
+const QUIET_DB = -60
+const QUIET_MS = 3000
+let level: PcEqLevel = { db: -100, quiet: false }
+let quietSince = 0
+const levelSubs = new Set<() => void>()
+
+function startLevel() {
+  stopLevel()
+  quietSince = Date.now()
+  const buf = new Float32Array(2048)
+  levelTimer = setInterval(() => {
+    if (!analyser) return
+    analyser.getFloatTimeDomainData(buf)
+    const db = levelDb(buf)
+    if (db > QUIET_DB) quietSince = Date.now()
+    level = { db, quiet: Date.now() - quietSince > QUIET_MS }
+    levelSubs.forEach((n) => n())
+  }, 100)
+}
+
+function stopLevel() {
+  if (levelTimer) clearInterval(levelTimer)
+  levelTimer = null
+  level = { db: -100, quiet: false }
+  levelSubs.forEach((n) => n())
+}
+
+/** 레벨 미터용(0.1초마다 바뀌어서 다른 상태와 따로) */
+export function usePcEqLevel(): PcEqLevel {
+  return useSyncExternalStore(
+    (n) => {
+      levelSubs.add(n)
+      return () => levelSubs.delete(n)
+    },
+    () => level,
+  )
 }
