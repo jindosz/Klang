@@ -2,7 +2,7 @@
 // VB-CABLE로 받은 Windows 소리에 이 EQ를 걸어 고른 장치로 내보낸다(실제 일은 pcEq.ts).
 // 걸어 둔 EQ를 고치면 바로 반영된다(값만 바꿔서 끊김 없음).
 import { useEffect } from 'react'
-import type { EqSettings } from '../eqExport'
+import type { PhoneEqSettings } from '../eqDevice'
 import { applyPcEq, chooseInput, chooseOutput, pcEqSupported, refreshDevices, stopPcEq, testPcEq, usePcEq, usePcEqLevel } from '../pcEq'
 import { openExternal } from '../platform'
 import { Help } from './Help'
@@ -12,7 +12,8 @@ import { ToggleButton } from './ToggleButton'
 interface Props {
   presetId: string
   name: string
-  eq: EqSettings
+  /** 밴드, 또는 자동 계산 직후면 곡선(curve)도: 곡선이 있으면 곡선 그대로 건다(폰과 같은 규칙) */
+  eq: PhoneEqSettings
 }
 
 export function PcEqControl({ presetId, name, eq }: Props) {

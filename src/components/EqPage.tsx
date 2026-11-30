@@ -5,7 +5,7 @@
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { autoPreamp, EXACT_SMOOTHING, fitPeq, targetEq, totalResponse } from '../eq'
-import { isAndroidApp } from '../platform'
+import { isAndroidApp, isPcApp } from '../platform'
 import { categoryLabels, rigLabels, sourceLabel } from '../labels'
 import { EQ_ACTIVE_KEY, readPref, writePref } from '../localPrefs'
 import {
@@ -36,6 +36,9 @@ import { CatalogPickDialog } from './CatalogPickDialog'
 import { findSamePreset } from '../eqPresetList'
 import { askConfirm } from '../confirm'
 import { BAND_LIMITS, dragBand, wheelQ } from '../eqDrag'
+
+/** 곡선 그대로 거는 곳(안내·그래프 이름) */
+const applyWhere = isPcApp() ? 'PC' : '폰'
 
 /** 손가락 화면인지(휠 안내를 빼려고) */
 const coarsePointer = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
@@ -293,7 +296,7 @@ function EqEditor({
         }
       : { filters, preamp }
   // 앱에서 곡선 그대로 걸 때는 그래프에도 폰에 실제로 거는 곡선과 그 결과를 그린다(웹은 내보내기라 밴드 그대로)
-  const phoneCurve = isAndroidApp() && 'curve' in phoneEq ? phoneEq.curve : null
+  const phoneCurve = (isAndroidApp() || isPcApp()) && 'curve' in phoneEq ? phoneEq.curve : null
   const phoneAfter = phoneCurve && before ? before.map((v, i) => (v === null ? null : v + phoneCurve[i])) : after
 
   async function handleGoal(value: string) {
@@ -357,10 +360,14 @@ function EqEditor({
       {/* 안드로이드 앱에서만 보임: 이 EQ를 폰 전체 소리에 걸기 */}
       <PhoneEqControl presetId={preset.id} name={draft.name} eq={phoneEq} />
       {/* PC 브라우저(크롬·엣지)에서만 보임: VB-CABLE로 받은 PC 소리에 이 EQ를 걸기(시험) */}
-      <PcEqControl presetId={preset.id} name={draft.name} eq={{ filters, preamp }} />
-      {isAndroidApp() && draft.curveMode && wantedEq && (
-        <p className="muted small" title="폰 EQ는 127밴드라 필터 10개로 바꾸지 않고 목표 곡선을 1/6옥타브까지 그대로 걸어요. 밴드를 고치면 밴드로 걸어요. PC·Wavelet 내보내기는 밴드를 써요">
-          폰에는 목표 곡선을 그대로 걸어요(밴드를 고치면 밴드로)
+      {/* 자동 계산 직후(curveMode)면 폰과 같이 목표 곡선을 그대로(컨볼버) 건다 */}
+      <PcEqControl presetId={preset.id} name={draft.name} eq={phoneEq} />
+      {(isAndroidApp() || isPcApp()) && draft.curveMode && wantedEq && (
+        <p
+          className="muted small"
+          title={`${applyWhere}에는 필터 10개로 바꾸지 않고 목표 곡선을 1/6옥타브까지 그대로 걸어요. 밴드를 고치면 밴드로 걸어요. EQ 앱 내보내기는 밴드를 써요`}
+        >
+          {applyWhere}에는 목표 곡선을 그대로 걸어요(밴드를 고치면 밴드로)
         </p>
       )}
 
@@ -514,7 +521,7 @@ function EqEditor({
                 grid={FINE_GRID}
                 series={[
                   { label: '원래', colorIndex: 1, values: before },
-                  { label: phoneCurve ? '폰에 걸면' : 'EQ 적용 후', colorIndex: 0, values: phoneCurve && phoneAfter ? phoneAfter : after },
+                  { label: phoneCurve ? `${applyWhere}에 걸면` : 'EQ 적용 후', colorIndex: 0, values: phoneCurve && phoneAfter ? phoneAfter : after },
                   ...(goal && goalCurve ? [{ label: goal.label, colorIndex: null, values: goalCurve }] : []),
                 ]}
                 yTitle="dB (300Hz~3kHz 평균 = 0)"
@@ -537,7 +544,7 @@ function EqEditor({
           <FrChart
             grid={FINE_GRID}
             series={[
-              ...(phoneCurve ? [{ label: '폰에 거는 EQ', colorIndex: 2, values: phoneCurve }] : []),
+              ...(phoneCurve ? [{ label: `${applyWhere}에 거는 EQ`, colorIndex: 2, values: phoneCurve }] : []),
               { label: phoneCurve ? '밴드(내보내기)' : '만든 EQ', colorIndex: 0, values: response },
               ...(wantedEq ? [{ label: '목표까지 필요한 EQ', colorIndex: null, values: wantedEq }] : []),
             ]}
@@ -556,7 +563,7 @@ function EqEditor({
       {phoneCurve && (
         <ChartLegend
           items={[
-            { label: '폰에 거는 EQ', colorIndex: 2 },
+            { label: `${applyWhere}에 거는 EQ`, colorIndex: 2 },
             { label: '밴드(내보내기)', colorIndex: 0 },
             ...(wantedEq ? [{ label: '목표까지 필요한 EQ', colorIndex: null }] : []),
           ]}

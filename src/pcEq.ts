@@ -5,7 +5,9 @@
 // 화면과 따로 두어서 EQ 화면을 떠나도 소리는 계속 나온다. 화면은 usePcEq()로 상태를 읽는다.
 // 웹의 피크 필터(BiquadFilter 'peaking')는 Klang EQ 계산(eq.ts)과 같은 RBJ 공식이라 밴드 값을 그대로 넣는다.
 import { useSyncExternalStore } from 'react'
-import type { EqSettings } from './eqExport'
+import type { PhoneEqSettings } from './eqDevice'
+import { minPhaseFir } from './firCurve'
+import { FINE_GRID } from './similarity'
 import { readPref, writePref } from './localPrefs'
 import { isPcApp } from './platform'
 
@@ -166,7 +168,7 @@ let stream: MediaStream | null = null
 let source: MediaStreamAudioSourceNode | null = null
 let preampNode: GainNode | null = null
 let filterNodes: BiquadFilterNode[] = []
-let lastEq: { id: string; name: string; eq: EqSettings } | null = null
+let lastEq: { id: string; name: string; eq: PhoneEqSettings } | null = null
 /** 켜기 전 Windows 기본 출력 이름(PC 앱이 알려 줌). "자동" 내보내기 장치 */
 let originalName = ''
 let analyser: AnalyserNode | null = null
@@ -178,30 +180,57 @@ const SWITCH_SETTLE_MS = 400
 /** 값을 바꿀 때 툭 튀지 않게 이 시간(초)에 걸쳐 옮긴다 */
 const RAMP_S = 0.03
 
-/** 필터 줄을 다시 잇는다(개수가 바뀔 때) */
-function connectChain(eq: EqSettings) {
+/** 곡선 그대로 걸 때의 컨볼버(필터 대신). 없으면 밴드(피크 필터)로 거는 중 */
+let convolver: ConvolverNode | null = null
+/** 지금 컨볼버에 넣은 곡선(같으면 다시 만들지 않음) */
+let curveKey = ''
+
+/**
+ * 소리 줄을 다시 잇는다(처음, 필터 개수가 바뀔 때, 곡선 그대로 ↔ 밴드가 바뀔 때, 곡선이 바뀔 때).
+ * 곡선이 있으면(EQ 화면의 자동 계산 직후, 폰과 같은 규칙) 목표 곡선을 최소 위상 임펄스 응답으로 만들어
+ * 컨볼버로 그대로 걸고, 프리앰프는 곡선의 가장 큰 부스트만큼 낮춘다. 아니면 프리앰프 + 피크 필터
+ */
+function connectChain(eq: PhoneEqSettings) {
   if (!ctx || !source) return
   source.disconnect()
   preampNode?.disconnect()
   filterNodes.forEach((f) => f.disconnect())
+  convolver?.disconnect()
+  convolver = null
+  filterNodes = []
   preampNode = ctx.createGain()
-  preampNode.gain.value = dbToGain(eq.preamp)
-  filterNodes = eq.filters.map((f) => {
-    const node = ctx!.createBiquadFilter()
-    node.type = 'peaking'
-    node.frequency.value = f.freq
-    node.gain.value = f.gain
-    node.Q.value = f.q
-    return node
-  })
-  const chain: AudioNode[] = [source, preampNode, ...filterNodes, ctx.destination]
+  let middle: AudioNode[]
+  if (eq.curve) {
+    preampNode.gain.value = dbToGain(-Math.max(0, ...eq.curve))
+    convolver = ctx.createConvolver()
+    convolver.normalize = false
+    const fir = minPhaseFir(eq.curve, FINE_GRID, ctx.sampleRate)
+    const buffer = ctx.createBuffer(1, fir.length, ctx.sampleRate)
+    buffer.copyToChannel(fir, 0)
+    convolver.buffer = buffer
+    curveKey = eq.curve.join(',')
+    middle = [convolver]
+  } else {
+    preampNode.gain.value = dbToGain(eq.preamp)
+    filterNodes = eq.filters.map((f) => {
+      const node = ctx!.createBiquadFilter()
+      node.type = 'peaking'
+      node.frequency.value = f.freq
+      node.gain.value = f.gain
+      node.Q.value = f.q
+      return node
+    })
+    curveKey = ''
+    middle = filterNodes
+  }
+  const chain: AudioNode[] = [source, preampNode, ...middle, ctx.destination]
   for (let i = 0; i < chain.length - 1; i++) chain[i].connect(chain[i + 1])
   // 들어오는 소리 크기 재기(EQ 전, 소리 길에는 영향 없음)
   if (analyser) source.connect(analyser)
 }
 
 /** 이 EQ를 PC 소리에 건다(이미 켜져 있으면 값만 바꿔 끊김 없이) */
-export async function applyPcEq(id: string, name: string, eq: EqSettings): Promise<void> {
+export async function applyPcEq(id: string, name: string, eq: PhoneEqSettings): Promise<void> {
   lastEq = { id, name, eq }
   if (state.running && ctx) {
     updateValues(eq)
@@ -211,10 +240,14 @@ export async function applyPcEq(id: string, name: string, eq: EqSettings): Promi
   await restart()
 }
 
-/** 켜져 있을 때 값만 바꾸기. 필터 개수가 달라졌으면 줄을 다시 잇는다(아주 짧게 끊길 수 있음) */
-function updateValues(eq: EqSettings) {
+/** 켜져 있을 때 값만 바꾸기(끊김 없음). 곡선 그대로 ↔ 밴드, 곡선 내용, 필터 개수가 바뀌면 줄을 다시 잇는다 */
+function updateValues(eq: PhoneEqSettings) {
   if (!ctx || !preampNode) return
-  if (eq.filters.length !== filterNodes.length) {
+  if (eq.curve) {
+    if (!convolver || eq.curve.join(',') !== curveKey) connectChain(eq)
+    return
+  }
+  if (convolver || eq.filters.length !== filterNodes.length) {
     connectChain(eq)
     return
   }
@@ -294,6 +327,8 @@ async function closeAudio() {
   source = null
   preampNode = null
   filterNodes = []
+  convolver = null
+  curveKey = ''
   const c = ctx
   ctx = null
   if (c) await c.close().catch(() => {})
