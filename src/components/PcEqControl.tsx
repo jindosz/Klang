@@ -4,6 +4,7 @@
 import { useEffect } from 'react'
 import type { EqSettings } from '../eqExport'
 import { applyPcEq, chooseInput, chooseOutput, pcEqSupported, refreshDevices, stopPcEq, usePcEq } from '../pcEq'
+import { openExternal } from '../platform'
 import { Help } from './Help'
 import { Select } from './Select'
 import { ToggleButton } from './ToggleButton'
@@ -92,7 +93,7 @@ export function PcEqControl({ presetId, name, eq }: Props) {
         </div>
       )}
 
-      {named && !hasCable && <p className="warn small">VB-CABLE이 안 보여요. 설치한 뒤 [장치 새로 찾기]를 눌러 주세요</p>}
+      {named && !hasCable && <CableGuide />}
       {s.error && <p className="error small">{s.error}</p>}
       {s.running && (
         <p className="small muted">
@@ -115,6 +116,36 @@ export function PcEqControl({ presetId, name, eq }: Props) {
         </ol>
         <p>소리가 한 번 돌아가서 수십 ms 늦어요. 음악 청음에는 괜찮고, 게임·영상은 살짝 어긋날 수 있어요. 크롬·엣지에서 돼요.</p>
       </Help>
+    </div>
+  )
+}
+
+/** VB-CABLE 공식 받는 곳 */
+const VB_CABLE_URL = 'https://vb-audio.com/Cable/'
+
+/** VB-CABLE이 없을 때: 받는 곳 열기 + 설치 3단계 + 다시 찾기 */
+function CableGuide() {
+  return (
+    <div className="cable-guide">
+      <strong>VB-CABLE이 필요해요</strong>
+      <p className="small muted">PC 소리를 Klang으로 보내는 무료 가상 오디오 장치예요. 처음 한 번만 설치하면 돼요.</p>
+      <ol className="small">
+        <li>
+          아래 버튼으로 공식 사이트를 열고 <b>VBCABLE_Driver_Pack</b>을 받아 압축을 풀어요
+        </li>
+        <li>
+          <b>VBCABLE_Setup_x64.exe</b>를 마우스 오른쪽 → <b>관리자 권한으로 실행</b> → <b>Install Driver</b>
+        </li>
+        <li>PC를 다시 켠 뒤 [다시 찾기]를 눌러요</li>
+      </ol>
+      <div className="cable-guide-actions">
+        <button type="button" className="primary small" onClick={() => void openExternal(VB_CABLE_URL)}>
+          VB-CABLE 받기
+        </button>
+        <button type="button" className="small" onClick={() => void refreshDevices(true)}>
+          다시 찾기
+        </button>
+      </div>
     </div>
   )
 }

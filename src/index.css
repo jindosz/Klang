@@ -1628,6 +1628,24 @@ body.resizing {
 .pc-eq .warn {
   color: var(--warning, #c77a1a);
 }
+.cable-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md, 14px);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.cable-guide ol {
+  margin: 4px 0;
+  padding-left: 20px;
+}
+.cable-guide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
 .pc-eq .help ol {
   margin: 4px 0;
   padding-left: 20px;

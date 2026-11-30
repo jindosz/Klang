@@ -19,3 +19,22 @@ describe('isPcApp', () => {
     expect((await import('./platform')).isPcApp()).toBe(false)
   })
 })
+
+describe('openExternal', () => {
+  it('웹·안드로이드는 새 창(window.open)으로', async () => {
+    vi.stubEnv('VITE_DIST', '')
+    const open = vi.fn()
+    vi.stubGlobal('window', { open })
+    await (await import('./platform')).openExternal('https://vb-audio.com/Cable/')
+    expect(open).toHaveBeenCalledWith('https://vb-audio.com/Cable/', '_blank', 'noopener')
+    vi.unstubAllGlobals()
+  })
+  it('PC 앱은 기본 브라우저(opener 플러그인)로', async () => {
+    vi.stubEnv('VITE_DIST', 'pc')
+    const openUrl = vi.fn()
+    vi.doMock('@tauri-apps/plugin-opener', () => ({ openUrl }))
+    await (await import('./platform')).openExternal('https://vb-audio.com/Cable/')
+    expect(openUrl).toHaveBeenCalledWith('https://vb-audio.com/Cable/')
+    vi.doUnmock('@tauri-apps/plugin-opener')
+  })
+})

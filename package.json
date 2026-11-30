@@ -19,6 +19,7 @@
     "@capacitor/core": "^8.6.2",
     "@capacitor/filesystem": "^8.1.5",
     "@capacitor/share": "^8.0.3",
+    "@tauri-apps/plugin-opener": "^2.7.3",
     "chart.js": "^4.5.1",
     "dexie": "^4.4.6",
     "dexie-react-hooks": "^4.4.0",

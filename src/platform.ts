@@ -14,6 +14,19 @@ export function isPcApp(): boolean {
   return import.meta.env.VITE_DIST === 'pc'
 }
 
+/**
+ * 링크를 밖에서 열기. PC 앱(Tauri) 안에서는 <a target="_blank">가 아무 일도 안 해서 기본 브라우저로 연다
+ * (opener 플러그인은 웹·안드로이드 묶음에 안 들어가게 PC 앱일 때만 불러온다)
+ */
+export async function openExternal(url: string): Promise<void> {
+  if (isPcApp()) {
+    const { openUrl } = await import('@tauri-apps/plugin-opener')
+    await openUrl(url)
+    return
+  }
+  window.open(url, '_blank', 'noopener')
+}
+
 /** saveTextFile의 결과. 'cancelled'는 사용자가 공유 창을 그냥 닫은 경우 */
 export type SaveResult = 'saved' | 'cancelled'
 

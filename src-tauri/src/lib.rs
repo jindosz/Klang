@@ -13,6 +13,8 @@ pub fn run() {
                 let _ = window.set_focus();
             }
         }))
+        // 링크(VB-CABLE 받는 곳, 개인정보처리방침)를 기본 브라우저로 열기(src/platform.ts의 openExternal)
+        .plugin(tauri_plugin_opener::init())
         .run(tauri::generate_context!())
         .expect("Klang을 시작하지 못했어요");
 }

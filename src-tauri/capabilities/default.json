@@ -3,5 +3,11 @@
   "identifier": "default",
   "description": "Klang 창이 쓰는 기본 권한",
   "windows": ["main"],
-  "permissions": ["core:default"]
+  "permissions": [
+    "core:default",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [{ "url": "https://*" }]
+    }
+  ]
 }
