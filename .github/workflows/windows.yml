@@ -86,7 +86,7 @@ jobs:
       - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: ${{ env.TAG }}
-          name: Klang PC 앱 ${{ github.ref == 'refs/heads/main' && '' || '미리 보기 ' }}0.1.${{ github.run_number }} (빌드 ${{ github.run_number }})
+          name: ${{ github.ref == 'refs/heads/main' && format('Klang PC 앱 0.1.{0} (빌드 {0})', github.run_number) || format('Klang PC 앱 미리 보기 0.1.{0} (빌드 {0})', github.run_number) }}
           prerelease: ${{ github.ref != 'refs/heads/main' }}
           make_latest: false
           target_commitish: ${{ github.sha }}

@@ -14,13 +14,12 @@ import { isAndroidApp, isPcApp, openExternal, saveTextFile } from '../platform'
 
 /** 개인정보처리방침(배포 사이트) */
 const PRIVACY_URL = 'https://jindosz.github.io/Klang/privacy.html'
-import { checkForUpdate, PREVIEW_UPDATES_KEY, previewUpdatesOn } from '../appUpdate'
+import { checkForUpdate } from '../appUpdate'
 import { buildLabel, STORE_BUILD } from '../buildInfo'
 import { ChevronRightIcon } from './Icons'
 import { SegmentedGroup } from './SegmentedGroup'
 import { askChoice, askConfirm } from '../confirm'
 import { ToggleButton } from './ToggleButton'
-import { writePref } from '../localPrefs'
 import { getEarBalance, restoreEarBalance, setEarBalanceOn, useEarBalance } from '../earBalanceStore'
 import { balanceLabel } from '../earBalance'
 import { useEqStatus } from '../eqEngine'
@@ -77,7 +76,6 @@ export function SettingsDialog({ open, onClose }: Props) {
           <CleanupRow />
           {/* 저장 공간 영구 보존은 브라우저 이야기라 안드로이드 앱에서는 숨긴다(앱 데이터는 앱을 지우기 전까지 남음) */}
           {!isAndroidApp() && <StorageRow />}
-          {isAndroidApp() && !STORE_BUILD && <PreviewUpdateRow />}
         </details>
         {/* 의견·버그 제보: 로그인 없이 글 + 스크린샷을 보낸다 */}
         <button type="button" className="settings-row settings-link" onClick={() => setFeedbackOpen(true)}>
@@ -354,26 +352,6 @@ function StorageRow() {
       ) : (
         <span className="muted small">확인 중…</span>
       )}
-    </div>
-  )
-}
-
-/** 시험용(나중에 지울 것): 켜면 앱 안 업데이트가 미리 보기 빌드(android-preview)까지 확인한다 */
-function PreviewUpdateRow() {
-  const [on, setOn] = useState(previewUpdatesOn)
-  return (
-    <div className="settings-row">
-      <span>미리 보기 빌드도 업데이트(시험용)</span>
-      <ToggleButton
-        small
-        on={on}
-        onChange={(next) => {
-          setOn(next)
-          writePref(PREVIEW_UPDATES_KEY, next)
-        }}
-      >
-        {on ? '켜짐' : '꺼짐'}
-      </ToggleButton>
     </div>
   )
 }
