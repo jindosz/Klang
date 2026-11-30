@@ -10,7 +10,7 @@ import { CatalogDataBox } from './CatalogDataBox'
 import { startAllSummaryJobs, useSummaryJob } from '../summaryJob'
 import { setSoundTagsEnabled, useSoundTagsEnabled } from '../useSoundTagger'
 import { Help } from './Help'
-import { isAndroidApp, openExternal, saveTextFile } from '../platform'
+import { isAndroidApp, isPcApp, openExternal, saveTextFile } from '../platform'
 
 /** 개인정보처리방침(배포 사이트) */
 const PRIVACY_URL = 'https://jindosz.github.io/Klang/privacy.html'
@@ -71,8 +71,8 @@ export function SettingsDialog({ open, onClose }: Props) {
           {!isAndroidApp() && <StorageRow />}
           {isAndroidApp() && !STORE_BUILD && <PreviewUpdateRow />}
         </details>
-        {/* 안드로이드 앱: 새 정식 버전이 있는지 바로 확인(평소에는 앱을 열 때 자동으로 확인). 스토어 판은 스토어가 업데이트 */}
-        {isAndroidApp() && !STORE_BUILD && (
+        {/* 안드로이드·PC 앱: 새 버전이 있는지 바로 확인(평소에는 앱을 열 때 자동으로 확인). 스토어 판은 스토어가 업데이트 */}
+        {((isAndroidApp() && !STORE_BUILD) || isPcApp()) && (
           <button type="button" className="settings-row settings-link" onClick={() => checkForUpdate({ force: true, manual: true })}>
             <span>업데이트 확인</span>
             <ChevronRightIcon />

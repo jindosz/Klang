@@ -27,12 +27,34 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis"],
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico"],
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
     "windows": {
       "nsis": {
         "installMode": "currentUser",
-        "languages": ["Korean", "English"]
+        "languages": [
+          "Korean",
+          "English"
+        ]
+      }
+    },
+    "createUpdaterArtifacts": false
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEVBNEVEN0E5N0YzRDY2Q0QKUldUTlpqMS9xZGRPNnRqYkdTblZXVjJmZHJDNXcvWHZsOGF4MXN2Q2JiRHdoeUVxdmxVQmNXYnoK",
+      "endpoints": [
+        "https://github.com/jindosz/Klang/releases/download/pc-latest/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
       }
     }
   }

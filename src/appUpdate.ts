@@ -9,7 +9,8 @@ import { findUpdate, shouldCheck, type ReleaseInfo, type UpdateInfo } from './ap
 import { currentBuildNumber, STORE_BUILD } from './buildInfo'
 import { askConfirm } from './confirm'
 import { readPref, writePref } from './localPrefs'
-import { isAndroidApp } from './platform'
+import { isAndroidApp, isPcApp } from './platform'
+import { checkPcUpdate, setupPcAutoUpdate } from './pcUpdate'
 import { showToast } from './toast'
 
 /** 정식 빌드가 올라가는 릴리스(main 푸시 → .github/workflows/android.yml) */
@@ -63,6 +64,8 @@ interface CheckOptions {
 }
 
 export async function checkForUpdate({ force = false, manual = false }: CheckOptions = {}): Promise<void> {
+  // Windows PC 앱은 Tauri 업데이트(pcUpdate.ts)
+  if (isPcApp()) return checkPcUpdate({ force, manual })
   // 스토어 판은 업데이트를 스토어가 한다
   if (!isAndroidApp() || STORE_BUILD) return
   if (busy) {
@@ -144,6 +147,7 @@ async function install(update: UpdateInfo): Promise<void> {
  * - 인터넷이 끊겼다가 다시 연결되면 확인
  */
 export function setupAutoUpdate(): () => void {
+  if (isPcApp()) return setupPcAutoUpdate()
   if (!isAndroidApp() || STORE_BUILD) return () => {}
   void checkForUpdate({ force: true })
 

@@ -1,4 +1,4 @@
-// Klang PC 앱 시작점. 지금은 웹 화면을 띄우는 껍데기와 "앱 하나만 실행"만 한다.
+// Klang PC 앱 시작점. 웹 화면을 띄우는 껍데기, 앱 하나만 실행, 외부 링크 열기, 자동 업데이트.
 // (PC 소리 EQ·출력 장치 전환·트레이는 다음 단계, 설계 문서 참고)
 use tauri::Manager;
 
@@ -15,6 +15,9 @@ pub fn run() {
         }))
         // 링크(VB-CABLE 받는 곳, 개인정보처리방침)를 기본 브라우저로 열기(src/platform.ts의 openExternal)
         .plugin(tauri_plugin_opener::init())
+        // 자동 업데이트(src/pcUpdate.ts): Releases의 latest.json을 보고, 서명을 확인해 받아 설치한 뒤 다시 켜기
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .run(tauri::generate_context!())
         .expect("Klang을 시작하지 못했어요");
 }
