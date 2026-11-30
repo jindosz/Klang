@@ -29,6 +29,7 @@ import { EarEqDialog } from './EarEqDialog'
 import { EarEqResult } from './EarEqResult'
 import { getEarProfile, saveEarProfile, setEarEqOn, useEarProfile } from '../earEqStore'
 import { showToast } from '../toast'
+import { FeedbackDialog } from './FeedbackDialog'
 
 interface Props {
   open: boolean
@@ -36,6 +37,7 @@ interface Props {
 }
 
 export function SettingsDialog({ open, onClose }: Props) {
+  const [feedbackOpen, setFeedbackOpen] = useState(false)
   return (
     <Modal open={open} onClose={onClose} title="설정">
       <div className="settings">
@@ -71,6 +73,12 @@ export function SettingsDialog({ open, onClose }: Props) {
           {!isAndroidApp() && <StorageRow />}
           {isAndroidApp() && !STORE_BUILD && <PreviewUpdateRow />}
         </details>
+        {/* 의견·버그 제보: 로그인 없이 글 + 스크린샷을 보낸다 */}
+        <button type="button" className="settings-row settings-link" onClick={() => setFeedbackOpen(true)}>
+          <span>의견·버그 제보</span>
+          <ChevronRightIcon />
+        </button>
+        <FeedbackDialog open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
         {/* 안드로이드·PC 앱: 새 버전이 있는지 바로 확인(평소에는 앱을 열 때 자동으로 확인). 스토어 판은 스토어가 업데이트 */}
         {((isAndroidApp() && !STORE_BUILD) || isPcApp()) && (
           <button type="button" className="settings-row settings-link" onClick={() => checkForUpdate({ force: true, manual: true })}>
