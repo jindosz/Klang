@@ -42,7 +42,10 @@
         "languages": [
           "Korean",
           "English"
-        ]
+        ],
+        "installerIcon": "icons/icon.ico",
+        "headerImage": "installer/header.bmp",
+        "sidebarImage": "installer/sidebar.bmp"
       }
     },
     "createUpdaterArtifacts": false
