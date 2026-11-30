@@ -3594,3 +3594,58 @@ button.select-option:active {
   justify-content: flex-end;
   margin-top: 4px;
 }
+
+/* ---- 검색 가능한 선택 상자(Select.tsx searchable): PC·폰 공용 ---- */
+.list-filter .select-button {
+  width: 100%;
+}
+
+@media (pointer: fine) {
+  .list-filter .select-button {
+    padding: 7px 12px;
+    font-size: 13px;
+  }
+
+  button.select-option {
+    min-height: 36px;
+    padding: 7px 12px;
+    font-size: 14px;
+  }
+}
+
+@media (hover: hover) {
+  button.select-option:not(.active):hover {
+    background: var(--hover);
+  }
+}
+
+.select-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  margin: 0 16px 8px;
+  padding: 6px 12px;
+  border-radius: var(--radius-md, 14px);
+  background: var(--field);
+  color: var(--muted);
+}
+
+.select-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+}
+
+.select-search input:focus {
+  outline: none;
+}
+
+.select-empty {
+  padding: 24px 12px;
+  text-align: center;
+}

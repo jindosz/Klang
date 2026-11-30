@@ -88,3 +88,27 @@ export function measurerOptions(perDevice: Iterable<ReadonlySet<string>>): { key
     .map(([key, count]) => ({ key, label: key, count }))
     .sort((a, b) => b.count - a.count || collator.compare(a.label, b.label))
 }
+
+/**
+ * 선택 상자 검색: 공백·기호·대소문자를 무시하고 검색어 단어들이 모두 들어간 항목만 남긴다.
+ * 앞부분이 일치하는 항목을 먼저 보여 주고, 각 묶음 안에서는 원래 순서를 유지한다.
+ */
+export function filterSelectItems<T>(items: T[], query: string, textOf: (item: T) => string): T[] {
+  const trimmed = query.trim()
+  if (!trimmed) return items
+  const words = trimmed
+    .split(/\s+/)
+    .map(normalize)
+    .filter(Boolean)
+  if (words.length === 0) return items
+  const full = normalize(trimmed)
+  const prefix: T[] = []
+  const rest: T[] = []
+  for (const item of items) {
+    const norm = normalize(textOf(item))
+    if (!words.every((w) => norm.includes(w))) continue
+    if (norm.startsWith(full)) prefix.push(item)
+    else rest.push(item)
+  }
+  return [...prefix, ...rest]
+}

@@ -1,6 +1,6 @@
 // listFilter.ts 테스트. 실행: npm test
 import { describe, expect, it } from 'vitest'
-import { EMPTY_FILTER, activeCount, matchesFilter, measurerOptions, type FilterInfo } from './listFilter'
+import { EMPTY_FILTER, activeCount, filterSelectItems, matchesFilter, measurerOptions, type FilterInfo } from './listFilter'
 
 const info = (measurers: string[]): FilterInfo => ({ brandKey: 'sennheiser', specs: undefined, measurers: new Set(measurers) })
 
@@ -31,5 +31,26 @@ describe('측정자 필터', () => {
       { key: 'AutoEQ · Rtings', label: 'AutoEQ · Rtings', count: 1 },
       { key: 'squig.link · Banbeucmas', label: 'squig.link · Banbeucmas', count: 1 },
     ])
+  })
+})
+
+describe('선택 상자 검색(filterSelectItems)', () => {
+  const items = ['Audio-Technica', 'Sennheiser', 'AutoEQ · oratory1990', 'squig.link · kr0mka', 'Sony']
+
+  it('기호·대소문자·띄어쓰기를 무시하고 찾는다', () => {
+    expect(filterSelectItems(items, 'audio technica', (x) => x)).toEqual(['Audio-Technica'])
+    expect(filterSelectItems(items, 'oratory', (x) => x)).toEqual(['AutoEQ · oratory1990'])
+    expect(filterSelectItems(items, 'squig kr0', (x) => x)).toEqual(['squig.link · kr0mka'])
+  })
+
+  it('앞부분이 맞는 항목을 먼저 보여 준다', () => {
+    expect(filterSelectItems(['HiFiMAN', 'Sennheiser', 'Audeze', 'Sony'], 's', (x) => x)).toEqual([
+      'Sennheiser',
+      'Sony',
+    ])
+  })
+
+  it('검색어가 비어 있으면 원래 목록 그대로', () => {
+    expect(filterSelectItems(items, '   ', (x) => x)).toEqual(items)
   })
 })
