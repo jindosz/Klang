@@ -3447,6 +3447,8 @@ button.select-option:active {
 .measurer-add {
   width: 100%;
   margin-top: 10px;
+}
+
 /* ---- EQ 편집 칸 구조: 좁은 화면은 예전 1단 순서 그대로, 넓은 화면(1400px+)은 좌/우 2단 ---- */
 .eq-main,
 .eq-side {
