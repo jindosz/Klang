@@ -77,6 +77,10 @@ describe('pickCatalogEntry', () => {
     expect(isSameSource(picked, 'squig.link · 어딘가')).toBe(false)
   })
 
+  it('맞출 측정자가 안 쟀으면 선호 측정자 순서로 고른다', () => {
+    expect(pickCatalogEntry(hd600, 'squig.link · 어딘가', ['squig.link · 없음', 'AutoEQ · Rtings'])!.path).toBe('b')
+  })
+
   it('맞출 측정자가 없어도 기본 측정치를 고른다', () => {
     expect(pickCatalogEntry(hd600, null)!.path).toBe('a')
   })

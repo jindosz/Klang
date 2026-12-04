@@ -7,6 +7,7 @@ import { isSameSource, pickCatalogEntry, searchCatalogDevices } from '../catalog
 import { categoryLabels, sourceLabel } from '../labels'
 import type { DeviceCategory } from '../types'
 import { useCatalogDevices } from '../useCatalogDevices'
+import { useMeasurerPrefs } from '../measurerPrefs'
 import { Modal } from './Modal'
 
 interface Props {
@@ -31,6 +32,8 @@ export function CatalogPickDialog({ open, onClose, title, ...rest }: Props) {
 
 function PickBody({ preferCategory, preferredSource, onPicked }: Omit<Props, 'open' | 'onClose' | 'title'>) {
   const { catalogDevices, catalogError, squigReady } = useCatalogDevices()
+  // 맞출 측정자가 이 기기를 안 쟀으면 설정의 선호 측정자 순서로
+  const { preferred } = useMeasurerPrefs()
   const [query, setQuery] = useState('')
   // 받는 중인 기기 이름(그동안 다른 줄을 못 누르게)
   const [busy, setBusy] = useState('')
@@ -71,7 +74,7 @@ function PickBody({ preferCategory, preferredSource, onPicked }: Omit<Props, 'op
 
       <ul className="catalog-pick-list">
         {results.map((d) => {
-          const entry = pickCatalogEntry(d, preferredSource)
+          const entry = pickCatalogEntry(d, preferredSource, preferred)
           if (!entry) return null
           const same = isSameSource(entry, preferredSource)
           return (

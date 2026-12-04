@@ -6,6 +6,7 @@ import { describeCleanup } from '../useStartupCleanup'
 import { setThemePref, useThemePref, type ThemePref } from '../theme'
 import { Modal } from './Modal'
 import { AccountRow } from './AccountGroup'
+import { MeasurerRow } from './MeasurerSettings'
 import { CatalogDataBox } from './CatalogDataBox'
 import { startAllSummaryJobs, useSummaryJob } from '../summaryJob'
 import { setSoundTagsEnabled, useSoundTagsEnabled } from '../useSoundTagger'
@@ -42,6 +43,7 @@ export function SettingsDialog({ open, onClose }: Props) {
         <AccountRow />
         <ThemeRow />
         <SoundTagsRow />
+        <MeasurerRow />
         <EarBalanceRow />
         <EarEqRow />
         <BackupGroup />

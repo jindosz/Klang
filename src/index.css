@@ -3431,3 +3431,20 @@ button.select-option:active {
     min-height: 40px;
   }
 }
+
+/* ---- 측정자 설정(MeasurerSettings.tsx) ---- */
+.measurer-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.measurer-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.measurer-add {
+  width: 100%;
+  margin-top: 10px;
+}

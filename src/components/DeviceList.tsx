@@ -14,6 +14,8 @@ import {
   type ListFilter,
 } from '../listFilter'
 import { readPref, writePref } from '../localPrefs'
+import { graphMeasurers, measurerOrder, pickMeasurer } from '../measurerOrder'
+import { getMeasurerPrefs } from '../measurerPrefs'
 import { displaySpecs, specHint } from '../specHints'
 import { addDevice, listSummaries, setDeviceOwned, setDeviceWishlist, toggleSelection } from '../repo'
 import { PALETTE_SIZE, seriesColor } from '../selection'
@@ -222,15 +224,29 @@ export function DeviceList({ category, tabId, onCategoryChange }: Props) {
     setNotice(`최대 ${PALETTE_SIZE}개까지 비교할 수 있습니다. 하나를 해제한 뒤 선택하세요.`)
   }
 
+  /**
+   * 기기를 누를 때 고를 측정자: 측정자 필터 → 그래프에 있는 측정자(설정 "그래프에 맞추기") → 선호 측정자.
+   * available = 이 기기를 잰 측정자(저장된 측정치 + 받을 수 있는 목록 측정치). 아무도 없으면 null(기본 측정치)
+   */
+  function chooseMeasurer(available: ReadonlySet<string>): string | null {
+    const order = measurerOrder({
+      filter: filter.measurer,
+      graph: graphMeasurers(selected.map((s) => s.measurement.source)),
+      prefs: getMeasurerPrefs(),
+    })
+    return pickMeasurer(order, available)
+  }
+
   async function handleSelectMine(device: Device) {
     setNotice('')
     const list = measurementsByDevice.get(device.id) ?? []
-    // 측정자 필터가 켜져 있으면 그 측정자의 측정치를 고른다. 아직 안 받았으면 목록에서 받아 온다
-    if (filter.measurer) {
-      const same = list.find((m) => m.source === filter.measurer)
+    // 고른 측정자의 측정치: 저장돼 있으면 그것, 아직 안 받았으면 목록에서 받아 온다
+    const measurer = chooseMeasurer(myMeasurers(device))
+    if (measurer) {
+      const same = list.find((m) => m.source === measurer)
       if (!same) {
         const catalogEntry = catalogByName.get(normalize(deviceName(device)))
-        if (catalogEntry && entryFor(catalogEntry, filter.measurer)) return handleSelectCatalog(catalogEntry)
+        if (catalogEntry && entryFor(catalogEntry, measurer)) return handleSelectCatalog(catalogEntry)
       } else {
         if (tabId && (await toggleSelection(tabId, same.id)) === 'full') full()
         return
@@ -248,11 +264,16 @@ export function DeviceList({ category, tabId, onCategoryChange }: Props) {
     if ((await toggleSelection(tabId, first.id)) === 'full') full()
   }
 
-  /** 목록 기기 클릭: 측정치(측정자 필터가 켜져 있으면 그 측정자의 것, 아니면 추천)를 받아 내 DB에 저장하고 바로 선택한다 */
+  /** 목록 기기에서 받을 측정치: 고른 측정자(필터·그래프·선호)의 것, 없으면 추천 */
+  function catalogTarget(entry: CatalogDevice) {
+    return entryFor(entry, chooseMeasurer(entry.measurers)) ?? entry.primary
+  }
+
+  /** 목록 기기 클릭: 측정치(catalogTarget: 필터·그래프·선호 측정자, 없으면 추천)를 받아 내 DB에 저장하고 바로 선택한다 */
   async function handleSelectCatalog(entry: CatalogDevice) {
     setNotice('')
     if (!tabId || pendingName) return
-    const target = entryFor(entry, filter.measurer) ?? entry.primary
+    const target = catalogTarget(entry)
     if (!target) {
       setNotice(`${entry.name}: 공개된 측정치가 없어 그래프에 그릴 수 없습니다.`)
       return
@@ -275,7 +296,7 @@ export function DeviceList({ category, tabId, onCategoryChange }: Props) {
     if (pendingName) return
     setPendingName(entry.name)
     try {
-      const target = entryFor(entry, filter.measurer) ?? entry.primary
+      const target = catalogTarget(entry)
       const deviceId = target
         ? (await addFromCatalog(target, false)).deviceId
         : await addDevice({ ...splitBrand(entry.name), category: entry.category, owned: false, notes: '' })
@@ -293,7 +314,7 @@ export function DeviceList({ category, tabId, onCategoryChange }: Props) {
     if (pendingName) return
     setPendingName(entry.name)
     try {
-      const target = entryFor(entry, filter.measurer) ?? entry.primary
+      const target = catalogTarget(entry)
       const deviceId = target
         ? (await addFromCatalog(target, true)).deviceId
         : await addDevice({ ...splitBrand(entry.name), category: entry.category, owned: true, notes: '' })

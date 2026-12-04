@@ -38,8 +38,14 @@ function startsAtWord(name: string, word: string): boolean {
  * 이 기기를 쟀으면 그 측정치를, 아니면 기본 측정치(AutoEQ 추천 우선)를 고른다.
  * 측정자가 다르면 측정 환경 차이까지 EQ에 섞이기 때문에 같은 측정자를 우선한다
  */
-export function pickCatalogEntry(device: CatalogDevice, preferredSource: string | null): CatalogEntry | undefined {
-  if (preferredSource && device.measurers.has(preferredSource)) return entryFor(device, preferredSource)
+export function pickCatalogEntry(
+  device: CatalogDevice,
+  preferredSource: string | null,
+  /** 맞출 측정자가 이 기기를 안 쟀을 때 차례로 볼 선호 측정자(설정) */
+  fallback: readonly string[] = [],
+): CatalogEntry | undefined {
+  const measurer = [preferredSource, ...fallback].find((m): m is string => !!m && device.measurers.has(m))
+  if (measurer) return entryFor(device, measurer)
   return device.primary ?? device.curves[0]
 }
 
