@@ -66,7 +66,10 @@ jobs:
             SIG=$(cat src-tauri/target/release/bundle/nsis/*-setup.exe.sig)
             node -e '
               const [version, url, signature] = process.argv.slice(1)
-              const latest = { version, notes: "Klang PC 앱 " + version, pub_date: new Date().toISOString(),
+              const fs = require("fs")
+              // 업데이트 안내에 보여줄 새 기능(release-notes.md의 "- " 줄). 앱은 update.body로 읽는다
+              const notes = fs.readFileSync("release-notes.md", "utf8").split(/\r?\n/).filter((l) => /^\s*[-*]\s/.test(l)).join("\n")
+              const latest = { version, notes: notes || "Klang PC 앱 " + version, pub_date: new Date().toISOString(),
                 platforms: { "windows-x86_64": { signature, url } } }
               require("fs").writeFileSync("latest.json", JSON.stringify(latest, null, 2))
             ' "$VERSION" "$BASE/$FILE" "$SIG"
@@ -87,6 +90,13 @@ jobs:
             gh release delete-asset "$TAG" "$name" --repo "$GITHUB_REPOSITORY" -y
           done
 
+      # 새 기능 목록(release-notes.md의 "- " 줄). 앱의 업데이트 안내가 릴리스 설명의 <!-- notes --> 안을 읽어 보여준다
+      - name: 새 기능 목록 읽기
+        id: notes
+        shell: bash
+        run: |
+          { echo 'text<<NOTES_EOF'; grep -E '^[[:space:]]*[-*] ' release-notes.md || true; echo 'NOTES_EOF'; } >> "$GITHUB_OUTPUT"
+
       # make_latest: false — 저장소의 "Latest" 표시는 안드로이드 정식(android-latest)에 둔다
       - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
@@ -96,6 +106,9 @@ jobs:
           make_latest: false
           target_commitish: ${{ github.sha }}
           body: |
+            <!-- notes -->
+            ${{ steps.notes.outputs.text }}
+            <!-- /notes -->
             Klang Windows PC 앱입니다. 아래 ${{ env.FILE }}를 받아 실행하세요.
             처음 실행할 때 "Windows의 PC 보호" 창이 뜨면 [추가 정보] → [실행]을 누르면 돼요(코드 서명이 없어서 떠요). 한 번 설치하면 다음부터는 앱 안에서 자동 업데이트돼요. 안내: docs/pc-install.md
             버전: 0.1.${{ github.run_number }} (빌드 ${{ github.run_number }}) · 브랜치: ${{ github.ref_name }} · 커밋: ${{ github.sha }}

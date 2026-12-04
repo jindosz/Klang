@@ -4,6 +4,8 @@
 /** GitHub API(releases/tags/…)가 돌려주는 것 중 쓰는 부분 */
 export interface ReleaseInfo {
   assets: { name: string; browser_download_url: string }[]
+  /** 릴리스 설명(CI가 release-notes.md를 <!-- notes --> … <!-- /notes --> 사이에 넣음) */
+  body?: string | null
 }
 
 export interface UpdateInfo {
@@ -35,4 +37,23 @@ export const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000
 /** 지금 확인할 때인지. force(앱을 새로 열 때·설정의 "업데이트 확인")면 늘 확인 */
 export function shouldCheck(lastCheckAt: number | null, now: number, force: boolean): boolean {
   return force || lastCheckAt === null || now - lastCheckAt >= CHECK_INTERVAL_MS
+}
+
+/** 업데이트 안내에 보여줄 줄 수(넘치면 "그 밖에 n가지") */
+export const MAX_NOTES = 5
+
+/**
+ * 새 기능 목록: 글에서 "- "·"* "로 시작하는 줄만 뽑는다(release-notes.md 형식).
+ * <!-- notes --> 표시가 있으면 그 안만 본다(릴리스 설명의 나머지 줄은 빼려고). 넘치면 마지막 줄을 "그 밖에 n가지"로
+ */
+export function releaseNotes(text: string | null | undefined, max = MAX_NOTES): string[] {
+  if (!text) return []
+  const marked = text.match(/<!--\s*notes\s*-->([\s\S]*?)<!--\s*\/notes\s*-->/)
+  const lines = (marked ? marked[1] : text)
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => /^[-*]\s+\S/.test(l))
+    .map((l) => l.replace(/^[-*]\s+/, ''))
+  if (lines.length <= max) return lines
+  return [...lines.slice(0, max - 1), `그 밖에 ${lines.length - (max - 1)}가지`]
 }

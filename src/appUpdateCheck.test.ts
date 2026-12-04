@@ -1,6 +1,6 @@
 // appUpdateCheck.ts 테스트(앱 업데이트 찾기). 실행: npm test
 import { describe, expect, it } from 'vitest'
-import { CHECK_INTERVAL_MS, apkBuildNumber, findUpdate, shouldCheck } from './appUpdateCheck'
+import { CHECK_INTERVAL_MS, apkBuildNumber, findUpdate, shouldCheck, releaseNotes } from './appUpdateCheck'
 
 const asset = (name: string) => ({ name, browser_download_url: `https://example.com/${name}` })
 
@@ -41,5 +41,20 @@ describe('shouldCheck', () => {
   it('6시간 안이면 건너뛰고, 지나면 확인', () => {
     expect(shouldCheck(0, CHECK_INTERVAL_MS - 1, false)).toBe(false)
     expect(shouldCheck(0, CHECK_INTERVAL_MS, false)).toBe(true)
+  })
+})
+
+describe('releaseNotes', () => {
+  it('표시 안의 목록 줄만 뽑는다', () => {
+    const body = '앞 설명\n<!-- notes -->\n# 제목\n- 첫째\n* 둘째\n그냥 글\n<!-- /notes -->\n- 표시 밖\n버전: 0.1.5'
+    expect(releaseNotes(body)).toEqual(['첫째', '둘째'])
+  })
+  it('표시가 없으면 글 전체에서(PC latest.json의 notes)', () => {
+    expect(releaseNotes('- 하나\r\n- 둘')).toEqual(['하나', '둘'])
+  })
+  it('넘치면 마지막 줄을 "그 밖에 n가지"로, 없으면 빈 목록', () => {
+    expect(releaseNotes('- a\n- b\n- c\n- d', 3)).toEqual(['a', 'b', '그 밖에 2가지'])
+    expect(releaseNotes(null)).toEqual([])
+    expect(releaseNotes('버전 0.1.5')).toEqual([])
   })
 })

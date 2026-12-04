@@ -25,6 +25,13 @@ export function ConfirmHost() {
       {request && (
         <div className="confirm">
           <p>{request.message}</p>
+          {request.details && request.details.length > 0 && (
+            <ul className="confirm-details">
+              {request.details.map((d, i) => (
+                <li key={i}>{d}</li>
+              ))}
+            </ul>
+          )}
           <div className="confirm-actions">
             <button type="button" onClick={() => answer(false)}>
               {request.cancel ?? '취소'}

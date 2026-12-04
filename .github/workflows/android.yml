@@ -114,6 +114,13 @@ jobs:
             gh release delete-asset "$TAG" "$name" --repo "$GITHUB_REPOSITORY" -y
           done
 
+      # 새 기능 목록(release-notes.md의 "- " 줄). 앱의 업데이트 안내가 릴리스 설명의 <!-- notes --> 안을 읽어 보여준다
+      - name: 새 기능 목록 읽기
+        id: notes
+        shell: bash
+        run: |
+          { echo 'text<<NOTES_EOF'; grep -E '^[[:space:]]*[-*] ' release-notes.md || true; echo 'NOTES_EOF'; } >> "$GITHUB_OUTPUT"
+
       # main: 정식 설치 링크(android-latest). 설치 안내 문서가 가리키는 곳
       - if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
@@ -124,6 +131,9 @@ jobs:
           make_latest: true
           target_commitish: ${{ github.sha }}
           body: |
+            <!-- notes -->
+            ${{ steps.notes.outputs.text }}
+            <!-- /notes -->
             Klang 안드로이드 앱 최신 빌드입니다. 아래 audio-gear-0.1.${{ github.run_number }}.apk를 폰에서 받아 설치하세요.
             처음 설치·데이터 옮기기 안내: docs/android-install.md
             버전: 0.1.${{ github.run_number }} (빌드 ${{ github.run_number }}) · 커밋: ${{ github.sha }}
@@ -139,6 +149,9 @@ jobs:
           make_latest: false
           target_commitish: ${{ github.sha }}
           body: |
+            <!-- notes -->
+            ${{ steps.notes.outputs.text }}
+            <!-- /notes -->
             main에 합치기 전 작업 브랜치(${{ github.ref_name }})의 시험 빌드입니다. 확인용으로만 설치하세요.
             버전: 0.1.${{ github.run_number }} (빌드 ${{ github.run_number }}) · 커밋: ${{ github.sha }}
           files: audio-gear-0.1.${{ github.run_number }}.apk

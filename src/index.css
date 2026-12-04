@@ -3822,3 +3822,16 @@ button.context-menu-item.danger {
 .rename-form input {
   width: 100%;
 }
+
+/* ---- 확인 팝업 아래 짧은 목록(업데이트 새 기능 등, ConfirmHost.tsx) ---- */
+.confirm-details {
+  margin: 0 0 4px;
+  padding: 10px 14px 10px 30px;
+  border-radius: var(--radius-md);
+  background: var(--field);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.confirm-details li + li {
+  margin-top: 4px;
+}

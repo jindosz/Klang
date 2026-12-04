@@ -7,6 +7,8 @@ export interface ConfirmOptions {
   /** 팝업 제목(짧게). 없으면 "확인" */
   title?: string
   message: string
+  /** 글 아래 짧은 목록(예: 업데이트의 새 기능). 비어 있으면 안 보임 */
+  details?: string[]
   /** 확인 버튼 글자. 없으면 "확인" */
   ok?: string
   /** 지우기처럼 되돌릴 수 없는 일이면 확인 버튼을 빨갛게 */

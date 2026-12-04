@@ -5,7 +5,7 @@
 // 계산(새 빌드 찾기·확인 간격)은 appUpdateCheck.ts(순수 함수), 받기·설치는 AppUpdatePlugin.java
 import { App } from '@capacitor/app'
 import { registerPlugin, type PluginListenerHandle } from '@capacitor/core'
-import { findUpdate, shouldCheck, type ReleaseInfo, type UpdateInfo } from './appUpdateCheck'
+import { findUpdate, releaseNotes, shouldCheck, type ReleaseInfo, type UpdateInfo } from './appUpdateCheck'
 import { currentBuildNumber, STORE_BUILD } from './buildInfo'
 import { askConfirm } from './confirm'
 import { readPref, writePref } from './localPrefs'
@@ -84,6 +84,7 @@ export async function checkForUpdate({ force = false, manual = false }: CheckOpt
     const ok = await askConfirm({
       title: '새 버전',
       message: `새 버전 0.1.${update.build}이 나왔어요(지금 0.1.${current}). 지금 업데이트할까요?`,
+      details: releaseNotes(release.body),
       ok: '업데이트',
     })
     if (!ok) {

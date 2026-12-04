@@ -3,6 +3,7 @@
 // → 앱 안에서 받아 설치하고 다시 켠다. 업데이트 파일은 서명으로 확인한다(공개 키는 src-tauri/tauri.conf.json).
 // 정식 판은 Releases pc-latest, 작업 브랜치 판은 pc-preview의 latest.json을 본다(.github/workflows/windows.yml이 정함).
 // Tauri 부품은 PC 앱에서만 불러온다(웹·안드로이드 묶음에 안 들어가게)
+import { releaseNotes } from './appUpdateCheck'
 import { askConfirm } from './confirm'
 import { isPcApp } from './platform'
 import { showToast } from './toast'
@@ -42,6 +43,8 @@ export async function checkPcUpdate({ force = false, manual = false }: CheckOpti
     const ok = await askConfirm({
       title: '새 버전',
       message: `새 버전 ${update.version}이 나왔어요(지금 ${update.currentVersion}). 지금 업데이트할까요? 설치하면 Klang이 다시 켜져요.`,
+      // latest.json의 notes(CI가 release-notes.md를 넣음)
+      details: releaseNotes(update.body),
       ok: '업데이트',
       cancel: '나중에',
     })
