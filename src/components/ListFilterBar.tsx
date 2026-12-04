@@ -53,6 +53,8 @@ export function ListFilterBar({ category, filter, onChange, brands, measurers }:
         value={filter.brand ?? ''}
         onChange={(e) => set({ brand: e.target.value || null })}
         aria-label="브랜드"
+        searchable
+        searchPlaceholder="브랜드 검색"
       >
         <option value="">모든 브랜드</option>
         {brands.map((b) => (
@@ -66,6 +68,8 @@ export function ListFilterBar({ category, filter, onChange, brands, measurers }:
         value={filter.measurer ?? ''}
         onChange={(e) => set({ measurer: e.target.value || null })}
         aria-label="측정자"
+        searchable
+        searchPlaceholder="측정자 검색"
       >
         <option value="">모든 측정자</option>
         {measurers.map((m) => (

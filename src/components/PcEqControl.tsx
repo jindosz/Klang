@@ -49,7 +49,6 @@ export function PcEqControl({ presetId, name, eq }: Props) {
         >
           {s.starting ? '켜는 중…' : on ? 'PC에 적용 중' : 'PC에 적용'}
         </ToggleButton>
-        <span className="small muted">시험</span>
         {on && s.latencyMs !== null && <span className="small muted">· 지연 약 {s.latencyMs}ms+</span>}
         {s.running && (
           <button type="button" className="small" onClick={testPcEq} disabled={s.testing}>

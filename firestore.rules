@@ -41,5 +41,57 @@ service cloud.firestore {
         && docId.size() <= 200
         && validDoc();
     }
+
+    // 의견·버그 제보(feedback/{docId}): 로그인 없이도 누구나 생성(create) 가능.
+    // 읽기·삭제는 운영자 계정(UID)만 허용하고, 수정(update)은 모두 차단한다.
+    // 스팸·초과 용량·허용되지 않은 필드를 막기 위해 필드 구조·크기·서버 시각을 엄격히 검증한다.
+    match /feedback/{docId} {
+      // 운영자(앱 내 피드백 확인·삭제 권한) 판별
+      function isAdmin() {
+        return request.auth != null && request.auth.uid == '9TxQDYGhYchJaLvJn5E16b4N5EH2';
+      }
+
+      // 첨부 이미지(선택): 400KB 이하 data URI이며 PNG/WebP/JPEG만 허용(긴 문자열 정규식 부담을 피하기 위해 앞부분 슬라이스로 검사)
+      function validImage(doc) {
+        return !('image' in doc) || (
+          doc.image is string
+          && doc.image.size() >= 24
+          && doc.image.size() <= 400000
+          && (
+            doc.image[0:22] == 'data:image/png;base64,'
+            || doc.image[0:23] in ['data:image/webp;base64,', 'data:image/jpeg;base64,']
+          )
+        );
+      }
+
+      // 회신용 연락처(선택): 200자 이하 문자열
+      function validContact(doc) {
+        return !('contact' in doc) || (
+          doc.contact is string && doc.contact.size() <= 200
+        );
+      }
+
+      function isValidFeedback(doc) {
+        return doc.keys().hasOnly(['category', 'message', 'env', 'createdAt', 'image', 'contact'])
+          && doc.keys().hasAll(['category', 'message', 'env', 'createdAt'])
+          && doc.category is string
+          && doc.category in ['bug', 'idea', 'other']
+          && doc.message is string
+          && doc.message.size() >= 1
+          && doc.message.size() <= 3000
+          && doc.env is string
+          && doc.env.size() >= 1
+          && doc.env.size() <= 400
+          && doc.createdAt is timestamp
+          && doc.createdAt == request.time
+          && validImage(doc)
+          && validContact(doc);
+      }
+
+      allow create: if docId.size() <= 100
+        && isValidFeedback(request.resource.data);
+      allow read, delete: if isAdmin();
+      allow update: if false;
+    }
   }
 }

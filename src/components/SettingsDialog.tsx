@@ -15,13 +15,12 @@ import { isAndroidApp, isPcApp, openExternal, saveTextFile } from '../platform'
 
 /** 개인정보처리방침(배포 사이트) */
 const PRIVACY_URL = 'https://jindosz.github.io/Klang/privacy.html'
-import { checkForUpdate, PREVIEW_UPDATES_KEY, previewUpdatesOn } from '../appUpdate'
+import { checkForUpdate } from '../appUpdate'
 import { buildLabel, STORE_BUILD } from '../buildInfo'
 import { ChevronRightIcon } from './Icons'
 import { SegmentedGroup } from './SegmentedGroup'
 import { askChoice, askConfirm } from '../confirm'
 import { ToggleButton } from './ToggleButton'
-import { writePref } from '../localPrefs'
 import { getEarBalance, restoreEarBalance, setEarBalanceOn, useEarBalance } from '../earBalanceStore'
 import { balanceLabel } from '../earBalance'
 import { useEqStatus } from '../eqEngine'
@@ -30,6 +29,10 @@ import { EarEqDialog } from './EarEqDialog'
 import { EarEqResult } from './EarEqResult'
 import { getEarProfile, saveEarProfile, setEarEqOn, useEarProfile } from '../earEqStore'
 import { showToast } from '../toast'
+import { FeedbackDialog } from './FeedbackDialog'
+import { FeedbackAdminDialog } from './FeedbackAdminDialog'
+import { useAccount } from '../account'
+import { isAdminUser } from '../feedback'
 
 interface Props {
   open: boolean
@@ -37,6 +40,10 @@ interface Props {
 }
 
 export function SettingsDialog({ open, onClose }: Props) {
+  const [feedbackOpen, setFeedbackOpen] = useState(false)
+  const [adminOpen, setAdminOpen] = useState(false)
+  const account = useAccount()
+  const admin = isAdminUser(account.user?.uid)
   return (
     <Modal open={open} onClose={onClose} title="설정">
       <div className="settings">
@@ -71,8 +78,23 @@ export function SettingsDialog({ open, onClose }: Props) {
           <CleanupRow />
           {/* 저장 공간 영구 보존은 브라우저 이야기라 안드로이드 앱에서는 숨긴다(앱 데이터는 앱을 지우기 전까지 남음) */}
           {!isAndroidApp() && <StorageRow />}
-          {isAndroidApp() && !STORE_BUILD && <PreviewUpdateRow />}
         </details>
+        {/* 의견·버그 제보: 로그인 없이 글 + 스크린샷을 보낸다 */}
+        <button type="button" className="settings-row settings-link" onClick={() => setFeedbackOpen(true)}>
+          <span>의견·버그 제보</span>
+          <ChevronRightIcon />
+        </button>
+        <FeedbackDialog open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
+        {/* 관리자 전용: 본인 계정으로 로그인했을 때만 받은 피드백 목록(사진 포함) 표시 */}
+        {admin && (
+          <>
+            <button type="button" className="settings-row settings-link" onClick={() => setAdminOpen(true)}>
+              <span>받은 피드백 보기</span>
+              <ChevronRightIcon />
+            </button>
+            <FeedbackAdminDialog open={adminOpen} onClose={() => setAdminOpen(false)} />
+          </>
+        )}
         {/* 안드로이드·PC 앱: 새 버전이 있는지 바로 확인(평소에는 앱을 열 때 자동으로 확인). 스토어 판은 스토어가 업데이트 */}
         {((isAndroidApp() && !STORE_BUILD) || isPcApp()) && (
           <button type="button" className="settings-row settings-link" onClick={() => checkForUpdate({ force: true, manual: true })}>
@@ -332,26 +354,6 @@ function StorageRow() {
       ) : (
         <span className="muted small">확인 중…</span>
       )}
-    </div>
-  )
-}
-
-/** 시험용(나중에 지울 것): 켜면 앱 안 업데이트가 미리 보기 빌드(android-preview)까지 확인한다 */
-function PreviewUpdateRow() {
-  const [on, setOn] = useState(previewUpdatesOn)
-  return (
-    <div className="settings-row">
-      <span>미리 보기 빌드도 업데이트(시험용)</span>
-      <ToggleButton
-        small
-        on={on}
-        onChange={(next) => {
-          setOn(next)
-          writePref(PREVIEW_UPDATES_KEY, next)
-        }}
-      >
-        {on ? '켜짐' : '꺼짐'}
-      </ToggleButton>
     </div>
   )
 }

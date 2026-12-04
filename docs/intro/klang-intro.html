@@ -6,7 +6,7 @@
 <title>Klang 소개</title>
 <!--
   Klang 소개 글(커뮤니티에 올릴 긴 이미지용). 고친 뒤 이미지로 다시 찍기:
-    node docs/intro/render.cjs   → docs/intro/klang-intro.png (폭 720px × 2배)
+    node docs/intro/render.cjs   → docs/intro/klang-intro.webp (폭 720px × 2배)
   스크린샷은 docs/intro/img/ (다크 테마로 찍은 실제 앱 화면)
 -->
 <style>
@@ -51,7 +51,7 @@
   .brand { display: flex; align-items: center; gap: 16px; }
   .brand img { width: 72px; height: 72px; border-radius: 18px; box-shadow: 0 8px 24px rgba(30, 100, 220, 0.45); }
   .brand h1 { margin: 0; font-size: 44px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
-  .ver { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px; background: rgba(90, 162, 247, 0.16); color: var(--accent); font-size: 14px; font-weight: 700; vertical-align: middle; }
+  .ver { display: inline-block; margin-left: 10px; padding: 4px 12px; border-radius: 999px; background: rgba(90, 162, 247, 0.16); color: var(--accent); font-size: 13px; font-weight: 700; vertical-align: middle; }
   .tagline { margin: 26px 0 10px; font-size: 30px; font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; }
   .tagline em { font-style: normal; color: var(--accent); }
   .lead { margin: 0; color: #c7d0e0; font-size: 16px; }
@@ -75,6 +75,8 @@
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
   .card { padding: 16px 18px; border-radius: 16px; background: var(--card2); }
   .card p { margin: 0; color: #c2cbdc; font-size: 14px; }
+  .card ul { margin: 8px 0 0; padding-left: 18px; font-size: 14px; color: #c2cbdc; }
+  .card li { margin: 4px 0; }
   .split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; margin-top: 16px; }
   .phone { display: block; width: 100%; border-radius: 22px; border: 1px solid var(--line); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45); }
   .callout { margin-top: 16px; padding: 14px 18px; border-radius: 14px; background: rgba(90, 162, 247, 0.1); border: 1px solid rgba(90, 162, 247, 0.28); font-size: 14px; color: #cfe0f8; }
@@ -84,8 +86,6 @@
   .intro-box { margin-top: 22px; }
   .yesno { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
   .yesno .card h3 { display: flex; align-items: center; gap: 8px; }
-  .yesno ul { margin: 8px 0 0; padding-left: 18px; font-size: 14px; color: #c2cbdc; }
-  .yesno li { margin: 4px 0; }
   .dot { width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 13px; font-weight: 900; color: #0a0f1a; }
   .dot.y { background: var(--good); }
   .dot.n { background: var(--bad); }
@@ -110,12 +110,12 @@
   <header class="hero">
     <div class="brand">
       <img src="img/icon.png" alt="" />
-      <h1>Klang<span class="ver">0.1.87</span></h1>
+      <h1>Klang<span class="ver">PC · Android · Web</span></h1>
     </div>
-    <p class="tagline">헤드폰 측정치를 겹쳐 보고,<br /><em>폰에서 바로 들어봐요</em></p>
-    <p class="lead">AutoEQ·squig.link의 공개 측정치 수만 개를 검색해 그래프로 비교하고, 지금 쓰는 헤드폰에 EQ를 걸어 다른 기기 소리를 미리 들어보는 앱이에요.</p>
+    <p class="tagline">헤드폰 측정치를 겹쳐 보고,<br /><em>PC와 폰에서 바로 들어봐요</em></p>
+    <p class="lead">AutoEQ·squig.link의 공개 측정치 1만 3천여 개를 검색해 그래프로 비교하고, 지금 쓰는 헤드폰·이어폰에 EQ를 걸어 다른 기기 소리를 미리 들어보는 앱이에요.</p>
     <div class="chips">
-      <span class="chip">웹 · 안드로이드</span>
+      <span class="chip">Windows PC · 안드로이드 · 웹</span>
       <span class="chip">무료 · 광고 없음</span>
       <span class="chip">로그인 없이 바로</span>
     </div>
@@ -123,23 +123,24 @@
 
     <section class="intro-box" style="margin: 22px 0 0">
       <div class="kicker">00 · 먼저 알아 두기</div>
-      <h2>웹에서도, 안드로이드 앱에서도 돼요</h2>
-      <p class="muted">비교·추천·EQ 계산은 어디서나 같고, 다른 앱 소리에 EQ를 직접 거는 건 안드로이드 앱만 할 수 있어요.</p>
+      <h2>PC 앱에서도, 폰에서도, 웹에서도 돼요</h2>
+      <p class="muted">비교·추천·EQ 계산은 어디서나 같고, 다른 앱 소리에 EQ를 직접 거는 건 Windows PC 앱과 안드로이드 앱에서 할 수 있어요.</p>
       <div class="yesno">
         <div class="card">
           <h3><span class="dot y">✓</span>되는 것</h3>
           <ul>
             <li>측정치 검색·비교, 비슷한 기기 찾기</li>
-            <li>EQ 자동 계산, PC용 Equalizer APO·Wavelet 파일 내보내기</li>
-            <li><b>안드로이드: 폰 전체 EQ 직접 적용</b></li>
-            <li>PC ↔ 폰 동기화, 백업</li>
+            <li>EQ 자동 계산, 그래프에서 점 끌어 미세 조절</li>
+            <li><b>Windows PC 앱 · 안드로이드 앱: 전체 소리에 EQ 직접 적용</b></li>
+            <li>Equalizer APO · Wavelet 파일 내보내기</li>
+            <li>PC ↔ 폰 자동 동기화, JSON 백업</li>
           </ul>
         </div>
         <div class="card">
           <h3><span class="dot n">✕</span>안 되는 것</h3>
           <ul>
             <li>아이폰은 다른 앱 소리에 EQ를 걸 수 없어요(iOS 제한)</li>
-            <li>PC는 EQ를 직접 못 걸고 파일로 내보내요</li>
+            <li>PC 앱 EQ는 무료 가상 장치(VB-CABLE)가 필요하고 수십 ms 지연이 있어요(청음용)</li>
             <li>crinacle 측정치는 없어요(재사용을 원하지 않아서 뺐어요)</li>
           </ul>
         </div>
@@ -158,9 +159,9 @@
         <ul class="dots">
           <li>검색하고 눌러서 바로 비교에 넣어요</li>
           <li><b>보유</b>·<b>찜</b>한 기기는 위에 따로 모여요</li>
-          <li><b>필터</b>: 브랜드 · 측정자 · 유선/무선 · ANC · 오픈/밀폐</li>
+          <li><b>필터</b>: 브랜드·측정자(검색 지원) · 유선/무선 · ANC · 오픈/밀폐</li>
           <li>측정치로 뽑은 <b>성향 태그</b>(저음 강함, 고음 어두움, 치찰음 피크…)</li>
-          <li>폰에서는 목록을 옆으로 밀어 헤드폰 ↔ 이어폰</li>
+          <li>PC는 기기 우클릭으로 상세 설정, 폰은 옆으로 밀어 헤드폰 ↔ 이어폰</li>
         </ul>
       </div>
     </div>
@@ -195,30 +196,38 @@
     <div class="split">
       <img class="phone" src="img/phone-eq-dialog.png" alt="EQ로 들어보기" />
       <ol class="steps" style="margin-top: 0">
-        <li><h3>지금 쓰는 기기</h3><p>보유 기기의 측정치를 골라요</p></li>
-        <li><h3>들어볼 소리</h3><p>비교 중인 기기나 타깃을 골라요</p></li>
-        <li><h3>자동 계산</h3><p>둘의 차이만큼 EQ를 만들고, 얼마나 비슷해졌는지 dB로 보여 줘요<br /><b>HD 600 → HD 800 S: 차이 2.0dB → 0.2dB</b></p></li>
-        <li><h3>같은 측정자로 맞추기</h3><p>측정자가 다르면 한 번에 같은 측정자 측정치로 바꿔 더 정확하게</p></li>
+        <li><h3>지금 쓰는 기기 &amp; 목표</h3><p>보유 기기와 들어볼 기기(또는 타깃)를 골라요</p></li>
+        <li><h3>자동 계산 · 같은 측정자 맞춤</h3><p>둘의 차이만큼 EQ를 만들고 dB 일치도를 보여 줘요<br /><b>HD 600 → HD 800 S: 차이 2.0dB → 0.2dB</b></p></li>
+        <li><h3>그래프에서 바로 다듬기</h3><p>밴드 점을 끌어 주파수·게인, 휠로 폭(Q) 조절 · 범례 눌러 곡선 켜고 끄기</p></li>
+        <li><h3>넓은 PC 화면 &amp; 우클릭 메뉴</h3><p>넓은 화면은 2단 편집 · EQ 우클릭으로 이름 바꾸기·복제·즐겨찾기·삭제</p></li>
       </ol>
     </div>
   </section>
 
   <section>
-    <div class="kicker">05 · 폰 전체 EQ · 안드로이드</div>
-    <h2>스포티파이·유튜브 뮤직에<br />바로 걸려요</h2>
-    <div class="split">
-      <div>
-        <ul class="dots" style="margin-top: 0">
-          <li>EQ 앱을 따로 켤 필요 없이 Klang에서 <b>[폰에 적용]</b> 한 번</li>
-          <li>127밴드로 <b>목표 곡선을 그대로</b> 걸어요(필터로 줄이지 않아서 더 정확)</li>
-          <li>고치면 0.3초 뒤 자동으로 다시 걸리고, 끊김이 없어요</li>
-          <li>앱을 닫아도 유지되고, 알림에서 바로 끌 수 있어요</li>
-          <li>폰을 다시 켜도 마지막 EQ가 돌아와요</li>
+    <div class="kicker">05 · 기기 전체 EQ · Windows PC &amp; 안드로이드</div>
+    <h2>스포티파이·유튜브에<br />바로 걸려요</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>Windows PC 앱</h3>
+        <ul>
+          <li><b>[PC에 적용]</b> 한 번으로 스포티파이·유튜브 소리에 EQ</li>
+          <li>Windows 출력 자동 전환·종료 시 원래 장치로 복원</li>
+          <li>키보드 볼륨 키가 실제 장치 볼륨을 따라감</li>
+          <li>자동 계산 직후엔 <b>목표 곡선 그대로</b> 적용</li>
         </ul>
-        <div class="callout">PC는 Equalizer APO(Windows), 폰 다른 앱은 Wavelet용 파일로 내보낼 수 있어요.</div>
       </div>
-      <img class="phone" src="img/phone-eq-page.png" alt="EQ 화면" />
+      <div class="card">
+        <h3>안드로이드 앱</h3>
+        <ul>
+          <li><b>[폰에 적용]</b> 한 번, 127밴드로 <b>목표 곡선 그대로</b></li>
+          <li>고치면 0.3초 뒤 끊김 없이 자동 반영</li>
+          <li>앱을 닫거나 폰을 다시 켜도 유지, 알림에서 끄기</li>
+          <li>내 귀 균형·보정까지 함께 적용</li>
+        </ul>
+      </div>
     </div>
+    <div class="callout">웹이나 다른 EQ 앱에서는 Equalizer APO(Windows) · Wavelet(Android)용 파일로 내보낼 수 있어요.</div>
   </section>
 
   <section>
@@ -235,13 +244,13 @@
   </section>
 
   <section>
-    <div class="kicker">07 · 계정 · 백업</div>
+    <div class="kicker">07 · 계정 · 백업 · 피드백</div>
     <h2>PC와 폰을 같은 내용으로</h2>
     <div class="grid2">
       <div class="card"><h3>로그인 없이 다 돼요</h3><p>모든 데이터는 기기 안에 저장돼요. 계정은 원할 때만.</p></div>
       <div class="card"><h3>자동 동기화</h3><p>이메일로 로그인하면 보유 기기·EQ·비교 탭이 PC와 폰에서 맞춰져요.</p></div>
       <div class="card"><h3>백업 파일</h3><p>JSON 파일 하나로 내보내고 가져와요.</p></div>
-      <div class="card"><h3>내 정보는 나만</h3><p>서버에서는 본인만 자기 데이터를 읽고 쓸 수 있어요. 광고·분석 도구 없음.</p></div>
+      <div class="card"><h3>앱 안 의견·버그 제보</h3><p>설정에서 로그인 없이 글과 스크린샷(Ctrl+V)을 바로 보낼 수 있어요.</p></div>
     </div>
   </section>
 
@@ -249,16 +258,16 @@
     <div class="kicker">08 · 시작하기</div>
     <h2>이렇게 시작해요</h2>
     <ol class="steps">
+      <li><h3>Windows PC 앱</h3><p>GitHub <code>jindosz/Klang</code> → Releases <code>pc-latest</code>에서 설치 파일 실행 (+ 무료 VB-CABLE). 새 버전은 자동 업데이트돼요.</p></li>
+      <li><h3>안드로이드 앱</h3><p>GitHub <code>jindosz/Klang</code> → Releases <code>android-latest</code>에서 APK 설치. 처음엔 "이 출처 허용"을 켜야 해요.</p></li>
       <li><h3>웹(PC · 폰 브라우저)</h3><p><code>jindosz.github.io/Klang</code> 에 들어가면 바로 써요. 홈 화면에 추가하면 앱처럼 열려요.</p></li>
-      <li><h3>안드로이드 앱</h3><p>GitHub <code>jindosz/Klang</code> → Releases에서 APK를 받아 설치해요. 처음엔 "이 출처 허용"을 켜야 해요.</p></li>
-      <li><h3>업데이트</h3><p>앱을 열면 새 버전을 알려 주고, 앱 안에서 받아 설치해요.</p></li>
     </ol>
   </section>
 
   <footer>
     <img src="img/icon.png" alt="" />
-    <div class="name">Klang 0.1.87</div>
-    <p>Made by jindosz</p>
+    <div class="name">Klang</div>
+    <p>Made by jindosz · github.com/jindosz/Klang</p>
     <p>측정치는 AutoEQ와 squig.link 리뷰어들의 것이에요. 앱에 넣어 배포하지 않고 볼 때마다 받아 와요.</p>
   </footer>
 </main>
