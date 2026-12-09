@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Klang — Introduction</title>
+<!--
+  Klang 소개 글 영어판(klang-intro.html과 같은 구성). 고친 뒤 이미지로 다시 찍기:
+    node docs/intro/render.cjs   → docs/intro/klang-intro.en.webp (폭 720px × 2배)
+  스크린샷은 한국어판과 같은 docs/intro/img/ (앱 화면은 아직 한국어)
+-->
+<style>
+  @font-face {
+    font-family: 'Pretendard';
+    src: url('../../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2-variations');
+    font-weight: 45 920;
+  }
+  :root {
+    --bg: #0a0f1a;
+    --card: #121a2a;
+    --card2: #18223a;
+    --line: #233150;
+    --text: #e9eef8;
+    --muted: #93a0b8;
+    --accent: #5aa2f7;
+    --accent2: #2f7be6;
+    --good: #4cc38a;
+    --bad: #f07a6a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    word-break: normal;
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { width: 720px; margin: 0 auto; padding: 0 0 40px; }
+
+  /* 머리 */
+  .hero {
+    padding: 44px 36px 32px;
+    background:
+      radial-gradient(120% 80% at 100% 0%, rgba(59, 140, 240, 0.28), transparent 60%),
+      radial-gradient(80% 60% at 0% 100%, rgba(21, 80, 168, 0.25), transparent 60%);
+  }
+  .brand { display: flex; align-items: center; gap: 16px; }
+  .brand img { width: 72px; height: 72px; border-radius: 18px; box-shadow: 0 8px 24px rgba(30, 100, 220, 0.45); }
+  .brand h1 { margin: 0; font-size: 44px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
+  .ver { display: inline-block; margin-left: 10px; padding: 4px 12px; border-radius: 999px; background: rgba(90, 162, 247, 0.16); color: var(--accent); font-size: 13px; font-weight: 700; vertical-align: middle; }
+  .tagline { margin: 26px 0 10px; font-size: 30px; font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; }
+  .tagline em { font-style: normal; color: var(--accent); }
+  .lead { margin: 0; color: #c7d0e0; font-size: 16px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip { padding: 4px 12px; border-radius: 999px; background: var(--card2); color: #c7d0e0; font-size: 13px; font-weight: 600; }
+  .shot { display: block; width: 100%; border-radius: 16px; border: 1px solid var(--line); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45); }
+  .hero .shot { margin-top: 26px; }
+
+  /* 구역 */
+  section { margin: 22px 20px 0; padding: 30px 26px 28px; background: var(--card); border-radius: 24px; border: 1px solid var(--line); }
+  .kicker { color: var(--accent); font-size: 13px; font-weight: 800; letter-spacing: 0.04em; }
+  h2 { margin: 6px 0 14px; font-size: 26px; font-weight: 800; line-height: 1.35; letter-spacing: -0.02em; }
+  h3 { margin: 0 0 4px; font-size: 16px; font-weight: 750; }
+  p { margin: 8px 0; }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+  b { color: #fff; font-weight: 750; }
+  ul.dots { margin: 14px 0 0; padding: 0; list-style: none; }
+  ul.dots li { position: relative; margin: 8px 0; padding-left: 18px; }
+  ul.dots li::before { content: ''; position: absolute; left: 2px; top: 0.7em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .card { padding: 16px 18px; border-radius: 16px; background: var(--card2); }
+  .card p { margin: 0; color: #c2cbdc; font-size: 14px; }
+  .card ul { margin: 8px 0 0; padding-left: 18px; font-size: 14px; color: #c2cbdc; }
+  .card li { margin: 4px 0; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; margin-top: 16px; }
+  .phone { display: block; width: 100%; border-radius: 22px; border: 1px solid var(--line); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45); }
+  .callout { margin-top: 16px; padding: 14px 18px; border-radius: 14px; background: rgba(90, 162, 247, 0.1); border: 1px solid rgba(90, 162, 247, 0.28); font-size: 14px; color: #cfe0f8; }
+  .warn { background: rgba(240, 160, 90, 0.1); border-color: rgba(240, 160, 90, 0.3); color: #f5d9bd; }
+
+  /* 되는 것 / 안 되는 것 */
+  .intro-box { margin-top: 22px; }
+  .yesno { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+  .yesno .card h3 { display: flex; align-items: center; gap: 8px; }
+  .dot { width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 13px; font-weight: 900; color: #0a0f1a; }
+  .dot.y { background: var(--good); }
+  .dot.n { background: var(--bad); }
+
+  /* 단계 */
+  ol.steps { margin: 16px 0 0; padding: 0; list-style: none; counter-reset: s; }
+  ol.steps li { counter-increment: s; position: relative; margin: 10px 0; padding: 14px 16px 14px 56px; border-radius: 14px; background: var(--card2); }
+  ol.steps li::before { content: counter(s); position: absolute; left: 16px; top: 14px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #3b8cf0, #1550a8); font-weight: 800; font-size: 14px; }
+  ol.steps p { margin: 2px 0 0; color: #c2cbdc; font-size: 14px; }
+  code { padding: 1px 6px; border-radius: 6px; background: #0d1422; color: #cfe0f8; font-family: inherit; font-size: 0.95em; }
+
+  .num { font-size: 34px; font-weight: 800; color: var(--accent); line-height: 1.1; }
+
+  footer { margin: 34px 20px 0; padding: 28px 24px; text-align: center; border-top: 1px solid var(--line); }
+  footer img { width: 56px; height: 56px; border-radius: 14px; }
+  footer .name { margin-top: 10px; font-size: 22px; font-weight: 800; }
+  footer p { margin: 4px 0; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div class="brand">
+      <img src="img/icon.png" alt="" />
+      <h1>Klang<span class="ver">PC · Android · Web</span></h1>
+    </div>
+    <p class="tagline">Overlay headphone measurements,<br /><em>then hear the difference on PC and phone</em></p>
+    <p class="lead">Search 13,000+ public measurements from AutoEQ and squig.link, compare them on one graph, and apply EQ to the headphones or IEMs you own to preview how another model sounds.</p>
+    <div class="chips">
+      <span class="chip">Windows PC · Android · Web</span>
+      <span class="chip">Free · No ads</span>
+      <span class="chip">No sign-up needed</span>
+      <span class="chip">Open source</span>
+    </div>
+    <img class="shot" src="img/pc-compare.png" alt="Comparison graph" />
+
+    <section class="intro-box" style="margin: 22px 0 0">
+      <div class="kicker">00 · GOOD TO KNOW</div>
+      <h2>Works on PC, phone and the web</h2>
+      <p class="muted">Comparing, finding similar models and calculating EQ work everywhere. Applying EQ directly to other apps' audio works in the Windows PC app and the Android app.</p>
+      <div class="yesno">
+        <div class="card">
+          <h3><span class="dot y">✓</span>What it does</h3>
+          <ul>
+            <li>Search and compare measurements, find similar-sounding models</li>
+            <li>Automatic EQ, fine-tune by dragging points on the graph</li>
+            <li><b>Windows PC app · Android app: system-wide EQ</b></li>
+            <li>Export to Equalizer APO · Wavelet</li>
+            <li>PC ↔ phone sync, JSON backup</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3><span class="dot n">✕</span>What it doesn't</h3>
+          <ul>
+            <li>The interface is in Korean only for now (screenshots below too)</li>
+            <li>No system-wide EQ on iPhone (iOS doesn't allow it)</li>
+            <li>The PC app's EQ needs the free VB-CABLE driver and adds tens of ms of latency (fine for listening, not for gaming)</li>
+            <li>No crinacle measurements (he doesn't want them reused)</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </header>
+
+  <section>
+    <div class="kicker">01 · DEVICE LIST</div>
+    <h2>Find the model you want, fast</h2>
+    <div class="split">
+      <img class="phone" src="img/phone-list.png" alt="Device list on phone" />
+      <div>
+        <div class="num">13,000+</div>
+        <p class="muted small">~3,000 headphones · 10,000+ IEMs<br />(AutoEQ + 120 squig.link reviewers)</p>
+        <ul class="dots">
+          <li>Search and tap to add it to the graph</li>
+          <li><b>Owned</b> and <b>wishlisted</b> models get their own sections at the top</li>
+          <li><b>Filters</b>: brand · measurer (searchable) · wired/wireless · ANC · open/closed</li>
+          <li><b>Sound tags</b> derived from the measurement (bass-heavy, dark treble, sibilant peak…)</li>
+          <li>Right-click a model on PC for details; swipe on phone to switch headphones ↔ IEMs</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="kicker">02 · COMPARISON GRAPH</div>
+    <h2>Overlay many models on one graph</h2>
+    <img class="shot" src="img/pc-target.png" alt="Target and difference graph" />
+    <div class="grid2">
+      <div class="card"><h3>Comparison tabs</h3><p>Keep several comparisons open like browser tabs; swipe between them on phone.</p></div>
+      <div class="card"><h3>Target curves</h3><p>Harman and other targets as a dashed line, with a warning when the measurement rigs differ.</p></div>
+      <div class="card"><h3>Difference graph</h3><p>Pick a reference and see how far every other curve is from it, in a separate graph below.</p></div>
+      <div class="card"><h3>Compare by measurer</h3><p>Fetch the same model from different measurers and view them side by side.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="kicker">03 · FIND SIMILAR MODELS</div>
+    <h2>Find similar-sounding models,<br />by the numbers</h2>
+    <img class="shot" src="img/pc-recommend.png" alt="Find similar models" />
+    <ul class="dots">
+      <li>Ranked by the distance (dB) between curves, with a one-line reason why they're similar</li>
+      <li>Measurements from the <b>same measurer</b> come first — the same model can differ a lot between rigs</li>
+      <li>Start from "average of my owned models" and nudge <b>bass · upper mids · treble</b> to find your taste</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="kicker">04 · PREVIEW WITH EQ</div>
+    <h2>Hear another headphone<br />on the one you own</h2>
+    <div class="split">
+      <img class="phone" src="img/phone-eq-dialog.png" alt="Preview with EQ" />
+      <ol class="steps" style="margin-top: 0">
+        <li><h3>Your model &amp; the goal</h3><p>Pick what you own and what you want to hear (a model or a target)</p></li>
+        <li><h3>Auto EQ · match measurers</h3><p>Builds an EQ from the difference and shows how close it gets<br /><b>HD 600 → HD 800 S: 2.0 dB → 0.2 dB off</b></p></li>
+        <li><h3>Fine-tune on the graph</h3><p>Drag band points for frequency/gain, scroll for width (Q), click the legend to hide curves</p></li>
+        <li><h3>Wide PC layout &amp; right-click menu</h3><p>Two-column editor on wide screens · right-click an EQ to rename, duplicate, favorite or delete</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="kicker">05 · SYSTEM-WIDE EQ · WINDOWS PC &amp; ANDROID</div>
+    <h2>Works on Spotify,<br />YouTube and everything else</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>Windows PC app</h3>
+        <ul>
+          <li>One click on <b>[Apply to PC]</b> and Spotify, YouTube etc. get the EQ</li>
+          <li>Switches the Windows output automatically and restores it on exit</li>
+          <li>Keyboard volume keys follow your real output device</li>
+          <li>Right after auto EQ, applies <b>the exact target curve</b></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Android app</h3>
+        <ul>
+          <li>One tap on <b>[Apply to phone]</b> — <b>the exact target curve</b> with 127 bands</li>
+          <li>Edits apply seamlessly after 0.3 s</li>
+          <li>Stays on after closing the app or rebooting; turn off from the notification</li>
+          <li>Ear balance and ear compensation applied on top</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout">On the web or with other EQ apps, export a file for Equalizer APO (Windows) or Wavelet (Android).</div>
+  </section>
+
+  <section>
+    <div class="kicker">06 · TUNED TO YOUR EARS</div>
+    <h2>One more step, for your ears</h2>
+    <div class="split">
+      <img class="phone" src="img/phone-ear.png" alt="Ear balance" />
+      <div>
+        <div class="card" style="margin-bottom: 12px"><h3>Ear balance</h3><p>Center a beep in your head and it corrects the left/right volume difference.</p></div>
+        <div class="card"><h3>Ear compensation</h3><p>Measures your hearing threshold per frequency and gently fills in where you hear less. Works on top of any EQ.</p></div>
+        <div class="callout warn">Not a medical hearing test. If the difference is large, please see a doctor.</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="kicker">07 · ACCOUNT · BACKUP · FEEDBACK</div>
+    <h2>Keep PC and phone in sync</h2>
+    <div class="grid2">
+      <div class="card"><h3>No sign-up needed</h3><p>Everything is stored on your device. An account is optional.</p></div>
+      <div class="card"><h3>Auto sync</h3><p>Sign in with email and owned models, EQs and tabs stay in sync across PC and phone.</p></div>
+      <div class="card"><h3>Backup file</h3><p>Export and import everything as a single JSON file.</p></div>
+      <div class="card"><h3>In-app feedback</h3><p>Send a message and screenshots (Ctrl+V) from Settings, no account needed.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="kicker">08 · GET STARTED</div>
+    <h2>How to start</h2>
+    <ol class="steps">
+      <li><h3>Windows PC app</h3><p>GitHub <code>jindosz/Klang</code> → Releases <code>pc-latest</code>, run the installer (+ free VB-CABLE). Updates install automatically.</p></li>
+      <li><h3>Android app</h3><p>GitHub <code>jindosz/Klang</code> → Releases <code>android-latest</code>, install the APK. Allow "install from this source" the first time.</p></li>
+      <li><h3>Web (PC · phone browser)</h3><p>Open <code>jindosz.github.io/Klang</code> and start right away. Add it to your home screen to use it like an app.</p></li>
+    </ol>
+  </section>
+
+  <footer>
+    <img src="img/icon.png" alt="" />
+    <div class="name">Klang</div>
+    <p>Made by jindosz · github.com/jindosz/Klang</p>
+    <p>Measurements belong to AutoEQ and the squig.link reviewers. They're not bundled with the app — each one is fetched from its original source when you open it.</p>
+  </footer>
+</main>
+</body>
+</html>

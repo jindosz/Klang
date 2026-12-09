@@ -1,4 +1,5 @@
-// 소개 글(klang-intro.html)을 긴 이미지 한 장(klang-intro.webp, 폭 1440px)으로 찍는다.
+// 소개 글을 긴 이미지 한 장(폭 1440px)으로 찍는다. 한국어판·영어판 둘 다:
+//   klang-intro.html → klang-intro.webp, klang-intro.en.html → klang-intro.en.webp
 // 실행: node docs/intro/render.cjs (Chrome/Edge + Python Pillow 필요)
 const { execFileSync } = require('child_process')
 const fs = require('fs')
@@ -17,8 +18,9 @@ if (!browser) {
   process.exit(1)
 }
 
-const htmlUrl = pathToFileURL(path.join(dir, 'klang-intro.html')).href
-const tmpPng = path.join(dir, 'klang-intro.tmp.png')
+function render(name) {
+const htmlUrl = pathToFileURL(path.join(dir, `${name}.html`)).href
+const tmpPng = path.join(dir, `${name}.tmp.png`)
 
 // 720px × 2배(1440px)로 넉넉한 높이까지 찍은 뒤, 아래쪽 빈 배경(#0a0f1a)을 정확히 잘라 WebP로 저장한다
 execFileSync(browser, [
@@ -34,8 +36,8 @@ execFileSync(browser, [
 const py = `from PIL import Image
 import os
 d = ${JSON.stringify(dir)}
-tmp = os.path.join(d, 'klang-intro.tmp.png')
-out = os.path.join(d, 'klang-intro.webp')
+tmp = os.path.join(d, '${name}.tmp.png')
+out = os.path.join(d, '${name}.webp')
 img = Image.open(tmp).convert('RGB')
 w, h = img.size
 px = img.load()
@@ -59,3 +61,6 @@ print('만듦', out, cropped.size, f'{os.path.getsize(out)//1024}KB')
 
 const python = process.platform === 'win32' ? 'python' : 'python3'
 execFileSync(python, ['-c', py], { stdio: 'inherit' })
+}
+
+for (const name of ['klang-intro', 'klang-intro.en']) render(name)
