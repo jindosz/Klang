@@ -32,6 +32,7 @@ import { FeedbackDialog } from './FeedbackDialog'
 import { FeedbackAdminDialog } from './FeedbackAdminDialog'
 import { useAccount } from '../account'
 import { isAdminUser } from '../feedback'
+import { dateLocale, getLang, LANGS, setLang, t } from '../i18n'
 
 interface Props {
   open: boolean
@@ -44,10 +45,11 @@ export function SettingsDialog({ open, onClose }: Props) {
   const account = useAccount()
   const admin = isAdminUser(account.user?.uid)
   return (
-    <Modal open={open} onClose={onClose} title="설정">
+    <Modal open={open} onClose={onClose} title={t('settings.title')}>
       <div className="settings">
         <AccountRow />
         <ThemeRow />
+        <LanguageRow />
         <SoundTagsRow />
         <EarBalanceRow />
         <EarEqRow />
@@ -56,22 +58,18 @@ export function SettingsDialog({ open, onClose }: Props) {
         {/* 자주 안 여는 칸이라 접어 둔다(받는 중이면 제목 옆에 진행 표시) */}
         <details className="settings-advanced">
           <summary className="settings-group-title">
-            <ChevronRightIcon size={14} /> 측정치 미리 받기
+            <ChevronRightIcon size={14} /> {t('settings.prefetch')}
             <SummaryJobBadge />
           </summary>
           <AllDownloadRow />
-          <CatalogDataBox category="headphone" title="헤드폰" />
-          <CatalogDataBox category="iem" title="이어폰" />
-          <Help>
-            목록 기기의 측정치를 요약(곡선마다 숫자 60개 정도)해서 저장해요. AutoEQ에 있는 기기는 AutoEQ 추천 측정치, squig.link에만
-            있는 기기는 squig.link 측정치를 받아요. 받아 두면 목록에 성향 태그가 보이고 비슷한 기기 찾기 후보가 돼요. 이어폰은 1만 개가
-            넘어 시간이 꽤 걸리지만, 화면을 닫아도 계속 받고 멈췄다가 이어 받을 수 있어요. 한 번에 한 종류씩 받아요.
-          </Help>
+          <CatalogDataBox category="headphone" title={t('common.headphone')} />
+          <CatalogDataBox category="iem" title={t('common.iem')} />
+          <Help>{t('settings.prefetchHelp')}</Help>
         </details>
         {/* 자주 안 쓰는 항목은 접어 둔다 */}
         <details className="settings-advanced">
           <summary className="settings-group-title">
-            <ChevronRightIcon size={14} /> 고급
+            <ChevronRightIcon size={14} /> {t('settings.advanced')}
           </summary>
           <CleanupRow />
           {/* 저장 공간 영구 보존은 브라우저 이야기라 안드로이드 앱에서는 숨긴다(앱 데이터는 앱을 지우기 전까지 남음) */}
@@ -79,7 +77,7 @@ export function SettingsDialog({ open, onClose }: Props) {
         </details>
         {/* 의견·버그 제보: 로그인 없이 글 + 스크린샷을 보낸다 */}
         <button type="button" className="settings-row settings-link" onClick={() => setFeedbackOpen(true)}>
-          <span>의견·버그 제보</span>
+          <span>{t('settings.feedback')}</span>
           <ChevronRightIcon />
         </button>
         <FeedbackDialog open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
@@ -87,7 +85,7 @@ export function SettingsDialog({ open, onClose }: Props) {
         {admin && (
           <>
             <button type="button" className="settings-row settings-link" onClick={() => setAdminOpen(true)}>
-              <span>받은 피드백 보기</span>
+              <span>{t('settings.feedbackAdmin')}</span>
               <ChevronRightIcon />
             </button>
             <FeedbackAdminDialog open={adminOpen} onClose={() => setAdminOpen(false)} />
@@ -96,13 +94,13 @@ export function SettingsDialog({ open, onClose }: Props) {
         {/* 안드로이드·PC 앱: 새 버전이 있는지 바로 확인(평소에는 앱을 열 때 자동으로 확인). 스토어 판은 스토어가 업데이트 */}
         {((isAndroidApp() && !STORE_BUILD) || isPcApp()) && (
           <button type="button" className="settings-row settings-link" onClick={() => checkForUpdate({ force: true, manual: true })}>
-            <span>업데이트 확인</span>
+            <span>{t('settings.checkUpdate')}</span>
             <ChevronRightIcon />
           </button>
         )}
         {/* 개인정보처리방침(플레이 스토어는 앱 안에도 링크를 요구). 앱 안에서도 웹 사이트를 브라우저로 연다 */}
         <button type="button" className="settings-row settings-link" onClick={() => void openExternal(PRIVACY_URL)}>
-          <span>개인정보처리방침</span>
+          <span>{t('settings.privacy')}</span>
           <ChevronRightIcon />
         </button>
         {/* 지금 쓰는 앱이 몇 번째 빌드인지(업데이트가 됐는지 확인용) */}
@@ -113,18 +111,41 @@ export function SettingsDialog({ open, onClose }: Props) {
 }
 
 const THEME_OPTIONS: { value: ThemePref; label: string }[] = [
-  { value: 'system', label: '시스템' },
-  { value: 'light', label: '라이트' },
-  { value: 'dark', label: '다크' },
+  { value: 'system', label: t('settings.themeSystem') },
+  { value: 'light', label: t('settings.themeLight') },
+  { value: 'dark', label: t('settings.themeDark') },
 ]
+
+/** 언어: 고르면 앱을 새로 고쳐 모든 글자를 바꾼다 */
+function LanguageRow() {
+  const lang = getLang()
+  return (
+    <div className="settings-row">
+      <span>{t('settings.language')}</span>
+      <SegmentedGroup className="small" label={t('settings.language')}>
+        {LANGS.map((l) => (
+          <button
+            key={l.id}
+            type="button"
+            className={lang === l.id ? 'active' : undefined}
+            aria-pressed={lang === l.id}
+            onClick={() => lang !== l.id && setLang(l.id)}
+          >
+            {l.label}
+          </button>
+        ))}
+      </SegmentedGroup>
+    </div>
+  )
+}
 
 function ThemeRow() {
   const pref = useThemePref()
   return (
     <div className="settings-row">
-      <span>화면 테마</span>
+      <span>{t('settings.theme')}</span>
       {/* 세 버튼 중 하나만 눌린 상태가 되는 "세그먼트 버튼". aria-pressed로 눌림 상태를 알린다 */}
-      <SegmentedGroup className="small" label="화면 테마">
+      <SegmentedGroup className="small" label={t('settings.theme')}>
         {THEME_OPTIONS.map((o) => (
           <button
             key={o.value}
@@ -158,10 +179,10 @@ function BackupGroup() {
     let withEar = false
     if (hasEar) {
       const answer = await askChoice({
-        title: '내 귀 설정',
-        message: '내 귀 균형·보정 결과도 백업에 넣을까요?',
-        ok: '넣기',
-        cancel: '빼기',
+        title: t('settings.earAskTitle'),
+        message: t('settings.earAskMessage'),
+        ok: t('settings.earAskInclude'),
+        cancel: t('settings.earAskExclude'),
       })
       if (answer === null) return // 고르지 않고 닫음 = 내보내기 그만
       withEar = answer
@@ -172,15 +193,15 @@ function BackupGroup() {
       // 브라우저는 파일 내려받기, 안드로이드 앱은 공유 창(platform.ts)
       const result = await saveTextFile(backupFileName(), JSON.stringify(data), 'application/json')
       if (result === 'cancelled') {
-        setMessage('내보내기를 취소했어요.')
+        setMessage(t('settings.exportCancelled'))
         return
       }
     } catch (e) {
-      setError(`내보내지 못했습니다: ${e instanceof Error ? e.message : String(e)}`)
+      setError(t('settings.exportFailed', { error: e instanceof Error ? e.message : String(e) }))
       return
     }
     const s = summarize(data)
-    setMessage(`내보냈어요: 기기 ${s.devices}개, 측정치 ${s.measurements}개, EQ ${s.eqPresets}개${data.ear ? ', 내 귀 설정' : ''}`)
+    setMessage(t(data.ear ? 'settings.exportedWithEar' : 'settings.exported', { devices: s.devices, measurements: s.measurements, eqPresets: s.eqPresets }))
   }
 
   async function handleFile(e: ChangeEvent<HTMLInputElement>) {
@@ -203,9 +224,9 @@ function BackupGroup() {
     if (
       mode === 'replace' &&
       !(await askConfirm({
-        title: '모두 바꾸기',
-        message: '지금 있는 기기·측정치·타깃·탭·EQ를 모두 지우고 백업으로 바꿀까요?',
-        ok: '모두 바꾸기',
+        title: t('settings.replaceAll'),
+        message: t('settings.replaceAllConfirm'),
+        ok: t('settings.replaceAll'),
         danger: true,
       }))
     )
@@ -215,7 +236,7 @@ function BackupGroup() {
       const ear = importEar ? pending.data.ear : undefined
       if (ear?.balance) await restoreEarBalance(ear.balance)
       if (ear?.profile) await saveEarProfile(ear.profile)
-      setMessage(ear ? '가져왔어요(내 귀 설정 포함).' : '가져왔어요.')
+      setMessage(t(ear ? 'settings.importedWithEar' : 'settings.imported'))
       setPending(null)
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
@@ -226,14 +247,14 @@ function BackupGroup() {
 
   return (
     <section className="settings-group">
-      <h3 className="settings-group-title">데이터</h3>
+      <h3 className="settings-group-title">{t('settings.data')}</h3>
       <button type="button" className="settings-row settings-link" onClick={handleExport}>
-        <span>백업 내보내기</span>
+        <span>{t('settings.exportBackup')}</span>
         <ChevronRightIcon />
       </button>
       {/* 파일 선택 칸은 숨기고, 한 줄 항목처럼 보이는 label을 눌러 연다 */}
       <label className="settings-row settings-link">
-        <span>백업 가져오기</span>
+        <span>{t('settings.importBackup')}</span>
         <ChevronRightIcon />
         <input type="file" accept=".json,application/json" onChange={handleFile} hidden />
       </label>
@@ -241,33 +262,33 @@ function BackupGroup() {
       {pending && summary && (
         <div className="import-box">
           <p className="small">
-            <strong>{pending.fileName}</strong> · 기기 {summary.devices}개, 측정치 {summary.measurements}개, EQ {summary.eqPresets}개
+            <strong>{pending.fileName}</strong> · {t('settings.importSummary', { devices: summary.devices, measurements: summary.measurements, eqPresets: summary.eqPresets })}
           </p>
           {pending.data.ear && (
             <div className="settings-row">
               <span className="small">
-                내 귀 설정도 가져오기
-                <span className="muted"> · 지금 설정을 덮어써요</span>
+                {t('settings.importEar')}
+                <span className="muted"> · {t('settings.importEarNote')}</span>
               </span>
               <ToggleButton small on={importEar} onChange={setImportEar}>
-                {importEar ? '가져옴' : '안 가져옴'}
+                {importEar ? t('settings.importEarOn') : t('settings.importEarOff')}
               </ToggleButton>
             </div>
           )}
-          <SegmentedGroup className="small" label="가져오는 방식">
+          <SegmentedGroup className="small" label={t('settings.importMode')}>
             <button type="button" className={mode === 'merge' ? 'active' : undefined} aria-pressed={mode === 'merge'} onClick={() => setMode('merge')}>
-              합치기
+              {t('settings.merge')}
             </button>
             <button type="button" className={mode === 'replace' ? 'active' : undefined} aria-pressed={mode === 'replace'} onClick={() => setMode('replace')}>
-              모두 바꾸기
+              {t('settings.replaceAll')}
             </button>
           </SegmentedGroup>
           <div className="row">
             <button type="button" className="primary" onClick={handleImport}>
-              가져오기
+              {t('settings.import')}
             </button>
             <button type="button" onClick={() => setPending(null)}>
-              취소
+              {t('common.cancel')}
             </button>
           </div>
         </div>
@@ -286,9 +307,9 @@ function CleanupRow() {
 
   async function handleCleanup() {
     const ok = await askConfirm({
-      title: '저장된 기기 정리',
-      message: '이름을 정리하고 같아진 기기는 하나로 합쳐요(보유·찜·메모·측정치 유지). 기기가 아닌 항목(구분선 등)은 지워요. 계속할까요?',
-      ok: '정리',
+      title: t('settings.cleanup'),
+      message: t('settings.cleanupConfirm'),
+      ok: t('settings.cleanupOk'),
     })
     if (!ok) return
     setBusy(true)
@@ -304,7 +325,7 @@ function CleanupRow() {
   return (
     <>
       <button type="button" className="settings-row settings-link" onClick={handleCleanup} disabled={busy}>
-        <span>{busy ? '정리 중…' : '저장된 기기 정리'}</span>
+        <span>{busy ? t('settings.cleaning') : t('settings.cleanup')}</span>
         <ChevronRightIcon />
       </button>
       {message && <p className="notice small">{message}</p>}
@@ -338,19 +359,19 @@ function StorageRow() {
   return (
     <div className="settings-row">
       <span>
-        저장 공간 보존
+        {t('settings.storage')}
         {usage && <span className="muted small"> · {usage}</span>}
       </span>
       {!supported ? (
-        <span className="muted small">지원 안 함</span>
+        <span className="muted small">{t('settings.notSupported')}</span>
       ) : persisted ? (
-        <span className="muted small">켜짐</span>
+        <span className="muted small">{t('common.on')}</span>
       ) : persisted === false ? (
         <button type="button" className="small" onClick={handleRequest}>
-          켜기
+          {t('common.turnOn')}
         </button>
       ) : (
-        <span className="muted small">확인 중…</span>
+        <span className="muted small">{t('settings.checking')}</span>
       )}
     </div>
   )
@@ -361,9 +382,9 @@ function SoundTagsRow() {
   const on = useSoundTagsEnabled()
   return (
     <div className="settings-row">
-      <span>성향 태그 보기</span>
+      <span>{t('settings.soundTags')}</span>
       <ToggleButton small on={on} onChange={setSoundTagsEnabled}>
-        {on ? '켜짐' : '꺼짐'}
+        {on ? t('common.on') : t('common.off')}
       </ToggleButton>
     </div>
   )
@@ -382,21 +403,21 @@ function EarBalanceRow() {
   return (
     <div className="settings-row">
       <span>
-        내 귀 균형
+        {t('settings.earBalance')}
         <span className="muted small">
           {' · '}
-          {balance ? balanceLabel(balance.db) : '아직 안 쟀어요'}
-          {balance && !android && ' (안드로이드 앱에서 적용돼요)'}
+          {balance ? balanceLabel(balance.db) : t('settings.notMeasured')}
+          {balance && !android && t('settings.appliedInAndroid')}
         </span>
       </span>
       <span className="settings-row-actions">
         {balance && android && (
           <ToggleButton small on={on} onChange={(next) => void setEarBalanceOn(next)}>
-            {on ? '켜짐' : '꺼짐'}
+            {on ? t('common.on') : t('common.off')}
           </ToggleButton>
         )}
         <button type="button" className="small" onClick={() => setTesting(true)}>
-          재기
+          {t('settings.measure')}
         </button>
       </span>
       <EarBalanceDialog open={testing} onClose={() => setTesting(false)} />
@@ -415,40 +436,40 @@ function EarEqRow() {
   const [viewing, setViewing] = useState(false)
   const android = isAndroidApp()
   const on = !!profile?.on && !!status?.on
-  const when = profile ? new Date(profile.measuredAt).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' }) : ''
+  const when = profile ? new Date(profile.measuredAt).toLocaleDateString(dateLocale(), { month: 'long', day: 'numeric' }) : ''
   return (
     <div className="settings-row">
       <span>
-        내 귀 보정
+        {t('settings.earEq')}
         <span className="muted small">
           {' · '}
-          {profile ? `${when}${profile.device ? ` · ${profile.device.label}` : ''}` : '아직 안 쟀어요'}
-          {profile && !android && ' (안드로이드 앱에서 적용돼요)'}
+          {profile ? `${when}${profile.device ? ` · ${profile.device.label}` : ''}` : t('settings.notMeasured')}
+          {profile && !android && t('settings.appliedInAndroid')}
         </span>
       </span>
       <span className="settings-row-actions">
         {profile && android && (
           <ToggleButton small on={on} onChange={(next) => void setEarEqOn(next)}>
-            {on ? '켜짐' : '꺼짐'}
+            {on ? t('common.on') : t('common.off')}
           </ToggleButton>
         )}
         {profile && (
           <button type="button" className="small" onClick={() => setViewing(true)}>
-            결과
+            {t('settings.result')}
           </button>
         )}
         <button type="button" className="small" onClick={() => setTesting(true)}>
-          재기
+          {t('settings.measure')}
         </button>
       </span>
       <EarEqDialog open={testing} onClose={() => setTesting(false)} />
-      <Modal open={viewing} onClose={() => setViewing(false)} title="내 귀 보정 결과">
+      <Modal open={viewing} onClose={() => setViewing(false)} title={t('settings.earEqResultTitle')}>
         {profile && (
           <EarEqResult
             profile={profile}
-            saveLabel="저장"
+            saveLabel={t('common.save')}
             onSave={(p) => {
-              void saveEarProfile(p).then(() => showToast('저장했어요'))
+              void saveEarProfile(p).then(() => showToast(t('common.saved')))
               setViewing(false)
             }}
           />
@@ -462,7 +483,7 @@ function EarEqRow() {
 function SummaryJobBadge() {
   const job = useSummaryJob()
   if (job.status !== 'running' && job.status !== 'stopping') return null
-  return <span className="muted small"> · 받는 중</span>
+  return <span className="muted small"> · {t('settings.downloading')}</span>
 }
 
 /** [전체 받기]: 헤드폰 → 이어폰을 차례로(이미 받은 것은 건너뜀). 받는 중에는 누를 수 없고, 멈추기는 각 상자에서 */
@@ -471,9 +492,9 @@ function AllDownloadRow() {
   const running = job.status === 'running' || job.status === 'stopping'
   return (
     <div className="settings-row">
-      <span>헤드폰·이어폰 전체</span>
+      <span>{t('settings.allDevices')}</span>
       <button type="button" className="primary small" onClick={() => void startAllSummaryJobs()} disabled={running}>
-        {running ? '받는 중…' : '전체 받기'}
+        {running ? t('settings.downloadingDots') : t('settings.downloadAll')}
       </button>
     </div>
   )
