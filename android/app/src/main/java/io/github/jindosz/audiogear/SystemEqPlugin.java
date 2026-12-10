@@ -47,11 +47,11 @@ public class SystemEqPlugin extends Plugin {
             // 내 귀 보정이 켜져 있을 때만 온다(없으면 빈 배열 → 양쪽 같음)
             gainsRight = toFloats(call.getArray("gainsRight"));
         } catch (JSONException e) {
-            call.reject("EQ 값을 읽지 못했습니다: " + e.getMessage());
+            call.reject(getContext().getString(R.string.eq_read_failed, e.getMessage()));
             return;
         }
         if (cutoffs.length == 0 || cutoffs.length != gains.length) {
-            call.reject("밴드 수가 맞지 않습니다");
+            call.reject(getContext().getString(R.string.eq_band_mismatch));
             return;
         }
         askNotificationPermissionOnce();

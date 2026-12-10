@@ -1,5 +1,6 @@
 // 기기 상세 팝업: 보유·찜, 주요 특징(연결·구조·코덱·ANC), 측정치 목록·추가·삭제, 비교에 쓸 측정치 고르기, 기기 삭제
 // 목록에서 기기를 클릭하면 "비교 선택"이 되므로, 관리 기능은 각 줄의 ⋯ 버튼으로 여기서 한다
+import { t } from '../i18n'
 import { useState, type CSSProperties } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
@@ -78,8 +79,8 @@ function DeviceDetailBody({ deviceId, tabId, onDeleted }: BodyProps) {
 
   async function handleDelete() {
     const count = measurements?.length ?? 0
-    const message = count > 0 ? `${name}과 측정치 ${count}개를 삭제할까요?` : `${name}을 삭제할까요?`
-    if (!(await askConfirm({ title: '기기 삭제', message, ok: '삭제', danger: true }))) return
+    const message = count > 0 ? t('device.delMsgWithMeas', { name, count }) : t('device.delMsg', { name })
+    if (!(await askConfirm({ title: t('device.delTitle'), message, ok: t('common.delete'), danger: true }))) return
     await deleteDevice(deviceId)
     onDeleted()
   }
@@ -88,7 +89,7 @@ function DeviceDetailBody({ deviceId, tabId, onDeleted }: BodyProps) {
     setNotice('')
     if (!tabId) return
     const result = await toggleSelection(tabId, measurementId)
-    if (result === 'full') setNotice(`최대 ${PALETTE_SIZE}개까지 비교할 수 있습니다. 하나를 해제한 뒤 추가하세요.`)
+    if (result === 'full') setNotice(t('device.compareFull', { max: PALETTE_SIZE }))
   }
 
   return (
@@ -96,22 +97,22 @@ function DeviceDetailBody({ deviceId, tabId, onDeleted }: BodyProps) {
       <div className="row">
         <span className="tag">{categoryLabels[device.category]}</span>
         <ToggleButton on={device.owned} onChange={(on) => setDeviceOwned(deviceId, on)}>
-          보유
+          {t('device.owned')}
         </ToggleButton>
         <ToggleButton on={device.wishlist ?? false} onChange={(on) => setDeviceWishlist(deviceId, on)}>
-          찜
+          {t('device.wished')}
         </ToggleButton>
       </div>
       {device.notes && <p className="muted small">{device.notes}</p>}
 
       <SpecsEditor device={device} />
 
-      <h3>측정치 {measurements.length}개</h3>
+      <h3>{t('device.measCount', { n: measurements.length })}</h3>
       {measurements.length > 1 && (
-        <Help>목록에서 기기를 누르면 첫 번째 측정치가 선택됩니다. 다른 측정치를 비교하려면 여기서 "비교에 추가"를 누르세요.</Help>
+        <Help>{t('device.measHelp')}</Help>
       )}
       {notice && <p className="error small">{notice}</p>}
-      {measurements.length === 0 && <p className="muted small">측정치가 없어요.</p>}
+      {measurements.length === 0 && <p className="muted small">{t('device.noMeasYet')}</p>}
       <ul className="measurements">
         {measurements.map((m) => {
           // 이 측정치가 지금 탭에서 선택되어 있으면 그 색 순번
@@ -124,18 +125,18 @@ function DeviceDetailBody({ deviceId, tabId, onDeleted }: BodyProps) {
               style={selected ? ({ '--c': seriesColor(colorIndex) } as CSSProperties) : undefined}
             >
               <span className="measurement-text">
-                {m.variant || '기본 구성'} · {rigLabels[m.rig]} · {channelLabels[m.channel]} ·{' '}
+                {m.variant || t('device.defaultVariant')} · {rigLabels[m.rig]} · {channelLabels[m.channel]} ·{' '}
                 <span className="muted">
-                  {sourceLabel(m.source)} · {m.curve.length}포인트
+                  {sourceLabel(m.source)} · {t('device.pointsOnly', { n: m.curve.length })}
                 </span>
                 <SoundTagList tags={tagger({ curve: m.curve, source: m.source }, device.category, m.rig)} />
               </span>
               <span className="measurement-actions">
                 <button className="small" onClick={() => handleToggle(m.id)} aria-pressed={selected} disabled={!tabId}>
-                  {selected ? '비교에서 빼기' : '비교에 추가'}
+                  {selected ? t('device.removeFromCompare') : t('device.addToCompare')}
                 </button>
                 <button className="link danger" onClick={() => deleteMeasurement(m.id)}>
-                  삭제
+                  {t('common.delete')}
                 </button>
               </span>
             </li>
@@ -147,7 +148,7 @@ function DeviceDetailBody({ deviceId, tabId, onDeleted }: BodyProps) {
         <MeasurementUpload deviceId={deviceId} onDone={() => setUploadOpen(false)} />
       ) : (
         <button className="link" onClick={() => setUploadOpen(true)}>
-          <PlusIcon size={16} /> CSV로 측정치 추가
+          <PlusIcon size={16} /> {t('device.addCsvMeas')}
         </button>
       )}
 
@@ -155,7 +156,7 @@ function DeviceDetailBody({ deviceId, tabId, onDeleted }: BodyProps) {
 
       <div className="detail-foot">
         <button className="danger" onClick={handleDelete}>
-          기기 삭제
+          {t('device.delTitle')}
         </button>
       </div>
     </div>
@@ -175,16 +176,16 @@ function SpecsEditor({ device }: { device: Device }) {
 
   return (
     <section className="specs">
-      <h3>주요 특징</h3>
+      <h3>{t('device.specsTitle')}</h3>
       <SpecHintLine device={device} />
       <div className="row">
         <label>
-          연결{' '}
+          {t('device.connectionLbl')}{' '}
           <Select
             value={device.connection ?? ''}
             onChange={(e) => updateDeviceSpecs(device.id, { connection: (e.target.value || undefined) as Connection | undefined })}
           >
-            <option value="">모름</option>
+            <option value="">{t('device.unknown')}</option>
             {Object.entries(connectionLabels).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
@@ -193,12 +194,12 @@ function SpecsEditor({ device }: { device: Device }) {
           </Select>
         </label>
         <label>
-          구조{' '}
+          {t('device.structure')}{' '}
           <Select
             value={device.acoustic ?? ''}
             onChange={(e) => updateDeviceSpecs(device.id, { acoustic: (e.target.value || undefined) as Acoustic | undefined })}
           >
-            <option value="">모름</option>
+            <option value="">{t('device.unknown')}</option>
             {Object.entries(acousticLabels).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
@@ -208,14 +209,14 @@ function SpecsEditor({ device }: { device: Device }) {
         </label>
         {wireless && (
           <ToggleButton on={device.anc ?? false} onChange={(on) => updateDeviceSpecs(device.id, { anc: on })}>
-            노이즈 캔슬링(ANC)
+            {t('device.ancFull')}
           </ToggleButton>
         )}
       </div>
       {/* 코덱은 무선(또는 유·무선)일 때만 의미가 있어서 그때만 보여준다 */}
       {wireless && (
         <div className="codecs">
-          <span className="muted small">지원 코덱</span>
+          <span className="muted small">{t('device.codecsLbl')}</span>
           {CODECS.map((codec) => (
             <ToggleButton key={codec} small on={codecs.includes(codec)} onChange={(on) => toggleCodec(codec, on)}>
               {codec}
@@ -236,11 +237,11 @@ function SpecHintLine({ device }: { device: Device }) {
   const hasAny = device.connection || device.acoustic || device.anc || device.codecs?.length
   if (!hint || hasAny) return null
   return (
-    <p className="small spec-hint" title="이름으로 추정한 값이라 틀릴 수 있어요. 적용한 뒤 고칠 수 있습니다">
-      <span className="muted">추정: </span>
+    <p className="small spec-hint" title={t('device.estimateTitle')}>
+      <span className="muted">{t('device.estimateLbl')}</span>
       <span className="estimated">{specTags(hint).join(' · ')}</span>{' '}
       <button type="button" className="small" onClick={() => updateDeviceSpecs(device.id, hint)}>
-        추정값 적용
+        {t('device.applyEstimate')}
       </button>
 
     </p>
@@ -263,7 +264,7 @@ function OtherCatalogMeasurements({ device, have }: { device: Device; have: Meas
     try {
       setEntries(await catalogCurvesFor(`${device.brand} ${device.model}`))
     } catch {
-      setError('목록을 불러오지 못했어요')
+      setError(t('device.errListLoad'))
     } finally {
       setLoading(false)
     }
@@ -274,9 +275,9 @@ function OtherCatalogMeasurements({ device, have }: { device: Device; have: Meas
     setError('')
     try {
       await addCatalogMeasurement(device.id, entry)
-      showToast(`${catalogSourceLabel(entry)} 측정치를 받았어요`)
+      showToast(t('device.gotMeasFrom', { source: catalogSourceLabel(entry) }))
     } catch (err) {
-      setError(err instanceof Error ? err.message : '받지 못했어요')
+      setError(err instanceof Error ? err.message : t('device.errDownload'))
     } finally {
       setBusy(null)
     }
@@ -285,7 +286,7 @@ function OtherCatalogMeasurements({ device, have }: { device: Device; have: Meas
   if (!entries) {
     return (
       <button className="link" onClick={() => void open()} disabled={loading}>
-        <PlusIcon size={16} /> {loading ? '찾는 중…' : '다른 측정자 측정치 받기'}
+        <PlusIcon size={16} /> {loading ? t('device.finding') : t('device.getOtherMeasurer')}
       </button>
     )
   }
@@ -294,14 +295,14 @@ function OtherCatalogMeasurements({ device, have }: { device: Device; have: Meas
   const left = entries.filter((e) => !haveKeys.has(`${catalogSourceLabel(e)}|${e.variant ?? ''}`))
   return (
     <div className="other-measurements">
-      <h3>다른 측정치 받기</h3>
+      <h3>{t('device.getOtherTitle')}</h3>
       {left.length === 0 ? (
-        <p className="muted small">더 받을 수 있는 측정치가 없어요.</p>
+        <p className="muted small">{t('device.nothingMore')}</p>
       ) : (
         <div className="sources">
           {left.map((entry) => (
             <button key={entry.path} className="chip" disabled={busy !== null} onClick={() => void add(entry)}>
-              {busy === entry.path ? '받는 중…' : entry.source}
+              {busy === entry.path ? t('device.receiving') : entry.source}
               {entry.provider === 'squig' && <span className="muted"> · squig</span>}
               {entry.variant && <span className="muted"> · {entry.variant}</span>}
               {entry.rigName && <span className="muted"> · {entry.rigName}</span>}

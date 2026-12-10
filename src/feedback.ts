@@ -2,6 +2,7 @@
 // Firebase SDK는 실제로 [보내기]를 누를 때만 import()로 불러와 첫 화면 크기를 늘리지 않는다.
 import { buildLabel } from './buildInfo'
 import { readPref, writePref } from './localPrefs'
+import { t } from './i18n'
 
 export type FeedbackCategory = 'bug' | 'idea' | 'other'
 
@@ -23,9 +24,9 @@ export const ADMIN_UID = '9TxQDYGhYchJaLvJn5E16b4N5EH2'
 export const isAdminUser = (uid: string | undefined | null): boolean => uid === ADMIN_UID
 
 export const FEEDBACK_CATEGORY_LABELS: Record<FeedbackCategory, string> = {
-  bug: '버그',
-  idea: '개선',
-  other: '기타',
+  bug: t('account.fbBug'),
+  idea: t('account.fbIdea'),
+  other: t('account.fbOther'),
 }
 
 /** AI에게 바로 붙여넣기 좋게 피드백 한 건을 짧은 텍스트로 정리한다 */
@@ -34,8 +35,8 @@ export function formatFeedbackForAi(item: FeedbackRecord): string {
     `[${FEEDBACK_CATEGORY_LABELS[item.category]}] ${item.env}`,
     item.message,
   ]
-  if (item.contact) lines.push(`연락처: ${item.contact}`)
-  if (item.image) lines.push('(스크린샷 첨부됨)')
+  if (item.contact) lines.push(t('account.fbContact', { contact: item.contact }))
+  if (item.image) lines.push(t('account.fbHasImage'))
   return lines.join('\n')
 }
 
@@ -55,18 +56,18 @@ const LAST_SENT_KEY = 'feedback.lastSentAt'
 /** 입력값 검사. 문제가 있으면 화면에 보여줄 문구를, 괜찮으면 null을 돌려준다 */
 export function validateFeedback(input: FeedbackInput): string | null {
   const msg = input.message.trim()
-  if (!msg) return '내용을 입력해 주세요'
+  if (!msg) return t('account.vMessageEmpty')
   if (msg.length > FEEDBACK_LIMITS.messageMax) {
-    return `내용은 ${FEEDBACK_LIMITS.messageMax}자 이하로 적어 주세요`
+    return t('account.vMessageMax', { max: FEEDBACK_LIMITS.messageMax })
   }
   const contact = input.contact?.trim() ?? ''
   if (contact.length > FEEDBACK_LIMITS.contactMax) {
-    return `연락처는 ${FEEDBACK_LIMITS.contactMax}자 이하로 적어 주세요`
+    return t('account.vContactMax', { max: FEEDBACK_LIMITS.contactMax })
   }
   if (input.image) {
-    if (!input.image.startsWith('data:image/')) return '이미지 형식이 올바르지 않아요'
+    if (!input.image.startsWith('data:image/')) return t('account.vImageFormat')
     if (input.image.length > FEEDBACK_LIMITS.imageMaxChars) {
-      return '이미지가 너무 커요. 더 작은 이미지를 골라 주세요'
+      return t('account.vImageBig')
     }
   }
   return null
@@ -109,7 +110,7 @@ export function collectEnvSummary(): string {
  */
 export async function compressImageFile(file: File): Promise<string> {
   if (!file.type.startsWith('image/')) {
-    throw new Error('이미지 파일만 첨부할 수 있어요')
+    throw new Error(t('account.imgOnly'))
   }
   const url = URL.createObjectURL(file)
   try {
@@ -124,7 +125,7 @@ export async function compressImageFile(file: File): Promise<string> {
       canvas.width = w
       canvas.height = h
       const ctx = canvas.getContext('2d')
-      if (!ctx) throw new Error('이미지를 처리할 수 없어요')
+      if (!ctx) throw new Error(t('account.imgProcess'))
       ctx.drawImage(img, 0, 0, w, h)
       for (const mime of ['image/webp', 'image/jpeg'] as const) {
         for (const q of qualities) {
@@ -135,7 +136,7 @@ export async function compressImageFile(file: File): Promise<string> {
         }
       }
     }
-    throw new Error('이미지가 너무 커서 줄이지 못했어요')
+    throw new Error(t('account.imgTooBig'))
   } finally {
     URL.revokeObjectURL(url)
   }
@@ -145,7 +146,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image()
     img.onload = () => resolve(img)
-    img.onerror = () => reject(new Error('이미지를 읽지 못했어요'))
+    img.onerror = () => reject(new Error(t('account.imgRead')))
     img.src = src
   })
 }
@@ -164,10 +165,10 @@ export async function sendFeedback(input: FeedbackInput): Promise<void> {
 
   const last = readPref<number>(LAST_SENT_KEY, 0)
   const wait = cooldownRemainingSec(last)
-  if (wait > 0) throw new Error(`잠시 뒤(${wait}초 후) 다시 보낼 수 있어요`)
+  if (wait > 0) throw new Error(t('account.cooldown', { wait }))
 
   const { firebaseConfig } = await import('./firebaseConfig')
-  if (!firebaseConfig) throw new Error('서버가 설정되지 않았어요')
+  if (!firebaseConfig) throw new Error(t('account.notConfigured'))
   const { submitFeedbackToFirebase } = await import('./firebaseBackend')
 
   await submitFeedbackToFirebase(firebaseConfig, {
@@ -183,7 +184,7 @@ export async function sendFeedback(input: FeedbackInput): Promise<void> {
 /** 관리자 전용: 받은 피드백 목록 불러오기 */
 export async function listFeedback(): Promise<FeedbackRecord[]> {
   const { firebaseConfig } = await import('./firebaseConfig')
-  if (!firebaseConfig) throw new Error('서버가 설정되지 않았어요')
+  if (!firebaseConfig) throw new Error(t('account.notConfigured'))
   const { listFeedbackFromFirebase } = await import('./firebaseBackend')
   return listFeedbackFromFirebase(firebaseConfig)
 }
@@ -191,7 +192,7 @@ export async function listFeedback(): Promise<FeedbackRecord[]> {
 /** 관리자 전용: 피드백 한 건 삭제 */
 export async function deleteFeedback(id: string): Promise<void> {
   const { firebaseConfig } = await import('./firebaseConfig')
-  if (!firebaseConfig) throw new Error('서버가 설정되지 않았어요')
+  if (!firebaseConfig) throw new Error(t('account.notConfigured'))
   const { deleteFeedbackFromFirebase } = await import('./firebaseBackend')
   await deleteFeedbackFromFirebase(firebaseConfig, id)
 }

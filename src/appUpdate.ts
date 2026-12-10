@@ -9,6 +9,7 @@ import { findUpdate, shouldCheck, type ReleaseInfo, type UpdateInfo } from './ap
 import { currentBuildNumber, STORE_BUILD } from './buildInfo'
 import { askConfirm } from './confirm'
 import { readPref, writePref } from './localPrefs'
+import { t } from './i18n'
 import { isAndroidApp, isPcApp } from './platform'
 import { checkPcUpdate, setupPcAutoUpdate } from './pcUpdate'
 import { showToast } from './toast'
@@ -57,16 +58,16 @@ export async function checkForUpdate({ force = false, manual = false }: CheckOpt
   if (!isAndroidApp() || STORE_BUILD) return
   if (busy) {
     // 앱을 열 때 하는 자동 확인이 아직 도는 중: 눌렀는데 아무 반응이 없으면 안 되니 알려 준다
-    if (manual) showToast('업데이트를 확인하는 중이에요')
+    if (manual) showToast(t('pc.upd.checking'))
     return
   }
   const current = currentBuildNumber()
   if (current === null) {
-    if (manual) showToast('개발용 빌드라 업데이트를 확인하지 않아요')
+    if (manual) showToast(t('pc.upd.devBuild'))
     return
   }
   if (!navigator.onLine) {
-    if (manual) showToast('인터넷에 연결되어 있지 않아요')
+    if (manual) showToast(t('pc.upd.offline'))
     return
   }
   if (!shouldCheck(readPref<number | null>(LAST_CHECK_KEY, null), Date.now(), force)) return
@@ -77,14 +78,14 @@ export async function checkForUpdate({ force = false, manual = false }: CheckOpt
     writePref(LAST_CHECK_KEY, Date.now())
     const update = findUpdate(release, current)
     if (!update) {
-      if (manual) showToast('최신 버전이에요')
+      if (manual) showToast(t('pc.upd.latest'))
       return
     }
     if (!manual && dismissedBuild === update.build) return
     const ok = await askConfirm({
-      title: '새 버전',
-      message: `새 버전 0.1.${update.build}이 나왔어요(지금 0.1.${current}). 지금 업데이트할까요?`,
-      ok: '업데이트',
+      title: t('pc.upd.newTitle'),
+      message: t('pc.upd.androidMessage', { build: update.build, current }),
+      ok: t('pc.upd.update'),
     })
     if (!ok) {
       dismissedBuild = update.build
@@ -92,7 +93,7 @@ export async function checkForUpdate({ force = false, manual = false }: CheckOpt
     }
     await install(update)
   } catch {
-    if (manual) showToast('업데이트를 확인하지 못했어요')
+    if (manual) showToast(t('pc.upd.checkFailed'))
   } finally {
     busy = false
   }
@@ -104,9 +105,9 @@ async function install(update: UpdateInfo): Promise<void> {
   const { allowed } = await updater.canInstall()
   if (!allowed) {
     const ok = await askConfirm({
-      title: '설치 허용',
-      message: '처음 한 번만 필요해요. 다음 화면에서 "이 출처 허용"을 켜고 앱으로 돌아오면 이어서 설치해요.',
-      ok: '설정 열기',
+      title: t('pc.upd.allowTitle'),
+      message: t('pc.upd.allowMessage'),
+      ok: t('pc.upd.openSettings'),
     })
     if (ok) {
       waitingForPermission = update
@@ -114,14 +115,14 @@ async function install(update: UpdateInfo): Promise<void> {
     }
     return
   }
-  showToast('새 버전 받는 중…', 4000)
+  showToast(t('pc.upd.downloading'), 4000)
   const handle = await updater.addListener('downloadProgress', ({ percent }) =>
-    showToast(`새 버전 받는 중… ${percent}%`, 4000),
+    showToast(t('pc.upd.downloadingPct', { pct: percent }), 4000),
   )
   try {
     await updater.downloadAndInstall({ url: update.url, fileName: update.fileName })
   } catch (err) {
-    showToast(err instanceof Error ? err.message : '업데이트를 받지 못했어요', 4000)
+    showToast(err instanceof Error ? err.message : t('pc.upd.downloadFailed'), 4000)
   } finally {
     void handle.remove()
   }

@@ -1,5 +1,6 @@
 // 앱을 처음 열 때 한 번만, 이름 정리 규칙을 만들기 전에 저장된 기기들을 정리한다.
 // 한 번 했다는 표시는 DB meta에 남겨서 다음부터는 하지 않는다(설정에서 언제든 다시 할 수 있음)
+import { t } from './i18n'
 import { useEffect, useState } from 'react'
 import { cleanupStoredDevices, getMeta, setMeta, type CleanupResult } from './repo'
 
@@ -34,10 +35,10 @@ export function useStartupCleanup() {
 /** 정리 결과를 한 문장으로 */
 export function describeCleanup(r: CleanupResult): string {
   const parts = [
-    r.renamed && `이름·분류 정리 ${r.renamed}개`,
-    r.merged && `중복 기기 합침 ${r.merged}개`,
-    r.deleted && `기기가 아닌 항목 삭제 ${r.deleted}개`,
-    r.duplicateMeasurements && `중복 측정치 정리 ${r.duplicateMeasurements}개`,
+    r.renamed && t('device.cleanRenamed', { n: r.renamed }),
+    r.merged && t('device.cleanMerged', { n: r.merged }),
+    r.deleted && t('device.cleanDeleted', { n: r.deleted }),
+    r.duplicateMeasurements && t('device.cleanDupMeas', { n: r.duplicateMeasurements }),
   ].filter(Boolean)
-  return parts.length ? parts.join(', ') : '정리할 기기가 없습니다'
+  return parts.length ? parts.join(', ') : t('device.cleanNothing')
 }

@@ -1,5 +1,6 @@
 // 가운데 목록 열: 검색창, 기기 추가 버튼, "선택됨 → 보유 기기 → 찜한 기기 → 전체 기기" 목록
 // 전체 기기 = 내가 가진 기기(보유 제외) + AutoEQ 목록의 모든 기기. 수천 개라 가상 스크롤로 그린다.
+import { t } from '../i18n'
 import { useCallback, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { addFromCatalog, entryFor, normalize, splitBrand, type CatalogDevice } from '../catalog'
 import { categoryLabels, measurementLabel, specTags } from '../labels'
@@ -68,7 +69,7 @@ function mergeSorted(a: ListItem[], b: ListItem[]): ListItem[] {
  * 전체 기기 줄(compact)은 한 줄이라 태그를 앞의 2개만 보여준다
  */
 function deviceSub(d: Device, hasMeasurement: boolean, compact = false): Pick<RowProps, 'sub' | 'subEstimated'> {
-  if (!hasMeasurement) return { sub: '측정치 없음' }
+  if (!hasMeasurement) return { sub: t('device.noMeasurement') }
   // 입력한 특징이 없으면 추정값을 흐리게 보여준다(specHints.ts)
   const { tags, estimated } = displaySpecs(d)
   // 한 줄 목록(compact)은 폭이 좁아 첫 태그(연결 방식)만
@@ -77,8 +78,8 @@ function deviceSub(d: Device, hasMeasurement: boolean, compact = false): Pick<Ro
 
 /** 아직 받지 않은 카탈로그 기기 줄의 설명: 받는 중 / 측정치 없음 / 추정 특징 */
 function catalogSub(entry: CatalogDevice, pending: boolean): Pick<RowProps, 'sub' | 'subEstimated'> {
-  if (pending) return { sub: '받는 중…' }
-  if (!entry.primary) return { sub: '측정치 없음' }
+  if (pending) return { sub: t('device.receiving') }
+  if (!entry.primary) return { sub: t('device.noMeasurement') }
   const hint = specHint(entry.name, entry.category)
   return hint ? { sub: specTags(hint)[0], subEstimated: true } : {}
 }
@@ -219,7 +220,7 @@ export function DeviceList({ category, tabId, onCategoryChange }: Props) {
   const allItems = mergeSorted(mineItems, catalogItems)
 
   function full() {
-    setNotice(`최대 ${PALETTE_SIZE}개까지 비교할 수 있습니다. 하나를 해제한 뒤 선택하세요.`)
+    setNotice(t('device.listFull', { max: PALETTE_SIZE }))
   }
 
   async function handleSelectMine(device: Device) {
@@ -254,7 +255,7 @@ export function DeviceList({ category, tabId, onCategoryChange }: Props) {
     if (!tabId || pendingName) return
     const target = entryFor(entry, filter.measurer) ?? entry.primary
     if (!target) {
-      setNotice(`${entry.name}: 공개된 측정치가 없어 그래프에 그릴 수 없습니다.`)
+      setNotice(t('device.noPublicCurve', { name: entry.name }))
       return
     }
     if (selected.length >= PALETTE_SIZE) return full() // 받기 전에 먼저 확인(헛걸음 방지)
@@ -318,7 +319,7 @@ export function DeviceList({ category, tabId, onCategoryChange }: Props) {
       {/* 폰에서만 보임: 잡고 끌어서 목록 높이 조절, 누르면 펼치기/되돌리기(높이는 기억하지 않음) */}
       <ListGrip />
       {/* 폰에서만 보임: 왼쪽 메뉴 대신 목록 위에서 헤드폰/이어폰 전환 */}
-      <SegmentedGroup className="list-category mobile-only" label="기기 종류">
+      <SegmentedGroup className="list-category mobile-only" label={t('device.deviceKind')}>
         {(Object.keys(categoryLabels) as DeviceCategory[]).map((c) => (
           <button key={c} className={c === category ? 'active' : undefined} onClick={() => onCategoryChange(c)} aria-pressed={c === category}>
             {categoryLabels[c]}
@@ -326,16 +327,16 @@ export function DeviceList({ category, tabId, onCategoryChange }: Props) {
         ))}
       </SegmentedGroup>
       <div className="list-search">
-        <input type="search" placeholder="기기 검색" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <input type="search" placeholder={t('device.searchDevices')} value={query} onChange={(e) => setQuery(e.target.value)} />
         <button
           className={filterCount > 0 ? 'filter-btn toggle on' : 'filter-btn toggle'}
           onClick={() => setFilterOpen((o) => !o)}
           aria-expanded={filterOpen}
-          title="브랜드·특징으로 거르기"
+          title={t('device.filterTitle')}
         >
-          필터{filterCount > 0 && <span className="badge">{filterCount}</span>}
+          {t('device.filter')}{filterCount > 0 && <span className="badge">{filterCount}</span>}
         </button>
-        <button className="icon-btn" onClick={() => setAddOpen(true)} title="기기 추가" aria-label="기기 추가">
+        <button className="icon-btn" onClick={() => setAddOpen(true)} title={t('device.addDevice')} aria-label={t('device.addDevice')}>
           <PlusIcon />
         </button>
       </div>
@@ -355,7 +356,7 @@ export function DeviceList({ category, tabId, onCategoryChange }: Props) {
         {selected.length > 0 && (
           <section className="list-section">
             <SectionTitle id="selected" collapsed={collapsed} onToggle={toggleSection}>
-              선택됨 <span className="count">{selected.length}</span>
+              {t('device.secSelected')} <span className="count">{selected.length}</span>
             </SectionTitle>
             {!collapsed.has('selected') && (
               <ul>
@@ -381,7 +382,7 @@ export function DeviceList({ category, tabId, onCategoryChange }: Props) {
         {owned.length > 0 && (
           <section className="list-section">
             <SectionTitle id="owned" collapsed={collapsed} onToggle={toggleSection}>
-              보유 기기 <span className="count">{owned.length}</span>
+              {t('device.secOwned')} <span className="count">{owned.length}</span>
             </SectionTitle>
             {!collapsed.has('owned') && (
               <ul>
@@ -405,7 +406,7 @@ export function DeviceList({ category, tabId, onCategoryChange }: Props) {
         {wished.length > 0 && (
           <section className="list-section">
             <SectionTitle id="wished" collapsed={collapsed} onToggle={toggleSection}>
-              찜한 기기 <span className="count">{wished.length}</span>
+              {t('device.secWished')} <span className="count">{wished.length}</span>
             </SectionTitle>
             {!collapsed.has('wished') && (
               <ul>
@@ -429,18 +430,18 @@ export function DeviceList({ category, tabId, onCategoryChange }: Props) {
 
         <section className="list-section">
           <h2>
-            전체 기기 <span className="count">{allItems.length.toLocaleString()}</span>
+            {t('device.secAll')} <span className="count">{allItems.length.toLocaleString()}</span>
           </h2>
-          {catalogDevices === null && !catalogError && <p className="list-empty muted small">AutoEQ 목록을 불러오는 중…</p>}
-          {catalogError && <p className="list-empty error small">AutoEQ 목록을 불러오지 못했습니다: {catalogError}</p>}
+          {catalogDevices === null && !catalogError && <p className="list-empty muted small">{t('device.loadingAutoEq')}</p>}
+          {catalogError && <p className="list-empty error small">{t('device.errAutoEq', { error: catalogError })}</p>}
           {!squigReady && !squigError && (
             <p className="list-empty muted small">
-              squig.link 목록을 불러오는 중…
-              {squigProgress && ` (사이트 ${squigProgress.done}/${squigProgress.total}, 처음 한 번만)`}
+              {t('device.loadingSquig')}
+              {squigProgress && t('device.squigProgress', { done: squigProgress.done, total: squigProgress.total })}
             </p>
           )}
-          {squigError && <p className="list-empty error small">squig.link 목록을 불러오지 못했습니다: {squigError}</p>}
-          {nothing && <p className="list-empty muted">{query || filterCount ? '조건에 맞는 기기가 없습니다.' : '기기가 없습니다.'}</p>}
+          {squigError && <p className="list-empty error small">{t('device.errSquig', { error: squigError })}</p>}
+          {nothing && <p className="list-empty muted">{query || filterCount ? t('device.noMatch') : t('device.noDevices')}</p>}
           <VirtualList
             items={allItems}
             rowHeight={ROW_HEIGHT}
@@ -480,8 +481,8 @@ export function DeviceList({ category, tabId, onCategoryChange }: Props) {
         <button
           className="to-top"
           onClick={() => scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
-          title="맨 위로"
-          aria-label="맨 위로"
+          title={t('device.toTop')}
+          aria-label={t('device.toTop')}
         >
           <ArrowUpIcon />
         </button>
@@ -569,14 +570,14 @@ function Row({ name, sub, subEstimated, owned, starred, onStar, onOwn, colorInde
       <button className="row-main" onClick={onClick} aria-pressed={isSelected} title={name}>
         <span className="device-name">
           {name}
-          {isSelected && owned && <span className="tag">보유</span>}
-          {isSelected && starred && <span className="tag">찜</span>}
+          {isSelected && owned && <span className="tag">{t('device.owned')}</span>}
+          {isSelected && starred && <span className="tag">{t('device.wished')}</span>}
         </span>
         {(sub || (tags && tags.length > 0)) && (
           // 설명과 성향 태그를 한 줄에. 자리가 모자라면 설명이 먼저 잘린다
           <span className="device-subline">
             {sub && (
-              <span className={subEstimated ? 'device-sub muted estimated' : 'device-sub muted'} title={subEstimated ? '추정값(이름으로 추정, 확인되지 않음)' : undefined}>
+              <span className={subEstimated ? 'device-sub muted estimated' : 'device-sub muted'} title={subEstimated ? t('device.estimatedTitle') : undefined}>
                 {sub}
               </span>
             )}
@@ -590,8 +591,8 @@ function Row({ name, sub, subEstimated, owned, starred, onStar, onOwn, colorInde
           className={owned ? 'own-btn on' : 'own-btn'}
           onClick={onOwn}
           aria-pressed={owned ?? false}
-          title={owned ? '보유 해제' : '보유 기기로'}
-          aria-label={owned ? '보유 해제' : '보유 기기로'}
+          title={owned ? t('device.unmarkOwned') : t('device.markOwned')}
+          aria-label={owned ? t('device.unmarkOwned') : t('device.markOwned')}
         >
           <OwnedIcon filled={!!owned} />
         </button>
@@ -601,14 +602,14 @@ function Row({ name, sub, subEstimated, owned, starred, onStar, onOwn, colorInde
           className={starred ? 'star-btn on' : 'star-btn'}
           onClick={onStar}
           aria-pressed={starred ?? false}
-          title={starred ? '찜 해제' : '찜하기'}
-          aria-label={starred ? '찜 해제' : '찜하기'}
+          title={starred ? t('device.unstar') : t('device.star')}
+          aria-label={starred ? t('device.unstar') : t('device.star')}
         >
           <StarIcon filled={!!starred} />
         </button>
       )}
       {onMore && (
-        <button className="more-btn" onClick={onMore} title="기기 정보·측정치 관리" aria-label="기기 정보">
+        <button className="more-btn" onClick={onMore} title={t('device.moreTitle')} aria-label={t('device.moreLabel')}>
           <MoreIcon />
         </button>
       )}

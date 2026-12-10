@@ -31,6 +31,7 @@ import { Help } from './Help'
 import { SpecFilterFields } from './ListFilterBar'
 import { SoundTagList } from './SoundTagList'
 import { useSoundTagger } from '../useSoundTagger'
+import { t } from '../i18n'
 
 interface Props {
   open: boolean
@@ -44,7 +45,7 @@ interface Props {
 
 export function RecommendDialog({ open, onClose, ...rest }: Props) {
   return (
-    <Modal open={open} onClose={onClose} title="비슷한 기기 찾기">
+    <Modal open={open} onClose={onClose} title={t('compare.findSimilar')}>
       <RecommendBody {...rest} />
     </Modal>
   )
@@ -66,7 +67,7 @@ function averageReference(
   const same = <T,>(list: T[]) => (list.every((x) => x === list[0]) ? list[0] : undefined)
   return {
     key,
-    label: `${label} (${items.length}개)`,
+    label: t('compare.avgLabel', { label, n: items.length }),
     category,
     values: averageValues(items.map((i) => prepare(i.measurement.curve, SUMMARY_GRID))),
     rig: same(items.map((i) => i.measurement.rig)) ?? 'other',
@@ -102,7 +103,7 @@ function RecommendBody({ tabId, selected, target, category: menuCategory }: Omit
   if (target) {
     bases.push({
       key: 'target',
-      label: `타깃: ${target.name}`,
+      label: t('compare.targetLabel', { name: target.name }),
       category: target.category,
       values: prepare(target.curve, SUMMARY_GRID),
       rig: target.rig,
@@ -112,7 +113,7 @@ function RecommendBody({ tabId, selected, target, category: menuCategory }: Omit
   const sameCategory = selected.filter((s) => s.device.category === selected[0]?.device.category)
   if (sameCategory.length >= 2) {
     bases.push(
-      averageReference('avg:selected', '내 취향: 비교 중인 기기 평균', sameCategory[0].device.category, sameCategory),
+      averageReference('avg:selected', t('compare.avgSelected'), sameCategory[0].device.category, sameCategory),
     )
   }
   // 내 취향 2: 보유 기기 평균(왼쪽 메뉴의 카테고리, 기기마다 첫 번째 측정치)
@@ -122,7 +123,7 @@ function RecommendBody({ tabId, selected, target, category: menuCategory }: Omit
     return measurement ? [{ device, measurement }] : []
   })
   if (ownedItems.length >= 1) {
-    bases.push(averageReference('avg:owned', '내 취향: 보유 기기 평균', menuCategory, ownedItems))
+    bases.push(averageReference('avg:owned', t('compare.avgOwned'), menuCategory, ownedItems))
   }
 
   const base = bases.find((b) => b.key === refKey) ?? bases[0]
@@ -136,9 +137,9 @@ function RecommendBody({ tabId, selected, target, category: menuCategory }: Omit
 
   const summaries = useLiveQuery(() => (category ? listSummaries(category) : []), [category])
 
-  if (!devices || !measurements || !summaries) return <p className="muted">불러오는 중…</p>
+  if (!devices || !measurements || !summaries) return <p className="muted">{t('compare.loading')}</p>
   if (!base || !reference || !category) {
-    return <p className="muted">기준으로 삼을 기기나 타깃을 먼저 고르세요.</p>
+    return <p className="muted">{t('compare.pickReference')}</p>
   }
 
   const deviceById = new Map(devices.map((d) => [d.id, d]))
@@ -159,7 +160,7 @@ function RecommendBody({ tabId, selected, target, category: menuCategory }: Omit
   async function handleAdd(r: Recommendation) {
     setNotice('')
     if (selected.length >= PALETTE_SIZE) {
-      setNotice(`최대 ${PALETTE_SIZE}개까지 비교할 수 있습니다. 하나를 해제한 뒤 추가하세요.`)
+      setNotice(t('compare.maxCompare', { n: PALETTE_SIZE }))
       return
     }
     let measurementId = r.candidate.measurement?.id
@@ -180,16 +181,17 @@ function RecommendBody({ tabId, selected, target, category: menuCategory }: Omit
   /** 지금 기준 곡선(조절 포함)을 내 타깃으로 저장하고 이 탭에 적용한다. 그래프에 회색 점선으로 보인다 */
   async function handleSaveTarget() {
     if (!base || !reference) return
+    const targetPrefix = t('compare.targetLabel', { name: '' })
     const signed = (v: number) => `${v > 0 ? '+' : ''}${v}`
     const parts = [
-      adj.bass !== 0 && `저음 ${signed(adj.bass)}`,
-      adj.presence !== 0 && `중고음 ${signed(adj.presence)}`,
-      adj.treble !== 0 && `고음 ${signed(adj.treble)}`,
+      adj.bass !== 0 && `${t('compare.sliderBass')} ${signed(adj.bass)}`,
+      adj.presence !== 0 && `${t('compare.sliderPresence')} ${signed(adj.presence)}`,
+      adj.treble !== 0 && `${t('compare.sliderTreble')} ${signed(adj.treble)}`,
     ].filter(Boolean)
     const id = crypto.randomUUID()
     await putTarget({
       id,
-      name: base.label.replace(/^타깃: /, '') + (parts.length ? ` (${parts.join(', ')})` : ''),
+      name: (base.label.startsWith(targetPrefix) ? base.label.slice(targetPrefix.length) : base.label) + (parts.length ? ` (${parts.join(', ')})` : ''),
       category: reference.category,
       rig: reference.rig,
       isCustom: true,
@@ -206,7 +208,7 @@ function RecommendBody({ tabId, selected, target, category: menuCategory }: Omit
     <div className="detail recommend">
       <div className="row">
         <label>
-          기준{' '}
+          {t('compare.reference')}{' '}
           <Select value={base.key} onChange={(e) => setRefKey(e.target.value)}>
             {bases.map((b) => (
               <option key={b.key} value={b.key}>
@@ -226,16 +228,15 @@ function RecommendBody({ tabId, selected, target, category: menuCategory }: Omit
       />
       <div className="row">
         <button type="button" className="small" onClick={handleSaveTarget}>
-          이 기준 곡선을 타깃으로 저장
+          {t('compare.saveAsTarget')}
         </button>
-        {savedTarget && <span className="notice small">타깃으로 저장했어요</span>}
+        {savedTarget && <span className="notice small">{t('compare.savedAsTarget')}</span>}
       </div>
 
       <CatalogDataBox category={category} saved={summaries.length} />
 
       <Help>
-        기준과 소리 모양(주파수 응답)이 가까운 순서예요. 측정자·리그가 다르면 같은 기기도 곡선이 달라서 같은 측정자 → 같은
-        리그 순으로 묶어 보여줘요(묶음마다 15개). 슬라이더로 저음·중고음·고음을 더하거나 뺀 소리도 찾을 수 있어요.
+        {t('compare.recommendHelp')}
       </Help>
       {/* 특징 필터: 묶음마다 자르기 전에 걸러서, 켜도 묶음마다 15개까지 채운다 */}
       <div className="rec-filter">
@@ -248,9 +249,9 @@ function RecommendBody({ tabId, selected, target, category: menuCategory }: Omit
       {notice && <p className="error small">{notice}</p>}
       {results.length === 0 &&
         (filterOn ? (
-          <p className="muted">조건에 맞는 후보가 없어요.</p>
+          <p className="muted">{t('compare.noMatching')}</p>
         ) : (
-          <p className="muted">후보가 없어요. 위에서 데이터를 받아 주세요.</p>
+          <p className="muted">{t('compare.noCandidates')}</p>
         ))}
 
       {levels.map((level) => {
@@ -282,9 +283,9 @@ function RecommendBody({ tabId, selected, target, category: menuCategory }: Omit
 }
 
 const SLIDERS: { key: keyof Adjustments; label: string; hint: string }[] = [
-  { key: 'bass', label: '저음', hint: '약 150Hz 아래' },
-  { key: 'presence', label: '중고음', hint: '3kHz 근처: 선명함·쏘는 느낌' },
-  { key: 'treble', label: '고음', hint: '약 6kHz 위: 밝기·치찰음' },
+  { key: 'bass', label: t('compare.sliderBass'), hint: t('compare.sliderBassHint') },
+  { key: 'presence', label: t('compare.sliderPresence'), hint: t('compare.sliderPresenceHint') },
+  { key: 'treble', label: t('compare.sliderTreble'), hint: t('compare.sliderTrebleHint') },
 ]
 
 /** 취향 조절 슬라이더: 기준 곡선의 대역을 올리고 내려 "이런 소리를 원한다"를 표현한다 */
@@ -312,7 +313,7 @@ function TasteSliders({ adj, onChange }: { adj: Adjustments; onChange: (adj: Adj
       ))}
       {changed ? (
         <button type="button" className="link small" onClick={() => onChange(NO_ADJUSTMENTS)}>
-          조절 초기화
+          {t('compare.resetAdjust')}
         </button>
       ) : null}
     </div>
@@ -348,10 +349,10 @@ function RecommendRow({
           · {sourceLabel(candidate.source)} · {rigLabels[candidate.rig]}
         </span>
         {/* 내 기기 목록에 없는 AutoEQ 후보 표시 */}
-        {!candidate.device && <span className="tag">새 기기</span>}
-        {tags.map((t) => (
-          <span key={t} className={estimated ? 'tag estimated' : 'tag'} title={estimated ? '추정값(이름으로 추정, 확인되지 않음)' : undefined}>
-            {t}
+        {!candidate.device && <span className="tag">{t('compare.newDevice')}</span>}
+        {tags.map((tag) => (
+          <span key={tag} className={estimated ? 'tag estimated' : 'tag'} title={estimated ? t('compare.estimatedTitle') : undefined}>
+            {tag}
           </span>
         ))}
         <SoundTagList tags={tagger({ values: candidate.values, source: candidate.source }, candidate.category, candidate.rig)} />
@@ -359,14 +360,14 @@ function RecommendRow({
           <span className="rec-score">
             {similarityLabel(r.distance)} ({r.distance.toFixed(1)}dB)
           </span>
-          {r.reasons.length > 0 && <span className="muted"> · 기준보다 {r.reasons.join(', ')}</span>}
+          {r.reasons.length > 0 && <span className="muted"> · {t('compare.vsReference', { reasons: r.reasons.join(', ') })}</span>}
         </div>
       </div>
       {inCompare ? (
-        <span className="muted small">비교 중</span>
+        <span className="muted small">{t('compare.inCompare')}</span>
       ) : (
         <button type="button" className="small" onClick={onAdd} disabled={pending}>
-          {pending ? '받는 중…' : '비교에 추가'}
+          {pending ? t('compare.downloading') : t('compare.addToCompare')}
         </button>
       )}
     </li>

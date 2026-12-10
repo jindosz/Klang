@@ -1,5 +1,6 @@
 // 기기 목록 칸의 오른쪽 경계. 끌어서 폭을 바꾸고, 두 번 누르면 기본 폭으로 돌아간다.
 // 키보드로도 조절할 수 있다(포커스 후 ←/→)
+import { t } from '../i18n'
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react'
 
 interface Props {
@@ -45,12 +46,12 @@ export function ResizeHandle({ width, min, max, defaultWidth, onChange }: Props)
       className="resize-handle"
       role="separator"
       aria-orientation="vertical"
-      aria-label="기기 목록 폭"
+      aria-label={t('device.resizeLabel')}
       aria-valuenow={width}
       aria-valuemin={min}
       aria-valuemax={max}
       tabIndex={0}
-      title="끌어서 폭 조절, 두 번 누르면 원래 폭"
+      title={t('device.resizeTitle')}
       onPointerDown={handleDown}
       onPointerMove={handleMove}
       onPointerUp={handleUp}

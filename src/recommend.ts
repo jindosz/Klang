@@ -7,6 +7,7 @@ import type { CatalogEntry } from './catalog'
 import { filterInfo, matchesFilter, type ListFilter } from './listFilter'
 import { distance, explain, prepare, SUMMARY_GRID, type Values } from './similarity'
 import type { CatalogSummary, Device, DeviceCategory, Measurement, Rig } from './types'
+import { t } from './i18n'
 
 /** 기준: 선택한 측정치, 타깃, 또는 취향 곡선(여러 기기 평균 + 조절) */
 export interface Reference {
@@ -81,9 +82,9 @@ export function fromSummary(s: CatalogSummary): Candidate {
 /** 출처가 기준과 맞는 정도. 숫자가 작을수록 믿을 만한 비교 */
 export type MatchLevel = 0 | 1 | 2
 export const matchLabels: Record<MatchLevel, string> = {
-  0: '같은 측정자',
-  1: '같은 리그',
-  2: '다른 출처 (참고용)',
+  0: t('compare.matchSameMeasurer'),
+  1: t('compare.matchSameRig'),
+  2: t('compare.matchOtherSource'),
 }
 
 export interface Recommendation {
@@ -104,10 +105,10 @@ function matchLevel(ref: Reference, c: Candidate): MatchLevel {
 
 /** 거리를 말로. 기준은 써 보면서 조정한다 */
 export function similarityLabel(d: number): string {
-  if (d < 1) return '매우 비슷'
-  if (d < 2) return '비슷'
-  if (d < 3) return '조금 다름'
-  return '많이 다름'
+  if (d < 1) return t('compare.simVery')
+  if (d < 2) return t('compare.simSimilar')
+  if (d < 3) return t('compare.simSlightly')
+  return t('compare.simQuiteDifferent')
 }
 
 /** a가 b보다 나은 후보인가: 출처가 더 잘 맞거나, 같으면 더 가깝거나, 그것도 같으면 내 DB에 있는 쪽 */

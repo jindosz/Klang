@@ -7,6 +7,7 @@
 // 같은 측정자 기기가 적으면(PEER_MIN 미만) Harman 타깃과 비교한다
 import { features, type BandKey, type Values } from './similarity'
 import type { DeviceCategory, Rig } from './types'
+import { t } from './i18n'
 
 export interface SoundTag {
   /** 화면에 보이는 짧은 말. 예: "저음 강함" */
@@ -19,11 +20,11 @@ export interface SoundTag {
 
 /** 대역마다 많을 때·적을 때 이름과 기준(dB). 3dB 정도부터 들어서 차이가 느껴진다 */
 const RULES: { key: BandKey; range: string; more: string; less: string; threshold: number }[] = [
-  { key: 'subBass', range: '20~60Hz', more: '초저음 많음', less: '초저음 부족', threshold: 4 },
-  { key: 'bass', range: '60~250Hz', more: '저음 강함', less: '저음 약함', threshold: 3 },
-  { key: 'lowMid', range: '250~800Hz', more: '중저음 두꺼움', less: '중저음 얇음', threshold: 2.5 },
-  { key: 'presence', range: '2~5kHz', more: '중고음 쏨', less: '중고음 차분함', threshold: 3 },
-  { key: 'treble', range: '5~10kHz', more: '고음 밝음', less: '고음 어두움', threshold: 3 },
+  { key: 'subBass', range: '20~60Hz', more: t('compare.tagSubBassMore'), less: t('compare.tagSubBassLess'), threshold: 4 },
+  { key: 'bass', range: '60~250Hz', more: t('compare.tagBassMore'), less: t('compare.tagBassLess'), threshold: 3 },
+  { key: 'lowMid', range: '250~800Hz', more: t('compare.tagLowMidMore'), less: t('compare.tagLowMidLess'), threshold: 2.5 },
+  { key: 'presence', range: '2~5kHz', more: t('compare.tagPresenceMore'), less: t('compare.tagPresenceLess'), threshold: 3 },
+  { key: 'treble', range: '5~10kHz', more: t('compare.tagTrebleMore'), less: t('compare.tagTrebleLess'), threshold: 3 },
 ]
 
 /** 5~9kHz 사이 한 점이 기준보다 이만큼 높으면 "치찰음 피크"(대역 평균이 아니라 좁게 솟은 곳) */
@@ -42,9 +43,9 @@ export function soundTags(
   values: Values,
   reference: Values,
   grid: number[],
-  referenceName = '타깃',
+  referenceName = t('compare.targetWord'),
   /** 두드러진 게 없을 때의 말. 타깃이면 "타깃에 가까움", 같은 측정자 평균이면 "평균적" */
-  neutralLabel = '타깃에 가까움',
+  neutralLabel = t('compare.tagCloseToTarget'),
 ): SoundTag[] {
   const mine = features(values, grid)
   const ref = features(reference, grid)
@@ -60,7 +61,7 @@ export function soundTags(
     found.push({
       label: name,
       kind: diff > 0 ? 'more' : 'less',
-      detail: `${referenceName} 대비 ${rule.range} ${signed(diff)}`,
+      detail: t('compare.tagDetailBand', { ref: referenceName, range: rule.range, diff: signed(diff) }),
       size: Math.abs(diff) / rule.threshold,
     })
   }
@@ -75,9 +76,9 @@ export function soundTags(
   }
   if (peak && peak.diff >= PEAK_DB) {
     found.push({
-      label: '치찰음 피크',
+      label: t('compare.tagSibilant'),
       kind: 'peak',
-      detail: `${referenceName} 대비 ${(peak.hz / 1000).toFixed(1)}kHz ${signed(peak.diff)}`,
+      detail: t('compare.tagDetailPeak', { ref: referenceName, hz: (peak.hz / 1000).toFixed(1), diff: signed(peak.diff) }),
       size: peak.diff / PEAK_DB,
     })
   }
@@ -90,7 +91,7 @@ export function soundTags(
     })
     const rms = diffs.length ? Math.sqrt(diffs.reduce((s, d) => s + d * d, 0) / diffs.length) : Infinity
     return rms < NEUTRAL_RMS_DB
-      ? [{ label: neutralLabel, kind: 'neutral', detail: `${referenceName}와 평균 차이 ${rms.toFixed(1)}dB` }]
+      ? [{ label: neutralLabel, kind: 'neutral', detail: t('compare.tagDetailNeutral', { ref: referenceName, rms: rms.toFixed(1) }) }]
       : []
   }
 

@@ -5,6 +5,7 @@ import { showToast } from '../toast'
 import { Help } from './Help'
 import { Modal } from './Modal'
 import { SegmentedGroup } from './SegmentedGroup'
+import { t } from '../i18n'
 
 interface Props {
   open: boolean
@@ -38,26 +39,26 @@ export function SignInDialog({ open, onClose }: Props) {
   function submit(e: FormEvent) {
     e.preventDefault()
     if (mode === 'signIn') {
-      void run(() => signIn(email, password), '로그인했어요')
+      void run(() => signIn(email, password), t('account.signedIn'))
       return
     }
     if (password !== confirm) {
-      setError('비밀번호가 서로 달라요')
+      setError(t('account.passwordMismatch'))
       return
     }
-    void run(() => signUp(email, password), '가입했어요')
+    void run(() => signUp(email, password), t('account.signedUp'))
   }
 
   async function forgot() {
     if (!email.trim()) {
-      setError('이메일을 먼저 적어 주세요')
+      setError(t('account.emailFirst'))
       return
     }
     setBusy(true)
     setError('')
     try {
       await resetPassword(email)
-      showToast('비밀번호 재설정 메일을 보냈어요')
+      showToast(t('account.resetSent'))
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
     } finally {
@@ -66,9 +67,9 @@ export function SignInDialog({ open, onClose }: Props) {
   }
 
   return (
-    <Modal open={open} onClose={onClose} title={mode === 'signIn' ? '로그인' : '가입'}>
+    <Modal open={open} onClose={onClose} title={mode === 'signIn' ? t('account.signIn') : t('account.signUp')}>
       <form className="sign-in" onSubmit={submit}>
-        <SegmentedGroup label="로그인 또는 가입">
+        <SegmentedGroup label={t('account.signInOrUp')}>
           {(['signIn', 'signUp'] as const).map((m) => (
             <button
               key={m}
@@ -80,16 +81,16 @@ export function SignInDialog({ open, onClose }: Props) {
                 setError('')
               }}
             >
-              {m === 'signIn' ? '로그인' : '가입'}
+              {m === 'signIn' ? t('account.signIn') : t('account.signUp')}
             </button>
           ))}
         </SegmentedGroup>
         <label>
-          <span className="muted small">이메일</span>
+          <span className="muted small">{t('account.email')}</span>
           <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} data-autofocus required />
         </label>
         <label>
-          <span className="muted small">비밀번호(6자 이상)</span>
+          <span className="muted small">{t('account.password')}</span>
           <input
             type="password"
             autoComplete={mode === 'signIn' ? 'current-password' : 'new-password'}
@@ -101,7 +102,7 @@ export function SignInDialog({ open, onClose }: Props) {
         </label>
         {mode === 'signUp' && (
           <label>
-            <span className="muted small">비밀번호 확인</span>
+            <span className="muted small">{t('account.passwordConfirm')}</span>
             <input
               type="password"
               autoComplete="new-password"
@@ -114,17 +115,14 @@ export function SignInDialog({ open, onClose }: Props) {
         )}
         {error && <p className="error small">{error}</p>}
         <button type="submit" className="primary sign-in-submit" disabled={busy}>
-          {busy ? '잠시만요…' : mode === 'signIn' ? '로그인' : '가입'}
+          {busy ? t('account.wait') : mode === 'signIn' ? t('account.signIn') : t('account.signUp')}
         </button>
         {mode === 'signIn' && (
           <button type="button" className="link small" disabled={busy} onClick={() => void forgot()}>
-            비밀번호를 잊었어요
+            {t('account.forgot')}
           </button>
         )}
-        <Help>
-          로그인하면 기기·측정치·내 타깃·비교 탭·EQ가 PC와 폰 사이에서 맞춰져요. 로그인하지 않아도 앱은 그대로 쓸 수 있어요. 데이터는 이
-          기기에 먼저 저장되고, 서버에는 내 계정만 볼 수 있게 올라가요.
-        </Help>
+        <Help>{t('account.signInHelp')}</Help>
       </form>
     </Modal>
   )

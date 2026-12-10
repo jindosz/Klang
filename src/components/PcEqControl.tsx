@@ -4,6 +4,7 @@
 import { useEffect } from 'react'
 import type { PhoneEqSettings } from '../eqDevice'
 import { applyPcEq, chooseInput, chooseOutput, pcEqSupported, refreshDevices, stopPcEq, testPcEq, usePcEq, usePcEqLevel } from '../pcEq'
+import { t } from '../i18n'
 import { openExternal } from '../platform'
 import { Help } from './Help'
 import { Select } from './Select'
@@ -45,21 +46,22 @@ export function PcEqControl({ presetId, name, eq }: Props) {
         <ToggleButton
           on={on}
           onChange={(next) => void (next ? applyPcEq(presetId, name, eq) : stopPcEq())}
-          title="VB-CABLE로 받은 PC 소리(스포티파이 등)에 이 EQ를 겁니다"
+          title={t('pc.ctl.toggleTitle')}
         >
-          {s.starting ? '켜는 중…' : on ? 'PC에 적용 중' : 'PC에 적용'}
+          {s.starting ? t('pc.ctl.starting') : on ? t('pc.ctl.applied') : t('pc.ctl.apply')}
         </ToggleButton>
-        {on && s.latencyMs !== null && <span className="small muted">· 지연 약 {s.latencyMs}ms+</span>}
+        {on && s.latencyMs !== null && <span className="small muted">{t('pc.ctl.latency', { ms: s.latencyMs })}</span>}
         {s.running && (
           <button type="button" className="small" onClick={testPcEq} disabled={s.testing}>
-            소리 확인
+            {t('pc.ctl.testSound')}
           </button>
         )}
         {s.running && !on && s.applied && (
           <span className="small">
-            지금 PC에 <strong>{s.applied.name}</strong> 적용 중{' '}
+            {t('pc.ctl.nowPrefix')}<strong>{s.applied.name}</strong>
+            {t('pc.ctl.nowSuffix')}{' '}
             <button type="button" className="small" onClick={() => void applyPcEq(presetId, name, eq)}>
-              이 EQ로 바꾸기
+              {t('pc.ctl.switchEq')}
             </button>
           </span>
         )}
@@ -67,58 +69,57 @@ export function PcEqControl({ presetId, name, eq }: Props) {
 
       {!named ? (
         <button type="button" className="small" onClick={() => void refreshDevices(true)}>
-          장치 찾기(마이크 권한 허용)
+          {t('pc.ctl.findDevices')}
         </button>
       ) : (
         <div className="pc-eq-devices">
           <label>
-            <span className="small muted">받기</span>
+            <span className="small muted">{t('pc.ctl.input')}</span>
             <Select value={s.inputId} onChange={(e) => chooseInput(e.target.value)}>
-              {!s.inputId && <option value="">고르세요</option>}
+              {!s.inputId && <option value="">{t('pc.ctl.choose')}</option>}
               {s.inputs.map((d) => (
                 <option key={d.deviceId} value={d.deviceId}>
-                  {d.label || '이름 없는 장치'}
+                  {d.label || t('pc.ctl.unnamed')}
                 </option>
               ))}
             </Select>
           </label>
           <label>
-            <span className="small muted">내보내기</span>
+            <span className="small muted">{t('pc.ctl.output')}</span>
             <Select value={s.outputId} onChange={(e) => chooseOutput(e.target.value)}>
-              <option value="">자동(켜기 전에 듣던 장치)</option>
+              <option value="">{t('pc.ctl.outputAuto')}</option>
               {s.outputs.map((d) => (
                 <option key={d.deviceId} value={d.deviceId}>
-                  {d.label || '이름 없는 장치'}
+                  {d.label || t('pc.ctl.unnamed')}
                 </option>
               ))}
             </Select>
           </label>
           <button type="button" className="small" onClick={() => void refreshDevices(true)}>
-            장치 새로 찾기
+            {t('pc.ctl.rescan')}
           </button>
         </div>
       )}
 
       {named && !hasCable && <CableGuide />}
       {s.error && <p className="error small">{s.error}</p>}
-      {s.running && s.sinkName && <p className="small muted">→ {s.sinkName}(으)로 내보내는 중</p>}
+      {s.running && s.sinkName && <p className="small muted">{t('pc.ctl.sinkNow', { name: s.sinkName })}</p>}
       {s.testing && <LevelMeter />}
 
-      <Help label="PC에 적용하는 법">
+      <Help label={t('pc.ctl.helpLabel')}>
         <ol>
           <li>
-            무료 가상 장치 <b>VB-CABLE</b>(vb-audio.com)을 설치하고 PC를 다시 켜요
+            {t('pc.ctl.h1a')}<b>VB-CABLE</b>{t('pc.ctl.h1b')}
           </li>
           <li>
-            받기 = <b>CABLE Output</b>, 내보내기 = 자동(켜기 전에 듣던 장치) 또는 실제 헤드폰·DAC를 고르고 [PC에 적용]
+            {t('pc.ctl.h2a')}<b>CABLE Output</b>{t('pc.ctl.h2b')}
           </li>
           <li>
-            켜면 Windows 소리 출력이 <b>CABLE Input</b>으로 바뀌어 다른 앱 소리가 Klang을 거쳐요. 끄거나 Klang을 닫으면 원래
-            장치로 돌아가요
+            {t('pc.ctl.h3a')}<b>CABLE Input</b>{t('pc.ctl.h3b')}
           </li>
-          <li>켜져 있는 동안 키보드 볼륨 키는 실제 장치 볼륨을 바꿔요</li>
+          <li>{t('pc.ctl.h4')}</li>
         </ol>
-        <p>소리가 한 번 돌아가서 수십 ms 늦어요. 음악 청음에는 괜찮고, 게임·영상은 살짝 어긋날 수 있어요.</p>
+        <p>{t('pc.ctl.h5')}</p>
       </Help>
     </div>
   )
@@ -131,23 +132,23 @@ const VB_CABLE_URL = 'https://vb-audio.com/Cable/'
 function CableGuide() {
   return (
     <div className="cable-guide">
-      <strong>VB-CABLE이 필요해요</strong>
-      <p className="small muted">PC 소리를 Klang으로 보내는 무료 가상 오디오 장치예요. 처음 한 번만 설치하면 돼요.</p>
+      <strong>{t('pc.ctl.needCable')}</strong>
+      <p className="small muted">{t('pc.ctl.cableDesc')}</p>
       <ol className="small">
         <li>
-          아래 버튼으로 공식 사이트를 열고 <b>VBCABLE_Driver_Pack</b>을 받아 압축을 풀어요
+          {t('pc.ctl.g1a')}<b>VBCABLE_Driver_Pack</b>{t('pc.ctl.g1b')}
         </li>
         <li>
-          <b>VBCABLE_Setup_x64.exe</b>를 마우스 오른쪽 → <b>관리자 권한으로 실행</b> → <b>Install Driver</b>
+          <b>VBCABLE_Setup_x64.exe</b>{t('pc.ctl.g2a')}<b>{t('pc.ctl.g2b')}</b> → <b>Install Driver</b>
         </li>
-        <li>PC를 다시 켠 뒤 [다시 찾기]를 눌러요</li>
+        <li>{t('pc.ctl.g3')}</li>
       </ol>
       <div className="cable-guide-actions">
         <button type="button" className="primary small" onClick={() => void openExternal(VB_CABLE_URL)}>
-          VB-CABLE 받기
+          {t('pc.ctl.getCable')}
         </button>
         <button type="button" className="small" onClick={() => void refreshDevices(true)}>
-          다시 찾기
+          {t('pc.ctl.searchAgain')}
         </button>
       </div>
     </div>
@@ -160,17 +161,16 @@ function LevelMeter() {
   const pct = Math.max(0, Math.min(100, ((db + 60) / 60) * 100))
   return (
     <div className="pc-eq-level">
-      <span className="small muted">들어오는 소리</span>
+      <span className="small muted">{t('pc.ctl.incoming')}</span>
       <div className="pc-eq-level-bar" role="meter" aria-valuemin={-60} aria-valuemax={0} aria-valuenow={Math.round(db)}>
         <div style={{ width: `${pct}%` }} />
       </div>
       <p className="small muted">
-        삐 소리가 두 번 들리면 내보내기는 정상이에요. 음악을 틀었을 때 막대가 움직이면 받기도 정상이에요.
+        {t('pc.ctl.meterHint')}
       </p>
       {quiet && (
         <p className="small warn-text">
-          소리가 안 들어와요. 음악을 틀어 보세요. 그래도 막대가 안 움직이면 Windows 소리 출력이 CABLE Input인지, 받기가
-          CABLE Output인지 확인해 주세요
+          {t('pc.ctl.quiet')}
         </p>
       )}
     </div>

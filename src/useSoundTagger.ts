@@ -13,6 +13,7 @@ import { prepare, SUMMARY_GRID, type Values } from './similarity'
 import { medianValues, PEER_MIN, soundTags, tagReferenceId, type SoundTag } from './soundTags'
 import { BUILTIN_TARGETS, ensureTarget } from './targets'
 import type { DeviceCategory, FrCurve, Rig } from './types'
+import { t } from './i18n'
 
 let version = 0
 const subscribers = new Set<() => void>()
@@ -139,7 +140,7 @@ export function useSoundTagger(): SoundTagger {
 
     loadPeers(category)
     const peer = source ? peerRefs.get(category)?.bySource.get(source) : undefined
-    if (peer) return soundTags(mine, peer, SUMMARY_GRID, `${source} ${categoryLabels[category]} 중앙값`, '평균적')
+    if (peer) return soundTags(mine, peer, SUMMARY_GRID, t('compare.peerMedian', { source: source ?? '', category: categoryLabels[category] }), t('compare.tagAverage'))
 
     const id = tagReferenceId(category, rig)
     const target = targetRefs.get(id)
@@ -147,7 +148,7 @@ export function useSoundTagger(): SoundTagger {
       loadTarget(id)
       return null
     }
-    const name = BUILTIN_TARGETS.find((t) => t.id === id)?.name.replace(/ (over-ear|in-ear) \d{4}$/, '') ?? '타깃'
+    const name = BUILTIN_TARGETS.find((t) => t.id === id)?.name.replace(/ (over-ear|in-ear) \d{4}$/, '') ?? t('compare.targetWord')
     return soundTags(mine, target, SUMMARY_GRID, name)
   }
 }

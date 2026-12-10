@@ -5,6 +5,7 @@
 // 거리(distance): 대역별 가중치를 둔 RMS. 작을수록 비슷하다. 단위는 dB
 import { logGrid, resample } from './curve'
 import type { FrCurve } from './types'
+import { t } from './i18n'
 
 export type Values = (number | null)[]
 
@@ -98,12 +99,12 @@ export function distance(a: Values, b: Values, grid: number[]): number | null {
 // ---- 성향 지표 ----
 
 export const BANDS = [
-  { key: 'subBass', label: '초저음', lo: 20, hi: 60 },
-  { key: 'bass', label: '저음', lo: 60, hi: 250 },
-  { key: 'lowMid', label: '중저음', lo: 250, hi: 800 },
-  { key: 'mid', label: '중음', lo: 800, hi: 2000 },
-  { key: 'presence', label: '중고음(2~5kHz)', lo: 2000, hi: 5000 },
-  { key: 'treble', label: '고음(5~10kHz)', lo: 5000, hi: 10000 },
+  { key: 'subBass', label: t('compare.bandSubBass'), lo: 20, hi: 60 },
+  { key: 'bass', label: t('compare.bandBass'), lo: 60, hi: 250 },
+  { key: 'lowMid', label: t('compare.bandLowMid'), lo: 250, hi: 800 },
+  { key: 'mid', label: t('compare.bandMid'), lo: 800, hi: 2000 },
+  { key: 'presence', label: t('compare.bandPresence'), lo: 2000, hi: 5000 },
+  { key: 'treble', label: t('compare.bandTreble'), lo: 5000, hi: 10000 },
 ] as const
 
 export type BandKey = (typeof BANDS)[number]['key']

@@ -4,6 +4,7 @@
 // 정식 판은 Releases pc-latest, 작업 브랜치 판은 pc-preview의 latest.json을 본다(.github/workflows/windows.yml이 정함).
 // Tauri 부품은 PC 앱에서만 불러온다(웹·안드로이드 묶음에 안 들어가게)
 import { askConfirm } from './confirm'
+import { t } from './i18n'
 import { isPcApp } from './platform'
 import { showToast } from './toast'
 
@@ -25,7 +26,7 @@ interface CheckOptions {
 export async function checkPcUpdate({ force = false, manual = false }: CheckOptions = {}): Promise<void> {
   if (!isPcApp()) return
   if (busy) {
-    if (manual) showToast('업데이트를 확인하는 중이에요')
+    if (manual) showToast(t('pc.upd.checking'))
     return
   }
   if (!force && !manual && Date.now() - lastCheck < MIN_INTERVAL_MS) return
@@ -35,15 +36,15 @@ export async function checkPcUpdate({ force = false, manual = false }: CheckOpti
     const { check } = await import('@tauri-apps/plugin-updater')
     const update = await check()
     if (!update) {
-      if (manual) showToast('최신 버전이에요')
+      if (manual) showToast(t('pc.upd.latest'))
       return
     }
     if (!manual && dismissedVersion === update.version) return
     const ok = await askConfirm({
-      title: '새 버전',
-      message: `새 버전 ${update.version}이 나왔어요(지금 ${update.currentVersion}). 지금 업데이트할까요? 설치하면 Klang이 다시 켜져요.`,
-      ok: '업데이트',
-      cancel: '나중에',
+      title: t('pc.upd.newTitle'),
+      message: t('pc.upd.pcMessage', { version: update.version, current: update.currentVersion }),
+      ok: t('pc.upd.update'),
+      cancel: t('pc.upd.later'),
     })
     if (!ok) {
       dismissedVersion = update.version
@@ -53,7 +54,7 @@ export async function checkPcUpdate({ force = false, manual = false }: CheckOpti
     let total = 0
     let got = 0
     let shown = -1
-    showToast('새 버전 받는 중…', 4000)
+    showToast(t('pc.upd.downloading'), 4000)
     await update.downloadAndInstall((event) => {
       if (event.event === 'Started') total = event.data.contentLength ?? 0
       if (event.event === 'Progress' && total > 0) {
@@ -61,15 +62,15 @@ export async function checkPcUpdate({ force = false, manual = false }: CheckOpti
         const pct = Math.min(100, Math.floor((got / total) * 10) * 10)
         if (pct !== shown) {
           shown = pct
-          showToast(`새 버전 받는 중… ${pct}%`, 4000)
+          showToast(t('pc.upd.downloadingPct', { pct }), 4000)
         }
       }
     })
     const { relaunch } = await import('@tauri-apps/plugin-process')
     await relaunch()
   } catch (err) {
-    if (manual) showToast('업데이트를 확인하지 못했어요')
-    console.warn('PC 앱 업데이트 실패', err)
+    if (manual) showToast(t('pc.upd.checkFailed'))
+    console.warn('PC app update failed', err)
   } finally {
     busy = false
   }

@@ -1,4 +1,5 @@
 // 기기 목록 필터 칸: 브랜드·측정자 선택, 유선/무선, 오픈/밀폐(헤드폰만), ANC
+import { t } from '../i18n'
 import { EMPTY_FILTER, activeCount, type ListFilter } from '../listFilter'
 import type { DeviceCategory } from '../types'
 import { ToggleButton } from './ToggleButton'
@@ -26,7 +27,7 @@ function Segmented<T extends string>({
   options: { value: T; label: string }[]
   onChange: (v: T | null) => void
 }) {
-  const all = [{ value: null, label: '전체' }, ...options]
+  const all = [{ value: null, label: t('device.all') }, ...options]
   return (
     <SegmentedGroup className="small" label={label}>
       {all.map((o) => (
@@ -52,11 +53,11 @@ export function ListFilterBar({ category, filter, onChange, brands, measurers }:
       <Select
         value={filter.brand ?? ''}
         onChange={(e) => set({ brand: e.target.value || null })}
-        aria-label="브랜드"
+        aria-label={t('device.brandLabel')}
         searchable
-        searchPlaceholder="브랜드 검색"
+        searchPlaceholder={t('device.brandSearch')}
       >
-        <option value="">모든 브랜드</option>
+        <option value="">{t('device.allBrands')}</option>
         {brands.map((b) => (
           <option key={b.key} value={b.key}>
             {b.label} ({b.count})
@@ -67,22 +68,22 @@ export function ListFilterBar({ category, filter, onChange, brands, measurers }:
       <Select
         value={filter.measurer ?? ''}
         onChange={(e) => set({ measurer: e.target.value || null })}
-        aria-label="측정자"
+        aria-label={t('device.measurer')}
         searchable
-        searchPlaceholder="측정자 검색"
+        searchPlaceholder={t('device.measurerSearch')}
       >
-        <option value="">모든 측정자</option>
+        <option value="">{t('device.allMeasurers')}</option>
         {measurers.map((m) => (
           <option key={m.key} value={m.key}>
             {m.label} ({m.count})
           </option>
         ))}
       </Select>
-      {filter.measurer && <p className="muted small">기기를 누르면 이 측정자의 측정치를 그래프에 올립니다.</p>}
+      {filter.measurer && <p className="muted small">{t('device.measurerHint')}</p>}
       <SpecFilterFields category={category} filter={filter} onChange={onChange} />
       {activeCount(filter) > 0 && (
         <button type="button" className="filter-reset" onClick={() => onChange(EMPTY_FILTER)}>
-          필터 초기화
+          {t('device.resetFilter')}
         </button>
       )}
     </div>
@@ -108,11 +109,11 @@ export function SpecFilterFields({
     <>
       <div className="row">
         <Segmented
-          label="연결 방식"
+          label={t('device.connection')}
           value={filter.connection}
           options={[
-            { value: 'wired', label: '유선' },
-            { value: 'wireless', label: '무선' },
+            { value: 'wired', label: t('device.connWired') },
+            { value: 'wireless', label: t('device.connWireless') },
           ]}
           onChange={(connection) => set({ connection })}
         />
@@ -123,16 +124,16 @@ export function SpecFilterFields({
       {/* 이어폰은 거의 모두 밀폐형이라 헤드폰에서만 보여준다 */}
       {category === 'headphone' && (
         <Segmented
-          label="구조"
+          label={t('device.structure')}
           value={filter.acoustic}
           options={[
-            { value: 'open', label: '오픈형' },
-            { value: 'closed', label: '밀폐형' },
+            { value: 'open', label: t('device.acOpen') },
+            { value: 'closed', label: t('device.acClosed') },
           ]}
           onChange={(acoustic) => set({ acoustic })}
         />
       )}
-      {specOn && <p className="muted small">특징은 입력값 또는 이름으로 추정한 값 기준이라, 정보가 없는 기기는 빠집니다.</p>}
+      {specOn && <p className="muted small">{t('device.specFilterNote')}</p>}
     </>
   )
 }

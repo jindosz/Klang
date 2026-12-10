@@ -5,6 +5,7 @@
 import { lazy, Suspense, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { EXACT_SMOOTHING, fitPeq, matchError, MAX_BOOST, targetEq } from '../eq'
+import { t } from '../i18n'
 import { isAndroidApp } from '../platform'
 import { addCatalogMeasurement, catalogCurvesFor, catalogSourceLabel } from '../catalog'
 import { pickCommonSource } from '../sameMeasurer'
@@ -37,7 +38,7 @@ interface Props {
 
 export function EqDialog({ open, onClose, ...rest }: Props) {
   return (
-    <Modal open={open} onClose={onClose} title="EQ로 들어보기">
+    <Modal open={open} onClose={onClose} title={t('pc.eqd.title')}>
       <EqBody {...rest} />
     </Modal>
   )
@@ -70,7 +71,7 @@ function EqBody({ selected, target, category, onOpenPreset }: Omit<Props, 'open'
   const [phoneMessage, setPhoneMessage] = useState('')
   const [matching, setMatching] = useState(false)
 
-  if (!devices || !measurements) return <p className="muted">불러오는 중…</p>
+  if (!devices || !measurements) return <p className="muted">{t('pc.eqd.loading')}</p>
 
   // 지금 쓰는 기기 후보: 보유 기기의 측정치(먼저) + 비교 중인 측정치
   const deviceById = new Map(devices.map((d) => [d.id, d]))
@@ -97,7 +98,7 @@ function EqBody({ selected, target, category, onOpenPreset }: Omit<Props, 'open'
   const wishOptions: CurveOption[] = [
     ...selectedOptions,
     ...(target
-      ? [{ key: 'target', label: `타깃: ${target.name}`, name: target.name, goal: `t:${target.id}`, curve: target.curve, category: target.category }]
+      ? [{ key: 'target', label: t('pc.eqd.targetLabel', { name: target.name }), name: target.name, goal: `t:${target.id}`, curve: target.curve, category: target.category }]
       : []),
   ]
 
@@ -110,7 +111,7 @@ function EqBody({ selected, target, category, onOpenPreset }: Omit<Props, 'open'
 
   if (!current || !wish) {
     return (
-      <p className="muted">보유 기기(기기 상세 → 보유)와 들어볼 기기(비교 중인 기기 또는 타깃)가 필요해요.</p>
+      <p className="muted">{t('pc.eqd.needDevices')}</p>
     )
   }
 
@@ -143,7 +144,7 @@ function EqBody({ selected, target, category, onOpenPreset }: Omit<Props, 'open'
         { current: wishMeasurement.source, saved: sourcesOf(wishMeasurement.deviceId), available: wishEntries.map(catalogSourceLabel) },
       )
       if (!pick) {
-        showToast('두 기기를 같이 잰 측정자가 없어요')
+        showToast(t('pc.eqd.noCommonMeasurer'))
         return
       }
       // 그 측정자의 측정치 id: 저장돼 있으면 그것, 없으면 받아서 붙임(추천 측정치가 있으면 그것)
@@ -155,9 +156,9 @@ function EqBody({ selected, target, category, onOpenPreset }: Omit<Props, 'open'
       }
       setCurrentKey(await idFor(currentMeasurement.deviceId, currentEntries, pick.fetchCurrent))
       setWishKey(await idFor(wishMeasurement.deviceId, wishEntries, pick.fetchWish))
-      showToast(`${sourceLabel(pick.source)} 측정치로 맞췄어요`)
+      showToast(t('pc.eqd.matched', { source: sourceLabel(pick.source) }))
     } catch (err) {
-      showToast(err instanceof Error ? err.message : '측정치를 받지 못했어요')
+      showToast(err instanceof Error ? err.message : t('pc.eqd.fetchFailed'))
     } finally {
       setMatching(false)
     }
@@ -188,14 +189,14 @@ function EqBody({ selected, target, category, onOpenPreset }: Omit<Props, 'open'
 
   /** 안드로이드 앱: 저장(아직이면)한 뒤 그 EQ를 폰 전체에 건다 */
   async function handleApplyToPhone() {
-    setPhoneMessage('적용 중…')
+    setPhoneMessage(t('pc.eqd.applying'))
     const preset = await handleSave()
     if (!preset) return setPhoneMessage('')
     try {
       const result = await applyPreset(preset.id, preset.name, { ...eq, curve: exactCurve })
-      setPhoneMessage(result.on ? `폰에 적용했습니다: ${preset.name}` : `적용하지 못했습니다${result.error ? `: ${result.error}` : ''}`)
+      setPhoneMessage(result.on ? t('pc.eqd.appliedToPhone', { name: preset.name }) : result.error ? t('pc.eqd.applyFailedWith', { error: result.error }) : t('pc.eqd.applyFailed'))
     } catch (err) {
-      setPhoneMessage(`적용하지 못했습니다: ${err instanceof Error ? err.message : String(err)}`)
+      setPhoneMessage(t('pc.eqd.applyFailedWith', { error: err instanceof Error ? err.message : String(err) }))
     }
   }
 
@@ -203,7 +204,7 @@ function EqBody({ selected, target, category, onOpenPreset }: Omit<Props, 'open'
     <div className="detail eq">
       <div className="row">
         <label>
-          지금 쓰는 기기{' '}
+          {t('pc.eqd.currentDevice')}{' '}
           <Select value={current.key} onChange={(e) => setCurrentKey(e.target.value)}>
             {currentOptions.map((o) => (
               <option key={o.key} value={o.key}>
@@ -214,7 +215,7 @@ function EqBody({ selected, target, category, onOpenPreset }: Omit<Props, 'open'
         </label>
         <span aria-hidden="true">→</span>
         <label>
-          들어볼 소리{' '}
+          {t('pc.eqd.wishSound')}{' '}
           <Select value={wish.key} onChange={(e) => setWishKey(e.target.value)}>
             {wishOptions.map((o) => (
               <option key={o.key} value={o.key}>
@@ -226,42 +227,44 @@ function EqBody({ selected, target, category, onOpenPreset }: Omit<Props, 'open'
       </div>
 
       {current.category !== wish.category && (
-        <p className="warning small" title="헤드폰과 이어폰은 측정 방식이 달라 EQ 결과가 부정확합니다">
-          <AlertIcon size={15} /> {categoryLabels[current.category]}↔{categoryLabels[wish.category]}: 결과가 부정확할 수 있어요
+        <p className="warning small" title={t('pc.eqd.categoryWarnTitle')}>
+          <AlertIcon size={15} /> {t('pc.eqd.categoryWarn', { a: categoryLabels[current.category], b: categoryLabels[wish.category] })}
         </p>
       )}
       {wish.key !== 'target' && !sameSource && (
         <p
           className="warning small"
-          title={`${sourceLabel(current.source ?? '')} / ${sourceLabel(wish.source ?? '')} — 측정 환경 차이까지 EQ에 섞이므로 같은 측정자를 고르는 것이 좋습니다`}
+          title={t('pc.eqd.measurerWarnTitle', { a: sourceLabel(current.source ?? ''), b: sourceLabel(wish.source ?? '') })}
         >
-          <AlertIcon size={15} /> 측정자가 달라요
+          <AlertIcon size={15} /> {t('pc.eqd.measurerDiffers')}
           <button type="button" className="small" disabled={matching} onClick={() => void matchMeasurer()}>
-            {matching ? '맞추는 중…' : '같은 측정자로 맞추기'}
+            {matching ? t('pc.eqd.matching') : t('pc.eqd.matchMeasurer')}
           </button>
         </p>
       )}
 
-      <p className="eq-match" title="300Hz~8kHz, 전체 음량 차이는 빼고 모양만 비교. 안전 제한(+6/−12dB)·고음 줄임 때문에 못 따라간 부분까지 포함">
-        들어볼 소리와 차이 <strong>{(android ? afterExact : after).toFixed(1)}dB</strong>
+      <p className="eq-match" title={t('pc.eqd.matchTitle')}>
+        {t('pc.eqd.diffLabel')} <strong>{(android ? afterExact : after).toFixed(1)}dB</strong>
         <span className="muted small">
           {' '}
-          (EQ 전 {before.toFixed(1)}dB{android && ` · 폰에는 곡선 그대로, 내보내기 필터는 ${after.toFixed(1)}dB`})
+          {android
+            ? t('pc.eqd.beforeNoteAndroid', { before: before.toFixed(1), after: after.toFixed(1) })
+            : t('pc.eqd.beforeNote', { before: before.toFixed(1) })}
         </span>
       </p>
       <p className="small muted">
-        필터 {eq.filters.length}개 · 프리앰프 {eq.preamp.toFixed(1)}dB · 필터 오차 {eq.error.toFixed(1)}dB
+        {t('pc.eqd.filterSummary', { n: eq.filters.length, preamp: eq.preamp.toFixed(1), error: eq.error.toFixed(1) })}
       </p>
 
       <div className="eq-chart">
-        <Suspense fallback={<p className="muted">그래프 불러오는 중…</p>}>
+        <Suspense fallback={<p className="muted">{t('pc.eqd.chartLoading')}</p>}>
           <FrChart
             grid={FINE_GRID}
             series={[
-              { label: '목표 EQ', colorIndex: null, values: eq.target },
+              { label: t('pc.eqd.targetEq'), colorIndex: null, values: eq.target },
               // 앱: 폰에는 목표 곡선을 그대로 걸어서 그 곡선을 따로 보여주고, 필터는 내보내기용이라고 적는다
-              ...(android ? [{ label: '폰에 거는 EQ', colorIndex: 2, values: exactCurve }] : []),
-              { label: android ? '필터(내보내기)' : '만든 EQ', colorIndex: 0, values: eq.response },
+              ...(android ? [{ label: t('pc.eqd.phoneEq'), colorIndex: 2, values: exactCurve }] : []),
+              { label: android ? t('pc.eqd.filterExport') : t('pc.eqd.madeEq'), colorIndex: 0, values: eq.response },
             ]}
             yTitle="EQ (dB)"
             signed
@@ -270,9 +273,9 @@ function EqBody({ selected, target, category, onOpenPreset }: Omit<Props, 'open'
       </div>
       <ChartLegend
         items={[
-          { label: '목표 EQ', colorIndex: null },
-          ...(android ? [{ label: '폰에 거는 EQ', colorIndex: 2 }] : []),
-          { label: android ? '필터(내보내기)' : '만든 EQ', colorIndex: 0 },
+          { label: t('pc.eqd.targetEq'), colorIndex: null },
+          ...(android ? [{ label: t('pc.eqd.phoneEq'), colorIndex: 2 }] : []),
+          { label: android ? t('pc.eqd.filterExport') : t('pc.eqd.madeEq'), colorIndex: 0 },
         ]}
       />
 
@@ -280,31 +283,31 @@ function EqBody({ selected, target, category, onOpenPreset }: Omit<Props, 'open'
       <div className="row">
         {getEqEngine().kind === 'android' && (
           <button type="button" className="primary" onClick={handleApplyToPhone} disabled={eq.filters.length === 0}>
-            폰에 적용
+            {t('pc.eqd.applyPhone')}
           </button>
         )}
         {saved?.pair === pair ? (
           <button type="button" onClick={() => onOpenPreset(saved.id)}>
-            EQ 화면에서 열기
+            {t('pc.eqd.openInEq')}
           </button>
         ) : (
           <button type="button" onClick={() => void handleSave()} disabled={eq.filters.length === 0}>
-            EQ 목록에 저장
+            {t('pc.eqd.saveToList')}
           </button>
         )}
       </div>
       {(phoneMessage || saved?.pair === pair || saveError) && (
         <p className="small" role="status">
-          {saveError ? <span className="error">저장하지 못했어요: {saveError}</span> : phoneMessage || (saved?.existing ? `이미 있는 EQ를 썼어요: ${saved.name}` : `저장했어요: ${saved?.name}`)}
+          {saveError ? <span className="error">{t('pc.eqd.saveFailed', { error: saveError })}</span> : phoneMessage || (saved?.existing ? t('pc.eqd.usedExisting', { name: saved.name }) : t('pc.eqd.savedName', { name: saved?.name ?? '' }))}
         </p>
       )}
 
       <EqExport eq={eq} name={`${current.name} → ${wish.name}`} />
 
       <Help>
-        <p>지금 쓰는 기기에 EQ를 걸어 들어볼 기기와 비슷한 음색으로 만듭니다. 부스트는 최대 +{MAX_BOOST}dB, 측정 편차가 큰 8kHz 위는 덜 따라갑니다.</p>
-        <p>EQ로 바뀌는 것은 음색(주파수 응답)뿐이라 공간감·해상도·착용감은 따라 할 수 없어요.</p>
-        <p>"EQ 목록에 저장"하면 EQ 화면에서 밴드를 직접 고칠 수 있습니다.</p>
+        <p>{t('pc.eqd.help1', { max: MAX_BOOST })}</p>
+        <p>{t('pc.eqd.help2')}</p>
+        <p>{t('pc.eqd.help3')}</p>
       </Help>
     </div>
   )

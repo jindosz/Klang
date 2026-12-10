@@ -12,6 +12,7 @@ import {
   type ChartDataset,
 } from 'chart.js'
 import { useResolvedTheme } from '../theme'
+import { t } from '../i18n'
 
 // Chart.js는 필요한 부품만 등록해서 쓴다(안 쓰는 기능은 번들에서 빠져 앱이 가벼워짐)
 Chart.register(LineController, LineElement, PointElement, LinearScale, LogarithmicScale, Tooltip)
@@ -290,7 +291,7 @@ export function FrChart({ grid, series, yTitle, signed = false, className, handl
   return (
     <div className={className ? `chart-box ${className}` : 'chart-box'}>
       {/* 점을 끌 수 있으면 손가락으로 끌 때 화면이 스크롤되지 않게 */}
-      <canvas ref={canvasRef} role="img" aria-label="주파수 응답 그래프" style={handles?.length ? { touchAction: 'none' } : undefined} />
+      <canvas ref={canvasRef} role="img" aria-label={t('compare.chartLabel')} style={handles?.length ? { touchAction: 'none' } : undefined} />
     </div>
   )
 }

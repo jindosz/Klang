@@ -4,6 +4,7 @@
 // (폰 전체 EQ 서비스는 앱을 닫아도 돌지만, 앱을 다시 열 때 처음부터 불러오지 않아도 되게).
 import { App } from '@capacitor/app'
 import { backExitAction, EXIT_WINDOW_MS } from './backExit'
+import { t } from './i18n'
 import { isAndroidApp } from './platform'
 import { showToast } from './toast'
 
@@ -26,7 +27,7 @@ export function setupBackButton(): void {
         void App.minimizeApp()
       } else {
         lastPressAt = now
-        showToast('한 번 더 누르면 앱을 닫아요', EXIT_WINDOW_MS)
+        showToast(t('pc.back.pressAgain'), EXIT_WINDOW_MS)
       }
       return
     }

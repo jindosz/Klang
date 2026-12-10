@@ -1,4 +1,5 @@
 // "기기 추가" 팝업: 카탈로그(AutoEQ + squig.link)에서 검색해 추가하고, 없으면 직접 입력한다
+import { t } from '../i18n'
 import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
@@ -20,15 +21,15 @@ interface Props {
 }
 
 const resultMessages: Record<AddResult, string> = {
-  added: '추가했어요',
-  measurementAdded: '측정치를 추가했어요',
-  deviceOnly: '기기만 추가했어요(측정치 비공개)',
-  alreadyExists: '이미 있어요',
+  added: t('device.addedMsg'),
+  measurementAdded: t('device.measAddedMsg'),
+  deviceOnly: t('device.deviceOnlyMsg'),
+  alreadyExists: t('device.existsMsg'),
 }
 
 export function AddDeviceDialog({ open, onClose }: Props) {
   return (
-    <Modal open={open} onClose={onClose} title="기기 추가">
+    <Modal open={open} onClose={onClose} title={t('device.addDevice')}>
       <AddDeviceBody />
     </Modal>
   )
@@ -79,13 +80,13 @@ function AddDeviceBody() {
       <div className="row">
         <input
           className="search"
-          placeholder="기기 검색"
+          placeholder={t('device.searchDevices')}
           value={query}
           data-autofocus
           onChange={(e) => setQuery(e.target.value)}
         />
         <ToggleButton on={owned} onChange={setOwned}>
-          보유 기기로 추가
+          {t('device.addAsOwned')}
         </ToggleButton>
       </div>
 
@@ -93,18 +94,18 @@ function AddDeviceBody() {
 
       <div className="results">
         {loadError && <p className="error">{loadError}</p>}
-        {!catalog && !loadError && <p className="muted">불러오는 중…</p>}
+        {!catalog && !loadError && <p className="muted">{t('device.loadingShort')}</p>}
         {catalog && query.trim() === '' && (
-          <p className="muted">{catalog.length.toLocaleString()}개 중에서 검색</p>
+          <p className="muted">{t('device.searchAmong', { n: catalog.length.toLocaleString() })}</p>
         )}
-        {catalog && query.trim() !== '' && groups.length === 0 && <p className="muted">결과 없음</p>}
+        {catalog && query.trim() !== '' && groups.length === 0 && <p className="muted">{t('device.noResults')}</p>}
 
         <ul className="result-list">
           {groups.map((group) => (
             <li key={group.name}>
               <div>
                 <strong>{group.name}</strong> <span className="tag">{categoryLabels[group.category]}</span>
-                {myNames?.has(group.name) && <span className="tag added">추가됨</span>}
+                {myNames?.has(group.name) && <span className="tag added">{t('device.addedTag')}</span>}
               </div>
               {/* 같은 기기라도 측정자(출처)마다 곡선이 다르므로 출처를 골라 추가한다 */}
               <div className="sources">
@@ -114,13 +115,13 @@ function AddDeviceBody() {
                     className="chip"
                     disabled={busyPath !== null}
                     onClick={() => handleAdd(entry)}
-                    title={entry.hasCurve ? '이 출처의 측정치와 함께 추가' : '측정치 비공개: 기기만 추가'}
+                    title={entry.hasCurve ? t('device.addWithSource') : t('device.addDeviceOnly')}
                   >
-                    {busyPath === entry.path ? '추가 중…' : entry.source}
+                    {busyPath === entry.path ? t('device.adding') : entry.source}
                     {entry.provider === 'squig' && <span className="muted"> · squig</span>}
                     {entry.variant && <span className="muted"> · {entry.variant}</span>}
                     {entry.rigName && <span className="muted"> · {entry.rigName}</span>}
-                    {!entry.hasCurve && <span className="muted"> (측정치 없음)</span>}
+                    {!entry.hasCurve && <span className="muted">{' '}({t('device.noMeasurement')})</span>}
                   </button>
                 ))}
               </div>
@@ -131,14 +132,14 @@ function AddDeviceBody() {
 
       <div className="dialog-foot">
         {manual ? (
-          <DeviceForm onAdded={(name) => setMessage(`${name}: 직접 추가했습니다`)} />
+          <DeviceForm onAdded={(name) => setMessage(t('device.addedManual', { name }))} />
         ) : (
           <button className="link" onClick={() => setManual(true)}>
-            직접 추가
+            {t('device.addManual')}
           </button>
         )}
         <p className="muted small">
-          출처:{' '}
+          {t('device.sources')}{' '}
           <a href="https://github.com/jaakkopasanen/AutoEq" target="_blank" rel="noreferrer">
             AutoEQ
           </a>
@@ -146,7 +147,7 @@ function AddDeviceBody() {
           <a href="https://squig.link" target="_blank" rel="noreferrer">
             squig.link
           </a>
-          {' · '}측정치 권리는 각 측정자에게
+          {' · '}{t('device.rightsNote')}
         </p>
       </div>
     </>

@@ -1,5 +1,6 @@
 // 만든 EQ를 기기 전체 EQ 앱이 읽는 글자 형식으로 바꾸고, 지금 기기(OS)에 맞는 앱을 골라 준다.
 // 웹앱은 Spotify 같은 다른 앱의 소리를 바꿀 수 없어서, EQ 앱에 넘겨 그 앱에서 켜고 끄는 방식으로 미리 듣는다.
+import { t } from './i18n'
 import { peakResponse, type EqResult } from './eq'
 
 export type Platform = 'windows' | 'android' | 'mac' | 'ios' | 'other'
@@ -10,31 +11,31 @@ export const platformLabels: Record<Platform, string> = {
   android: 'Android',
   mac: 'Mac',
   ios: 'iPhone/iPad',
-  other: '알 수 없음',
+  other: t('eq.platformOther'),
 }
 
 export const EQ_APPS: Record<EqApp, { label: string; howto: string[] }> = {
   'equalizer-apo': {
     label: 'Equalizer APO (Windows)',
     howto: [
-      'Equalizer APO를 설치하고, 쓰는 출력 장치(헤드폰)를 고른다.',
-      '파일로 저장한 뒤 Peace(Equalizer APO용 무료 화면 프로그램)에서 불러오거나, Equalizer APO의 config 폴더에 있는 config.txt 끝에 복사한 내용을 붙여 넣는다.',
-      '원래 소리로 돌아가려면 Peace에서 끄거나 붙여 넣은 줄을 지운다. 켜고 끄면서 비교하면 된다.',
+      t('eq.apoHowto1'),
+      t('eq.apoHowto2'),
+      t('eq.apoHowto3'),
     ],
   },
   wavelet: {
     label: 'Wavelet (Android)',
     howto: [
-      '"파일로 저장"(또는 "공유" → 파일 앱에 저장)으로 파일을 받은 뒤, Wavelet의 가져오기(Import)로 그 파일을 연다. Wavelet은 파일 이름을 프로필 이름으로 보여준다. 메뉴 이름은 앱 버전에 따라 다를 수 있다.',
-      '한 번 가져온 프로필은 Wavelet 안에서 골라 쓰면 된다. 이어폰·헤드폰을 바꿔 연결했을 때 프로필이 자동으로 바뀌는지는 Wavelet 버전에 따라 다를 수 있으니 한 번 확인한다.',
-      'Wavelet은 스트리밍 앱을 포함한 폰 전체 소리에 적용된다. Wavelet의 켜기/끄기로 원래 소리와 비교한다.',
+      t('eq.waveletHowto1'),
+      t('eq.waveletHowto2'),
+      t('eq.waveletHowto3'),
     ],
   },
   manual: {
-    label: '직접 입력 (PEQ 값)',
+    label: t('eq.manualLabel'),
     howto: [
-      '파라메트릭 EQ를 지원하는 앱(eqMac, 플레이어 앱의 PEQ 등)에 아래 필터 값을 하나씩 입력한다. 형식(PK = 피크 필터, Fc = 중심 주파수)은 Equalizer APO 표기와 같다.',
-      '프리앰프(전체 음량)도 함께 낮춰야 소리가 깨지지 않는다.',
+      t('eq.manualHowto1'),
+      t('eq.manualHowto2'),
     ],
   },
 }

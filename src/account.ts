@@ -7,6 +7,7 @@ import { authErrorText, errorCode, getSyncBackend, type SyncBackend, type SyncUs
 import { hasLocalData, runSync } from './syncRunner'
 import { onLocalChange } from './syncStamp'
 import { showToast } from './toast'
+import { t } from './i18n'
 
 export interface AccountState {
   /** 서버를 불러왔는지(아직이면 계정 칸에 "불러오는 중") */
@@ -81,9 +82,9 @@ async function handleUser(backend: SyncBackend, user: SyncUser | null) {
   const lastUid = readPref<string | null>(LAST_UID_KEY, null)
   if (lastUid && lastUid !== user.uid && (await hasLocalData())) {
     const ok = await askConfirm({
-      title: '다른 계정',
-      message: '이 기기에는 다른 계정으로 쓰던 데이터가 있어요. 이 계정에 합칠까요?',
-      ok: '합치기',
+      title: t('account.otherAccount'),
+      message: t('account.otherAccountMessage'),
+      ok: t('account.merge'),
     })
     if (!ok) {
       await backend.signOut()
@@ -113,12 +114,12 @@ export async function syncNow(manual = false): Promise<void> {
       const now = Date.now()
       writePref(LAST_AT_KEY, now)
       set({ lastSyncAt: now })
-      if (manual) showToast(r.pulled || r.pushed ? `동기화했어요(받음 ${r.pulled} · 올림 ${r.pushed})` : '이미 맞춰져 있어요')
+      if (manual) showToast(r.pulled || r.pushed ? t('account.synced', { pulled: r.pulled, pushed: r.pushed }) : t('account.upToDate'))
     } catch (err) {
-      const msg = navigator.onLine ? '동기화하지 못했어요' : '인터넷에 연결되어 있지 않아요'
+      const msg = navigator.onLine ? t('account.syncFailed') : t('account.offline')
       set({ error: msg })
       if (manual) showToast(msg)
-      console.warn('동기화 실패', err)
+      console.warn('동기화 실패', err) // i18n-ignore: 개발자용 콘솔 로그
     } finally {
       set({ syncing: false })
     }
@@ -200,7 +201,7 @@ export async function deleteAccountAndData(): Promise<void> {
 /** 로그인·가입 등: 실패하면 화면 문구를 담은 오류를 던진다 */
 async function withBackend(fn: (b: SyncBackend) => Promise<void>): Promise<void> {
   const backend = await loadAccount()
-  if (!backend) throw new Error('아직 서버가 설정되지 않았어요')
+  if (!backend) throw new Error(t('account.notConfiguredYet'))
   try {
     await fn(backend)
   } catch (err) {

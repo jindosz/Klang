@@ -1,34 +1,35 @@
 // 화면에 보여줄 한글 이름표. 선택 상자(select)의 선택지로도 쓴다.
+import { t } from './i18n'
 import type { Acoustic, Channel, Codec, Connection, Device, DeviceCategory, Measurement, Rig } from './types'
 
 export const categoryLabels: Record<DeviceCategory, string> = {
-  headphone: '헤드폰',
-  iem: '이어폰',
+  headphone: t('common.headphone'),
+  iem: t('common.iem'),
 }
 
 export const rigLabels: Record<Rig, string> = {
   '5128': 'B&K 5128',
   '711': 'IEC 711',
   gras: 'GRAS',
-  other: '기타',
+  other: t('device.rigOther'),
 }
 
 export const channelLabels: Record<Channel, string> = {
-  avg: '평균',
-  L: '왼쪽(L)',
-  R: '오른쪽(R)',
+  avg: t('device.chAvg'),
+  L: t('device.chL'),
+  R: t('device.chR'),
 }
 
 export const connectionLabels: Record<Connection, string> = {
-  wired: '유선',
-  wireless: '무선',
-  both: '유·무선',
+  wired: t('device.connWired'),
+  wireless: t('device.connWireless'),
+  both: t('device.connBoth'),
 }
 
 export const acousticLabels: Record<Acoustic, string> = {
-  open: '오픈형',
-  'semi-open': '세미 오픈형',
-  closed: '밀폐형',
+  open: t('device.acOpen'),
+  'semi-open': t('device.acSemi'),
+  closed: t('device.acClosed'),
 }
 
 /** 코덱 목록(선택지 순서: 기본 → 고음질) */
@@ -54,7 +55,7 @@ export function hasSpecs(d: Specs): boolean {
 
 /** 측정치 출처를 사람이 읽기 좋게. 'local'은 "직접 업로드" */
 export function sourceLabel(source: string): string {
-  return source === 'local' ? '직접 업로드' : source
+  return source === 'local' ? t('device.sourceLocal') : source
 }
 
 /** 같은 기기의 측정치끼리 구분하는 짧은 이름: 구성이 있으면 구성, 없으면 출처 */

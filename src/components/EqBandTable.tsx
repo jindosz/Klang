@@ -3,6 +3,7 @@ import { useState } from 'react'
 import type { PeakFilter } from '../eq'
 import { CloseIcon, PlusIcon } from './Icons'
 import { askConfirm } from '../confirm'
+import { t } from '../i18n'
 import { BAND_LIMITS } from '../eqDrag'
 
 interface Props {
@@ -28,10 +29,10 @@ export function EqBandTable({ filters, onChange }: Props) {
           <thead>
             <tr>
               <th>#</th>
-              <th>주파수 (Hz)</th>
-              <th>게인 (dB)</th>
-              <th title="폭. 클수록 좁은 범위만 바뀝니다">Q</th>
-              <th aria-label="삭제" />
+              <th>{t('eq.colFreq')}</th>
+              <th>{t('eq.colGain')}</th>
+              <th title={t('eq.colQTitle')}>Q</th>
+              <th aria-label={t('common.delete')} />
             </tr>
           </thead>
           <tbody>
@@ -40,7 +41,7 @@ export function EqBandTable({ filters, onChange }: Props) {
               <tr key={i}>
                 <td className="muted">{i + 1}</td>
                 <td>
-                  <NumberInput label={`${i + 1}번 주파수`} value={f.freq} step={1} digits={0} {...LIMITS.freq} onChange={(freq) => set(i, { freq })} />
+                  <NumberInput label={t('eq.bandFreq', { n: i + 1 })} value={f.freq} step={1} digits={0} {...LIMITS.freq} onChange={(freq) => set(i, { freq })} />
                 </td>
                 <td className="gain-cell">
                   {/* 슬라이더로 대략, 숫자 칸으로 정확히 */}
@@ -51,15 +52,15 @@ export function EqBandTable({ filters, onChange }: Props) {
                     step={0.1}
                     value={f.gain}
                     onChange={(e) => set(i, { gain: Number(e.target.value) })}
-                    aria-label={`${i + 1}번 게인`}
+                    aria-label={t('eq.bandGain', { n: i + 1 })}
                   />
-                  <NumberInput label={`${i + 1}번 게인`} value={f.gain} step={0.1} digits={1} {...LIMITS.gain} onChange={(gain) => set(i, { gain })} />
+                  <NumberInput label={t('eq.bandGain', { n: i + 1 })} value={f.gain} step={0.1} digits={1} {...LIMITS.gain} onChange={(gain) => set(i, { gain })} />
                 </td>
                 <td>
-                  <NumberInput label={`${i + 1}번 Q`} value={f.q} step={0.05} digits={2} {...LIMITS.q} onChange={(q) => set(i, { q })} />
+                  <NumberInput label={t('eq.bandQ', { n: i + 1 })} value={f.q} step={0.05} digits={2} {...LIMITS.q} onChange={(q) => set(i, { q })} />
                 </td>
                 <td>
-                  <button type="button" className="icon-btn small" onClick={() => onChange(filters.filter((_, j) => j !== i))} title="밴드 삭제" aria-label={`${i + 1}번 밴드 삭제`}>
+                  <button type="button" className="icon-btn small" onClick={() => onChange(filters.filter((_, j) => j !== i))} title={t('eq.bandDelete')} aria-label={t('eq.bandDeleteAria', { n: i + 1 })}>
                     <CloseIcon size={16} />
                   </button>
                 </td>
@@ -70,13 +71,13 @@ export function EqBandTable({ filters, onChange }: Props) {
       )}
       <div className="row">
         <button type="button" onClick={handleAdd} disabled={filters.length >= MAX_BANDS}>
-          <PlusIcon size={16} /> 밴드 추가
+          <PlusIcon size={16} /> {t('eq.addBand')}
         </button>
         {filters.length > 0 && (
           <button type="button" onClick={async () => {
-              if (await askConfirm({ message: '밴드를 모두 지울까요?', ok: '모두 지우기', danger: true })) onChange([])
+              if (await askConfirm({ message: t('eq.clearAllConfirm'), ok: t('eq.clearAll'), danger: true })) onChange([])
             }}>
-            모두 지우기
+            {t('eq.clearAll')}
           </button>
         )}
       </div>

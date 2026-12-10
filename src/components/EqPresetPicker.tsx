@@ -2,6 +2,7 @@
 // PC는 EQ 화면 왼쪽 칸에, 폰은 "EQ 고르기" 시트(팝업) 안에 같은 부품을 쓴다
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useAppliedEq, useEqStatus } from '../eqEngine'
+import { t } from '../i18n'
 import { groupPresets } from '../eqPresetList'
 import { setEqPresetFavorite } from '../repo'
 import type { EqPreset } from '../types'
@@ -67,14 +68,14 @@ export function EqPresetPicker({
   return (
     <div className="eq-picker">
       <div className="eq-picker-top">
-        <input type="search" placeholder="EQ 검색" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="EQ 검색" />
+        <input type="search" placeholder={t('eq.search')} value={query} onChange={(e) => setQuery(e.target.value)} aria-label={t('eq.search')} />
         <button type="button" className="primary" onClick={onNew} disabled={newDisabled}>
-          <PlusIcon size={16} /> 새 EQ
+          <PlusIcon size={16} /> {t('eq.new')}
         </button>
       </div>
 
-      {presets.length === 0 && <p className="muted small">아직 EQ가 없습니다.</p>}
-      {presets.length > 0 && groups.length === 0 && <p className="muted small">결과 없음</p>}
+      {presets.length === 0 && <p className="muted small">{t('eq.none')}</p>}
+      {presets.length > 0 && groups.length === 0 && <p className="muted small">{t('eq.noResults')}</p>}
 
       {groups.map((group) => (
         <section key={group.key} className="eq-group">
@@ -98,7 +99,8 @@ export function EqPresetPicker({
                 >
                   <span className="eq-item-name">{p.name}</span>
                   <span className="muted small">
-                    밴드 {p.filters.length}개{applied?.id === p.id && <strong className="eq-applied"> · 폰 적용 중</strong>}
+                    {t('eq.bandCount', { n: p.filters.length })}
+                    {applied?.id === p.id && <strong className="eq-applied"> · {t('eq.appliedPhone')}</strong>}
                   </span>
                 </button>
                 <button
@@ -106,8 +108,8 @@ export function EqPresetPicker({
                   className={p.favorite ? 'star-btn on' : 'star-btn'}
                   onClick={() => setEqPresetFavorite(p.id, !p.favorite)}
                   aria-pressed={!!p.favorite}
-                  title={p.favorite ? '즐겨찾기 해제' : '즐겨찾기'}
-                  aria-label={p.favorite ? `${p.name} 즐겨찾기 해제` : `${p.name} 즐겨찾기`}
+                  title={p.favorite ? t('eq.unfavorite') : t('eq.favorite')}
+                  aria-label={p.favorite ? t('eq.unfavoriteAria', { name: p.name }) : t('eq.favoriteAria', { name: p.name })}
                 >
                   <StarIcon filled={!!p.favorite} />
                 </button>
@@ -115,8 +117,8 @@ export function EqPresetPicker({
                   type="button"
                   className="row-delete-btn"
                   onClick={() => onDelete(p)}
-                  title="EQ 삭제"
-                  aria-label={`${p.name} 삭제`}
+                  title={t('eq.deleteTitle')}
+                  aria-label={t('eq.deleteAria', { name: p.name })}
                 >
                   <TrashIcon />
                 </button>
@@ -132,33 +134,33 @@ export function EqPresetPicker({
           y={menu.y}
           onClose={() => setMenu(null)}
           items={[
-            { label: '이름 바꾸기', onClick: () => startRename(menu.preset) },
-            { label: '복제', onClick: () => onDuplicate(menu.preset) },
+            { label: t('eq.rename'), onClick: () => startRename(menu.preset) },
+            { label: t('eq.duplicate'), onClick: () => onDuplicate(menu.preset) },
             {
-              label: menu.preset.favorite ? '즐겨찾기 해제' : '즐겨찾기',
+              label: menu.preset.favorite ? t('eq.unfavorite') : t('eq.favorite'),
               onClick: () => void setEqPresetFavorite(menu.preset.id, !menu.preset.favorite),
             },
-            { label: '삭제', danger: true, onClick: () => onDelete(menu.preset) },
+            { label: t('common.delete'), danger: true, onClick: () => onDelete(menu.preset) },
           ]}
         />
       )}
 
-      <Modal open={renaming !== null} onClose={() => setRenaming(null)} title="EQ 이름 바꾸기">
+      <Modal open={renaming !== null} onClose={() => setRenaming(null)} title={t('eq.renameTitle')}>
         <form className="rename-form" onSubmit={submitRename}>
           <input
             ref={renameInputRef}
             type="text"
             value={renameText}
             onChange={(e) => setRenameText(e.target.value)}
-            placeholder="EQ 이름"
-            aria-label="EQ 이름"
+            placeholder={t('eq.nameLabel')}
+            aria-label={t('eq.nameLabel')}
           />
           <div className="row feedback-actions">
             <button type="button" onClick={() => setRenaming(null)}>
-              취소
+              {t('common.cancel')}
             </button>
             <button type="submit" className="primary" disabled={!renameText.trim()}>
-              저장
+              {t('common.save')}
             </button>
           </div>
         </form>

@@ -3,6 +3,7 @@ import { createTab, deleteTab } from '../repo'
 import type { CompareTab } from '../types'
 import { CloseIcon, PlusIcon } from './Icons'
 import { askConfirm } from '../confirm'
+import { t } from '../i18n'
 
 interface Props {
   tabs: CompareTab[]
@@ -18,7 +19,7 @@ export function TabBar({ tabs, activeId, onSelect }: Props) {
   async function handleClose(tab: CompareTab) {
     if (
       tab.selections.length > 0 &&
-      !(await askConfirm({ title: '탭 닫기', message: `"${tab.name}" 탭을 닫을까요? 이 탭의 선택이 사라져요.`, ok: '닫기' }))
+      !(await askConfirm({ title: t('compare.closeTab'), message: t('compare.closeTabMessage', { name: tab.name }), ok: t('common.close') }))
     )
       return
     // 보고 있던 탭을 닫으면 옆 탭(오른쪽, 없으면 왼쪽)으로 옮긴다
@@ -44,12 +45,12 @@ export function TabBar({ tabs, activeId, onSelect }: Props) {
             {tab.name}
             {tab.selections.length > 0 && <span className="tab-count">{tab.selections.length}</span>}
           </button>
-          <button className="tab-close" onClick={() => handleClose(tab)} aria-label={`${tab.name} 닫기`} title="탭 닫기">
+          <button className="tab-close" onClick={() => handleClose(tab)} aria-label={t('compare.closeTabNamed', { name: tab.name })} title={t('compare.closeTab')}>
             <CloseIcon size={14} />
           </button>
         </div>
       ))}
-      <button className="tab-add" onClick={handleAdd} aria-label="새 비교 탭" title="새 비교 탭">
+      <button className="tab-add" onClick={handleAdd} aria-label={t('compare.newTab')} title={t('compare.newTab')}>
         <PlusIcon />
       </button>
     </div>

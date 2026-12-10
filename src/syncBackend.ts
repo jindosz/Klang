@@ -3,6 +3,7 @@
 // 합치기 규칙(sync.ts)과 실행(syncRunner.ts)은 서버 종류를 모른다.
 import type { SyncDoc } from './sync'
 import type { SyncTable } from './types'
+import { t } from './i18n'
 
 export interface SyncUser {
   uid: string
@@ -35,21 +36,21 @@ export function authErrorText(code: string): string {
     case 'auth/invalid-credential':
     case 'auth/wrong-password':
     case 'auth/user-not-found':
-      return '이메일이나 비밀번호가 맞지 않아요'
+      return t('account.err.badCredential')
     case 'auth/email-already-in-use':
-      return '이미 가입된 이메일이에요'
+      return t('account.err.emailInUse')
     case 'auth/weak-password':
-      return '비밀번호는 6자 이상이어야 해요'
+      return t('account.err.weakPassword')
     case 'auth/invalid-email':
-      return '이메일 형식이 맞지 않아요'
+      return t('account.err.invalidEmail')
     case 'auth/network-request-failed':
-      return '인터넷에 연결되어 있지 않아요'
+      return t('account.err.network')
     case 'auth/too-many-requests':
-      return '시도가 너무 많아요. 잠시 뒤 다시 해 주세요'
+      return t('account.err.tooMany')
     case 'auth/requires-recent-login':
-      return '보안을 위해 다시 로그인한 뒤 해 주세요'
+      return t('account.err.recentLogin')
     default:
-      return '로그인하지 못했어요'
+      return t('account.err.default')
   }
 }
 

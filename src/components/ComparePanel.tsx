@@ -17,6 +17,7 @@ import { TargetSelect } from './TargetSelect'
 import { SoundTagList } from './SoundTagList'
 import { useSoundTagger } from '../useSoundTagger'
 import { AlertIcon } from './Icons'
+import { t } from '../i18n'
 
 // 그래프(Chart.js, 앱 코드의 절반 가까운 크기)는 필요할 때 따로 불러온다(lazy).
 // 첫 화면에 필요한 파일이 작아져서 앱이 더 빨리 뜨고, 빌드 파일도 둘로 나뉜다
@@ -69,7 +70,7 @@ export function ComparePanel({ tabs, activeId, onSelectTab, category, onOpenEqPr
     // 타깃도 같은 기준으로 정규화해야 기기 곡선과 겹쳐 비교할 수 있다
     curves.push({
       key: 'target',
-      label: `타깃: ${target.name}`,
+      label: t('compare.targetLabel', { name: target.name }),
       colorIndex: null,
       values: normalizeAt(resample(target.curve, GRID), target.curve, normalizeHz),
     })
@@ -94,12 +95,12 @@ export function ComparePanel({ tabs, activeId, onSelectTab, category, onOpenEqPr
     return (
       <main className="main-col" ref={mainRef}>
         {tabBar}
-        <p className="muted placeholder">목록에서 기기를 클릭하면 여기에서 비교합니다.</p>
+        <p className="muted placeholder">{t('compare.emptyHint')}</p>
       </main>
     )
   }
 
-  const yTitle = normalizeHz ? `dB (${normalizeHz >= 1000 ? `${normalizeHz / 1000}k` : normalizeHz}Hz = 0)` : 'dB'
+  const yTitle = normalizeHz ? t('compare.yTitleNormalized', { hz: normalizeHz >= 1000 ? `${normalizeHz / 1000}k` : normalizeHz }) : 'dB'
 
   return (
     <main className="main-col" ref={mainRef}>
@@ -108,18 +109,18 @@ export function ComparePanel({ tabs, activeId, onSelectTab, category, onOpenEqPr
       <div className="toolbar">
         <div className="toolbar-actions">
           <button type="button" className="primary" onClick={() => setEqOpen(true)}>
-            EQ로 들어보기
+            {t('compare.eqPreview')}
           </button>
           <button type="button" onClick={() => setRecommendOpen(true)}>
-            비슷한 기기 찾기
+            {t('compare.findSimilar')}
           </button>
         </div>
         <div className="toolbar-settings">
           <TargetSelect tabId={tab.id} targetId={targetId} category={category} />
           <label>
-            차이 기준{' '}
+            {t('compare.diffReference')}{' '}
             <Select value={reference?.key ?? ''} onChange={(e) => setDiffRef(tab.id, e.target.value || null)}>
-              <option value="">끔</option>
+              <option value="">{t('common.off')}</option>
               {curves.map((c) => (
                 <option key={c.key} value={c.key}>
                   {c.label}
@@ -128,12 +129,12 @@ export function ComparePanel({ tabs, activeId, onSelectTab, category, onOpenEqPr
             </Select>
           </label>
           <label>
-            정규화 기준{' '}
+            {t('compare.normalizeAt')}{' '}
             <Select
               value={normalizeHz ?? ''}
               onChange={(e) => setNormalizeHz(tab.id, e.target.value ? Number(e.target.value) : null)}
             >
-              <option value="">끔</option>
+              <option value="">{t('common.off')}</option>
               {NORMALIZE_OPTIONS.map((hz) => (
                 <option key={hz} value={hz}>
                   {hz >= 1000 ? `${hz / 1000}kHz` : `${hz}Hz`}
@@ -165,13 +166,15 @@ export function ComparePanel({ tabs, activeId, onSelectTab, category, onOpenEqPr
 
       {target && mismatched.length > 0 && (
         <p className="warning small" role="status">
-          <AlertIcon size={15} /> 리그 불일치: 타깃은 {rigLabels[target.rig]} 기준인데{' '}
-          {mismatched.map((s) => `${labelOf(s)}(${rigLabels[s.measurement.rig]})`).join(', ')}는 다른 리그로 측정됐습니다.
-          리그가 다르면 같은 소리도 곡선이 달라서 타깃과의 차이를 그대로 믿기 어렵습니다.
+          <AlertIcon size={15} />{' '}
+          {t('compare.rigMismatch', {
+            rig: rigLabels[target.rig],
+            list: mismatched.map((s) => `${labelOf(s)}(${rigLabels[s.measurement.rig]})`).join(', '),
+          })}
         </p>
       )}
       {target && unknownRig.length > 0 && (
-        <p className="muted small">리그 정보가 없는 측정치 {unknownRig.length}개는 타깃과 리그가 같은지 알 수 없습니다.</p>
+        <p className="muted small">{t('compare.unknownRig', { n: unknownRig.length })}</p>
       )}
 
       <ul className="legend">
@@ -190,25 +193,25 @@ export function ComparePanel({ tabs, activeId, onSelectTab, category, onOpenEqPr
         {target && (
           <li>
             <span className="swatch target" aria-hidden="true" />
-            타깃: {target.name}
+            {t('compare.targetLabel', { name: target.name })}
           </li>
         )}
       </ul>
 
       {/* Suspense: lazy로 불러오는 동안 fallback을 대신 보여준다 */}
-      <Suspense fallback={<p className="muted placeholder">그래프 불러오는 중…</p>}>
+      <Suspense fallback={<p className="muted placeholder">{t('compare.chartLoading')}</p>}>
         <FrChart grid={GRID} series={series} yTitle={yTitle} />
         {reference && diffSeries.length > 0 && (
           <FrChart
             className="diff"
             grid={GRID}
             series={diffSeries}
-            yTitle={`차이 dB (기준: ${reference.label})`}
+            yTitle={t('compare.yTitleDiff', { ref: reference.label })}
             signed
           />
         )}
         {reference && diffSeries.length === 0 && (
-          <p className="muted small">차이를 볼 곡선이 없습니다. 기기를 하나 더 선택하세요.</p>
+          <p className="muted small">{t('compare.noDiffCurves')}</p>
         )}
       </Suspense>
     </main>

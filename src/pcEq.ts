@@ -9,6 +9,7 @@ import type { PhoneEqSettings } from './eqDevice'
 import { minPhaseFir } from './firCurve'
 import { FINE_GRID } from './similarity'
 import { readPref, writePref } from './localPrefs'
+import { t } from './i18n'
 import { isPcApp } from './platform'
 
 export interface PcEqState {
@@ -137,8 +138,8 @@ export async function refreshDevices(askPermission = false): Promise<void> {
 
 function permissionText(err: unknown): string {
   const name = err instanceof DOMException ? err.name : ''
-  if (name === 'NotAllowedError') return '마이크 권한이 막혀 있어요. 주소창 왼쪽 자물쇠에서 마이크를 허용해 주세요'
-  if (name === 'NotFoundError') return '받을 장치를 찾지 못했어요'
+  if (name === 'NotAllowedError') return t('pc.eng.micBlocked')
+  if (name === 'NotFoundError') return t('pc.eng.noInputDevice')
   return err instanceof Error ? err.message : String(err)
 }
 
@@ -154,7 +155,7 @@ export function chooseOutput(id: string): void {
   if (ctx && state.running) {
     const sink = pickSinkId(state.outputs, id, originalName) ?? ''
     set({ sinkName: state.outputs.find((d) => d.deviceId === sink)?.label ?? sink })
-    ctx.setSinkId(sink).catch((err: unknown) => set({ error: `내보낼 장치를 바꾸지 못했어요: ${err instanceof Error ? err.message : err}` }))
+    ctx.setSinkId(sink).catch((err: unknown) => set({ error: t('pc.eng.sinkChangeFailed', { error: err instanceof Error ? err.message : String(err) }) }))
   }
 }
 
@@ -267,10 +268,10 @@ async function restart(): Promise<void> {
   set({ starting: true, error: '' })
   try {
     const input = state.inputs.find((d) => d.deviceId === state.inputId)
-    if (!state.inputId) throw new Error('받을 장치(CABLE Output)를 골라 주세요')
+    if (!state.inputId) throw new Error(t('pc.eng.pickInput'))
     if (input && !isCableOutput(input)) {
       // 실제 마이크를 고르면 내 목소리에 EQ가 걸려 나온다. 막지는 않고 알리기만
-      console.warn('CABLE Output이 아닌 장치를 받는 쪽으로 골랐어요', input.label)
+      console.warn('Input device is not CABLE Output', input.label)
     }
     // 1) Windows 기본 출력을 CABLE Input으로 먼저 바꾸고 원래 장치를 기억(src-tauri/src/winaudio.rs).
     //    소리 통로를 연 뒤에 바꾸면 막 열린 출력이 기본 장치 변경에 휘말려 소리가 안 나거나 끊겼다(2026-11-30 실사용).
@@ -279,7 +280,7 @@ async function restart(): Promise<void> {
     originalName = begin.originalName
     await new Promise((r) => setTimeout(r, SWITCH_SETTLE_MS))
     const sink = pickSinkId(state.outputs, state.outputId, originalName)
-    if (sink === null) throw new Error(`내보낼 장치("${originalName}")를 찾지 못했어요. 내보내기 장치를 직접 골라 주세요`)
+    if (sink === null) throw new Error(t('pc.eng.sinkNotFound', { name: originalName }))
     // 2) CABLE Output 받기
     stream = await navigator.mediaDevices.getUserMedia({
       audio: {
@@ -293,7 +294,7 @@ async function restart(): Promise<void> {
     })
     const track = stream.getAudioTracks()[0]
     // 장치가 빠지면(케이블 제거 등) 멈추고 알린다
-    track.addEventListener('ended', () => void stopPcEq('받는 장치가 끊겼어요'))
+    track.addEventListener('ended', () => void stopPcEq(t('pc.eng.inputLost')))
     const rate = track.getSettings().sampleRate
     // 3) 처음부터 내보낼 장치로 연다(기본 장치로 열었다가 옮기지 않음)
     const options = { latencyHint: 'interactive', sinkId: sink, ...(rate ? { sampleRate: rate } : {}) } as AudioContextOptions
@@ -339,7 +340,7 @@ export async function stopPcEq(error = ''): Promise<void> {
   lastEq = null
   await closeAudio()
   // Windows 기본 출력을 원래 장치로
-  await pcAudio('pc_audio_end').catch((e) => (error ||= `소리 출력을 되돌리지 못했어요: ${e}`))
+  await pcAudio('pc_audio_end').catch((e) => (error ||= t('pc.eng.restoreFailed', { error: String(e) })))
   set({ running: false, starting: false, applied: null, latencyMs: null, sinkName: '', testing: false, error })
 }
 

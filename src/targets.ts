@@ -3,6 +3,7 @@
 import { parseFrCsv } from './csv'
 import { getTarget, putTarget } from './repo'
 import type { DeviceCategory, Rig, Target } from './types'
+import { t } from './i18n'
 
 const TARGETS_BASE = 'https://raw.githubusercontent.com/jaakkopasanen/AutoEq/master/targets'
 
@@ -34,10 +35,10 @@ export async function ensureTarget(id: string): Promise<Target> {
   const saved = await getTarget(id)
   if (saved) return saved
   const builtin = BUILTIN_TARGETS.find((t) => t.id === id)
-  if (!builtin) throw new Error('알 수 없는 타깃입니다.')
+  if (!builtin) throw new Error(t('compare.targetUnknown'))
 
   const res = await fetch(`${TARGETS_BASE}/${encodeURIComponent(`${builtin.file}.csv`)}`)
-  if (!res.ok) throw new Error(`타깃을 받지 못했습니다 (${res.status})`)
+  if (!res.ok) throw new Error(t('compare.targetFetchFailed', { status: res.status }))
   const target: Target = {
     id: builtin.id,
     name: builtin.name,

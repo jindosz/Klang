@@ -1,3 +1,4 @@
+import { t } from './i18n'
 // 내 귀 균형(좌·우 음량 맞추기) 계산. 순수 함수.
 // 시험: 순음을 양쪽에 틀고 슬라이더로 "머리 한가운데서 들리게" 맞추기를 6번(BALANCE_FREQS 순서).
 // 값의 뜻: "오른쪽을 왼쪽보다 몇 dB 크게 해야 가운데로 들리나"(양수 = 오른쪽이 덜 들림).
@@ -60,6 +61,6 @@ export function channelAttenuation(db: number): { left: number; right: number } 
 
 /** 화면 문구: "가운데" / "왼쪽 1.5dB 낮춤" / "오른쪽 1.5dB 낮춤" */
 export function balanceLabel(db: number): string {
-  if (db === 0) return '가운데'
-  return `${db > 0 ? '왼쪽' : '오른쪽'} ${Math.abs(db)}dB 낮춤`
+  if (db === 0) return t('ear.center')
+  return t('ear.balanceLow', { side: t(db > 0 ? 'ear.left' : 'ear.right'), db: Math.abs(db) })
 }

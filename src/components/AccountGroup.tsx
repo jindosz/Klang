@@ -12,14 +12,15 @@ import { Modal } from './Modal'
 import { ToggleButton } from './ToggleButton'
 import { Help } from './Help'
 import { SignInDialog } from './SignInDialog'
+import { dateLocale, t } from '../i18n'
 
 /** "방금" / "3분 전" / "2시간 전" / "11월 20일" */
-function ago(t: number): string {
-  const s = (Date.now() - t) / 1000
-  if (s < 60) return '방금'
-  if (s < 3600) return `${Math.floor(s / 60)}분 전`
-  if (s < 86400) return `${Math.floor(s / 3600)}시간 전`
-  return new Date(t).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })
+function ago(time: number): string {
+  const s = (Date.now() - time) / 1000
+  if (s < 60) return t('account.agoNow')
+  if (s < 3600) return t('account.agoMinutes', { n: Math.floor(s / 60) })
+  if (s < 86400) return t('account.agoHours', { n: Math.floor(s / 3600) })
+  return new Date(time).toLocaleDateString(dateLocale(), { month: 'long', day: 'numeric' })
 }
 
 /** 설정 맨 위 한 줄: "계정 · 이메일(또는 로그인 / 가입)" › */
@@ -34,12 +35,12 @@ export function AccountRow() {
 
   const disabled = !account.loaded || !account.configured
   const right = !account.loaded
-    ? '불러오는 중…'
+    ? t('account.loading')
     : !account.configured
-      ? '서버가 설정되지 않았어요'
+      ? t('account.notConfigured')
       : account.user
         ? account.user.email
-        : '로그인 / 가입'
+        : t('account.signInUp')
   return (
     <>
       <button
@@ -48,10 +49,10 @@ export function AccountRow() {
         disabled={disabled}
         onClick={() => (account.user ? setOpen(true) : setSigningIn(true))}
       >
-        <span>계정</span>
+        <span>{t('account.title')}</span>
         <span className="account-entry-value muted small">
           {right}
-          {account.user && account.syncing && ' · 동기화 중…'}
+          {account.user && account.syncing && t('account.syncingSuffix')}
         </span>
         <ChevronRightIcon />
       </button>
@@ -68,31 +69,31 @@ function AccountDialog({ open, onClose }: { open: boolean; onClose: () => void }
 
   async function removeAccount() {
     const ok = await askConfirm({
-      title: '계정 삭제',
-      message: '서버에 올린 내 데이터와 계정을 지울까요? 이 기기의 데이터는 그대로 남아요.',
-      ok: '계정 삭제',
+      title: t('account.deleteAccount'),
+      message: t('account.deleteConfirm'),
+      ok: t('account.deleteAccount'),
       danger: true,
     })
     if (!ok) return
-    showToast('계정을 지우는 중…', 10000)
+    showToast(t('account.deleting'), 10000)
     try {
       await deleteAccountAndData()
-      showToast('계정을 지웠어요')
+      showToast(t('account.deleted'))
       onClose()
     } catch (err) {
-      showToast(err instanceof Error ? err.message : '계정을 지우지 못했어요')
+      showToast(err instanceof Error ? err.message : t('account.deleteFailed'))
     }
   }
 
   async function signOut() {
     await signOutAccount()
-    showToast('로그아웃했어요(이 기기 데이터는 그대로예요)')
+    showToast(t('account.signedOut'))
     onClose()
   }
 
   const user = account.user
   return (
-    <Modal open={open} onClose={onClose} title="계정">
+    <Modal open={open} onClose={onClose} title={t('account.title')}>
       {user && (
         <div className="settings">
           {/* 이메일이 길어도 버튼이 밀려나지 않게: 이메일·상태는 두 줄로, 길면 … */}
@@ -101,21 +102,21 @@ function AccountDialog({ open, onClose }: { open: boolean; onClose: () => void }
               <span className="account-email">{user.email}</span>
               <span className="muted small">
                 {account.syncing
-                  ? '동기화 중…'
+                  ? t('account.syncing')
                   : account.error
                     ? account.error
                     : account.lastSyncAt
-                      ? `${ago(account.lastSyncAt)} 동기화`
-                      : '아직 동기화 안 함'}
+                      ? t('account.syncedAgo', { ago: ago(account.lastSyncAt) })
+                      : t('account.neverSynced')}
               </span>
             </span>
             <button type="button" className="small primary" disabled={account.syncing} onClick={() => void syncNow(true)}>
-              지금 동기화
+              {t('account.syncNow')}
             </button>
           </div>
           <div className="settings-row">
             <span>
-              내 귀 설정 동기화<span className="muted small"> · 균형·보정</span>
+              {t('account.syncEar')}<span className="muted small"> · {t('account.syncEarSub')}</span>
             </span>
             <ToggleButton
               small
@@ -129,19 +130,16 @@ function AccountDialog({ open, onClose }: { open: boolean; onClose: () => void }
                 }
               }}
             >
-              {syncEar ? '켜짐' : '꺼짐'}
+              {syncEar ? t('common.on') : t('common.off')}
             </ToggleButton>
           </div>
           <button type="button" className="settings-row settings-link" onClick={() => void signOut()}>
-            <span>로그아웃</span>
+            <span>{t('account.signOut')}</span>
           </button>
           <button type="button" className="settings-row settings-link danger-text" onClick={() => void removeAccount()}>
-            <span>계정 삭제</span>
+            <span>{t('account.deleteAccount')}</span>
           </button>
-          <Help>
-            로그인한 기기끼리 기기·측정치·내 타깃·비교 탭·EQ를 자동으로 맞춰요(고친 뒤 30초, 앱을 열거나 다시 볼 때). 내 귀 설정은 켰을
-            때만 올라가요. 로그아웃하거나 계정을 지워도 이 기기의 데이터는 그대로예요.
-          </Help>
+          <Help>{t('account.syncHelp')}</Help>
         </div>
       )}
     </Modal>

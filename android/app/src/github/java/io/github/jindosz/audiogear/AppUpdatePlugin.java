@@ -56,7 +56,7 @@ public class AppUpdatePlugin extends Plugin {
         String url = call.getString("url");
         String fileName = call.getString("fileName", "update.apk");
         if (url == null || !url.startsWith("https://")) {
-            call.reject("업데이트 주소가 올바르지 않아요");
+            call.reject(getContext().getString(R.string.update_bad_url));
             return;
         }
         // 받기는 시간이 걸려서 화면(메인) 스레드가 아닌 다른 스레드에서 한다
@@ -66,7 +66,7 @@ public class AppUpdatePlugin extends Plugin {
                 openInstaller(apk);
                 call.resolve();
             } catch (Exception e) {
-                call.reject("업데이트를 받지 못했어요: " + e.getMessage());
+                call.reject(getContext().getString(R.string.update_download_failed, e.getMessage()));
             }
         }).start();
     }
@@ -74,7 +74,7 @@ public class AppUpdatePlugin extends Plugin {
     /** 앱 캐시 폴더의 updates/에 받는다. 예전에 받아 둔 APK는 먼저 지운다 */
     private File download(String address, String fileName) throws Exception {
         File dir = new File(getContext().getCacheDir(), "updates");
-        if (!dir.exists() && !dir.mkdirs()) throw new Exception("저장할 폴더를 만들지 못했어요");
+        if (!dir.exists() && !dir.mkdirs()) throw new Exception(getContext().getString(R.string.update_mkdir_failed));
         File[] old = dir.listFiles();
         if (old != null) for (File f : old) f.delete();
         File target = new File(dir, fileName);

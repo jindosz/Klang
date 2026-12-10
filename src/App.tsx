@@ -13,6 +13,7 @@ import { Sidebar, type Page } from './components/Sidebar'
 import { setupAutoUpdate } from './appUpdate'
 import { retryFailedSummaries } from './summaryJob'
 import { EQ_ACTIVE_KEY, readPref, writePref } from './localPrefs'
+import { t } from './i18n'
 import type { DeviceCategory } from './types'
 import { describeCleanup, useStartupCleanup } from './useStartupCleanup'
 import { useTabs } from './useTabs'
@@ -63,8 +64,8 @@ function App() {
     <div className="app" style={{ '--list-width': `${listWidth}px` } as CSSProperties}>
       {cleanup.result && (
         <div className="toast" role="status">
-          저장된 기기를 정리했습니다: {describeCleanup(cleanup.result)}
-          <button type="button" onClick={cleanup.dismiss} aria-label="안내 닫기">
+          {t('pc.app.cleanupDone', { result: describeCleanup(cleanup.result) })}
+          <button type="button" onClick={cleanup.dismiss} aria-label={t('pc.app.dismissNotice')}>
             <CloseIcon size={16} />
           </button>
         </div>

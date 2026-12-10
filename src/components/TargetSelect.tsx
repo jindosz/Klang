@@ -9,6 +9,7 @@ import type { DeviceCategory } from '../types'
 import { CustomTargetDialog } from './CustomTargetDialog'
 import { Select } from './Select'
 import { askConfirm } from '../confirm'
+import { t } from '../i18n'
 
 interface Props {
   tabId: string
@@ -50,9 +51,9 @@ export function TargetSelect({ tabId, targetId, category }: Props) {
   async function handleDelete() {
     if (!current) return
     const ok = await askConfirm({
-      title: '타깃 삭제',
-      message: `내 타깃 "${current.name}"을 삭제할까요? 이 타깃을 쓰는 모든 탭에서 빠져요.`,
-      ok: '삭제',
+      title: t('compare.deleteTargetTitle'),
+      message: t('compare.deleteTargetMessage', { name: current.name }),
+      ok: t('common.delete'),
       danger: true,
     })
     if (!ok) return
@@ -66,12 +67,12 @@ export function TargetSelect({ tabId, targetId, category }: Props) {
     // 팝업은 <label> 바깥에 둔다. label 안에 있으면 팝업 안을 클릭할 때 드롭다운이 대신 눌린다
     <>
       <label>
-        타깃{' '}
+        {t('compare.targetWord')}{' '}
         <Select value={targetId ?? ''} onChange={(e) => handleChange(e.target.value)} disabled={loading}>
-          <option value="">없음</option>
+          <option value="">{t('compare.none')}</option>
           {customTargets && customTargets.length > 0 && (
             // optgroup: 선택지를 제목 아래로 묶어 보여준다
-            <optgroup label="내 타깃">
+            <optgroup label={t('compare.myTargets')}>
               {customTargets.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name} ({categoryLabels[t.category]}, {rigLabels[t.rig]})
@@ -80,7 +81,7 @@ export function TargetSelect({ tabId, targetId, category }: Props) {
             </optgroup>
           )}
           {groups.map((c) => (
-            <optgroup key={c} label={`${categoryLabels[c]}용`}>
+            <optgroup key={c} label={t('compare.forCategory', { label: categoryLabels[c] })}>
               {BUILTIN_TARGETS.filter((t) => t.category === c).map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name} ({rigLabels[t.rig]})
@@ -88,14 +89,14 @@ export function TargetSelect({ tabId, targetId, category }: Props) {
               ))}
             </optgroup>
           ))}
-          <option value={UPLOAD}>+ CSV 불러오기…</option>
+          <option value={UPLOAD}>{t('compare.importCsvOption')}</option>
         </Select>
         {current && (
-          <button type="button" className="link danger small" onClick={handleDelete} title="이 내 타깃 삭제">
-            삭제
+          <button type="button" className="link danger small" onClick={handleDelete} title={t('compare.deleteThisTarget')}>
+            {t('common.delete')}
           </button>
         )}
-        {loading && <span className="muted small"> 받는 중…</span>}
+        {loading && <span className="muted small"> {t('compare.downloading')}</span>}
         {error && <span className="error small"> {error}</span>}
       </label>
       <CustomTargetDialog

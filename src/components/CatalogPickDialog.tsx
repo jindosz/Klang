@@ -1,6 +1,7 @@
 // EQ 화면의 "다른 기기 찾기" 팝업: 전체 기기 목록(AutoEQ + squig.link)에서 검색해 고르면
 // 그 기기의 측정치를 받아 DB에 저장하고 측정치 id를 돌려준다(기기 목록에서 기기를 누를 때와 같은 방식).
 // 맞출 측정자가 있으면 그 측정자의 측정치를 먼저 고른다(측정자가 다르면 EQ가 부정확해짐)
+import { t } from '../i18n'
 import { useState } from 'react'
 import { addFromCatalog, catalogSourceLabel } from '../catalog'
 import { isSameSource, pickCatalogEntry, searchCatalogDevices } from '../catalogPick'
@@ -43,7 +44,7 @@ function PickBody({ preferCategory, preferredSource, onPicked }: Omit<Props, 'op
     setError('')
     try {
       const { measurementId } = await addFromCatalog(entry, false)
-      if (!measurementId) throw new Error('측정치를 받지 못했어요')
+      if (!measurementId) throw new Error(t('device.errNoCurve'))
       onPicked(measurementId)
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
@@ -57,17 +58,17 @@ function PickBody({ preferCategory, preferredSource, onPicked }: Omit<Props, 'op
       <input
         type="search"
         data-autofocus
-        placeholder="기기 이름 검색"
-        aria-label="기기 이름 검색"
+        placeholder={t('device.searchByName')}
+        aria-label={t('device.searchByName')}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
-      {preferredSource && <p className="muted small">{sourceLabel(preferredSource)} 측정을 먼저 골라요</p>}
+      {preferredSource && <p className="muted small">{t('device.pickMeasurerFirst', { source: sourceLabel(preferredSource) })}</p>}
       {catalogError && <p className="error small">{catalogError}</p>}
       {error && <p className="error small">{error}</p>}
-      {!catalogDevices && !catalogError && <p className="muted small">목록 불러오는 중…</p>}
-      {catalogDevices && !squigReady && <p className="muted small">squig.link 목록은 아직 받는 중이에요</p>}
-      {catalogDevices && query.trim() && results.length === 0 && <p className="muted small">결과 없음</p>}
+      {!catalogDevices && !catalogError && <p className="muted small">{t('device.loadingList')}</p>}
+      {catalogDevices && !squigReady && <p className="muted small">{t('device.squigLoadingShort')}</p>}
+      {catalogDevices && query.trim() && results.length === 0 && <p className="muted small">{t('device.noResults')}</p>}
 
       <ul className="catalog-pick-list">
         {results.map((d) => {
@@ -85,8 +86,8 @@ function PickBody({ preferCategory, preferredSource, onPicked }: Omit<Props, 'op
                 <span className="eq-item-name">{d.name}</span>
                 <span className="muted small">
                   {busy === d.name
-                    ? '받는 중…'
-                    : `${categoryLabels[d.category]} · ${sourceLabel(catalogSourceLabel(entry))}${same ? ' (같은 측정자)' : ''}`}
+                    ? t('device.receiving')
+                    : t('device.pickRowSub', { category: categoryLabels[d.category], source: sourceLabel(catalogSourceLabel(entry)), same: same ? t('device.sameMeasurer') : '' })}
                 </span>
               </button>
             </li>

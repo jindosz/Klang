@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- 폰 시스템 언어가 한국어일 때 쓰는 알림·오류 문구(기본 영어는 values/strings.xml) -->
+<resources>
+    <string name="eq_channel_name">폰 전체 EQ</string>
+    <string name="eq_on_sessions">재생 앱 신호 방식으로 적용 중</string>
+    <string name="eq_on_global">폰 전체 소리에 적용 중</string>
+    <string name="eq_preparing">준비 중</string>
+    <string name="eq_turn_off">끄기</string>
+    <string name="eq_bad_values">EQ 값이 올바르지 않습니다(밴드 수가 맞지 않음)</string>
+    <string name="eq_apply_failed">EQ를 걸지 못했습니다: %1$s</string>
+    <string name="eq_read_failed">EQ 값을 읽지 못했습니다: %1$s</string>
+    <string name="eq_band_mismatch">밴드 수가 맞지 않습니다</string>
+    <string name="update_bad_url">업데이트 주소가 올바르지 않아요</string>
+    <string name="update_download_failed">업데이트를 받지 못했어요: %1$s</string>
+    <string name="update_mkdir_failed">저장할 폴더를 만들지 못했어요</string>
+</resources>

@@ -17,6 +17,7 @@ import { createPortal } from 'react-dom'
 import { CheckIcon, ChevronDownIcon, CloseIcon, SearchIcon } from './Icons'
 import { Modal } from './Modal'
 import { filterSelectItems } from '../listFilter'
+import { t } from '../i18n'
 
 /** onChange에 넘기는 값. 기존 코드의 e.target.value를 그대로 쓸 수 있게 <select>의 이벤트와 같은 모양 */
 export interface SelectChange {
@@ -153,7 +154,7 @@ export function Select({ value, onChange, children, disabled, title, className, 
   function openSheet() {
     // 시트 제목: aria-label → title → 감싼 <label>의 앞 글자("타깃", "차이 기준" 등) → "선택"
     const labelText = buttonRef.current?.closest('label')?.firstChild?.textContent?.trim()
-    setSheetTitle(ariaLabel ?? title ?? (labelText || '선택'))
+    setSheetTitle(ariaLabel ?? title ?? (labelText || t('compare.select')))
     setQuery('')
     setOpen(true)
   }
@@ -201,8 +202,8 @@ export function Select({ value, onChange, children, disabled, title, className, 
                     pick(firstMatch)
                   }
                 }}
-                placeholder={searchPlaceholder ?? '검색'}
-                aria-label={searchPlaceholder ?? '검색'}
+                placeholder={searchPlaceholder ?? t('compare.search')}
+                aria-label={searchPlaceholder ?? t('compare.search')}
               />
               {query && (
                 <button
@@ -212,7 +213,7 @@ export function Select({ value, onChange, children, disabled, title, className, 
                     setQuery('')
                     searchRef.current?.focus()
                   }}
-                  aria-label="검색어 지우기"
+                  aria-label={t('compare.clearSearch')}
                 >
                   <CloseIcon size={14} />
                 </button>
@@ -221,7 +222,7 @@ export function Select({ value, onChange, children, disabled, title, className, 
           )}
           <ul className="select-sheet" role="listbox" ref={listRef}>
             {filteredGroups.length === 0 ? (
-              <li className="select-empty muted small">검색 결과가 없어요</li>
+              <li className="select-empty muted small">{t('compare.noResults')}</li>
             ) : (
               filteredGroups.map((g, gi) => (
                 <li key={gi} className="select-group">

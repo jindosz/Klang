@@ -13,6 +13,7 @@ import {
 import { showToast } from '../toast'
 import { Modal } from './Modal'
 import { SegmentedGroup } from './SegmentedGroup'
+import { dateLocale, t } from '../i18n'
 
 interface Props {
   open: boolean
@@ -22,15 +23,15 @@ interface Props {
 type Filter = 'all' | FeedbackCategory
 
 const FILTERS: { value: Filter; label: string }[] = [
-  { value: 'all', label: '전체' },
-  { value: 'bug', label: '버그' },
-  { value: 'idea', label: '개선' },
-  { value: 'other', label: '기타' },
+  { value: 'all', label: t('account.fbAll') },
+  { value: 'bug', label: t('account.fbBug') },
+  { value: 'idea', label: t('account.fbIdea') },
+  { value: 'other', label: t('account.fbOther') },
 ]
 
 function formatTime(ms: number): string {
   if (!ms) return ''
-  return new Date(ms).toLocaleString('ko-KR', {
+  return new Date(ms).toLocaleString(dateLocale(), {
     month: 'numeric',
     day: 'numeric',
     hour: '2-digit',
@@ -51,7 +52,7 @@ export function FeedbackAdminDialog({ open, onClose }: Props) {
     try {
       setItems(await listFeedback())
     } catch (err) {
-      setError(err instanceof Error ? err.message : '불러오지 못했어요. Firebase 규칙을 게시했는지 확인해 주세요')
+      setError(err instanceof Error ? err.message : t('account.fbLoadFailed'))
     } finally {
       setLoading(false)
     }
@@ -64,26 +65,26 @@ export function FeedbackAdminDialog({ open, onClose }: Props) {
   async function handleCopy(item: FeedbackRecord) {
     try {
       await navigator.clipboard.writeText(formatFeedbackForAi(item))
-      showToast('복사했어요')
+      showToast(t('account.copied'))
     } catch {
-      showToast('복사하지 못했어요')
+      showToast(t('account.copyFailed'))
     }
   }
 
   async function handleDelete(item: FeedbackRecord) {
     const ok = await askConfirm({
-      title: '피드백 삭제',
-      message: '이 피드백을 서버에서 삭제할까요?',
-      ok: '삭제',
+      title: t('account.fbDeleteTitle'),
+      message: t('account.fbDeleteMessage'),
+      ok: t('common.delete'),
       danger: true,
     })
     if (!ok) return
     try {
       await deleteFeedback(item.id)
       setItems((prev) => prev.filter((x) => x.id !== item.id))
-      showToast('삭제했어요')
+      showToast(t('account.fbDeleted'))
     } catch (err) {
-      showToast(err instanceof Error ? err.message : '삭제하지 못했어요')
+      showToast(err instanceof Error ? err.message : t('account.fbDeleteFailed'))
     }
   }
 
@@ -91,10 +92,10 @@ export function FeedbackAdminDialog({ open, onClose }: Props) {
 
   return (
     <>
-      <Modal open={open} onClose={onClose} title={`받은 피드백 (${items.length})`}>
+      <Modal open={open} onClose={onClose} title={t('account.fbReceived', { n: items.length })}>
         <div className="feedback-admin">
           <div className="row feedback-admin-bar">
-            <SegmentedGroup className="small" label="종류 필터">
+            <SegmentedGroup className="small" label={t('account.fbFilter')}>
               {FILTERS.map((f) => (
                 <button
                   key={f.value}
@@ -108,14 +109,14 @@ export function FeedbackAdminDialog({ open, onClose }: Props) {
               ))}
             </SegmentedGroup>
             <button type="button" className="small" onClick={() => void reload()} disabled={loading}>
-              {loading ? '불러오는 중…' : '새로고침'}
+              {loading ? t('account.loading') : t('account.fbRefresh')}
             </button>
           </div>
 
           {error && <p className="error small">{error}</p>}
 
           {!loading && !error && visible.length === 0 && (
-            <p className="muted small feedback-admin-empty">받은 피드백이 없어요.</p>
+            <p className="muted small feedback-admin-empty">{t('account.fbEmpty')}</p>
           )}
 
           <ul className="feedback-list">
@@ -126,10 +127,10 @@ export function FeedbackAdminDialog({ open, onClose }: Props) {
                   <span className="small muted">{formatTime(item.createdAt)}</span>
                   <span className="feedback-card-actions">
                     <button type="button" className="small" onClick={() => void handleCopy(item)}>
-                      복사
+                      {t('account.fbCopy')}
                     </button>
                     <button type="button" className="small danger" onClick={() => void handleDelete(item)}>
-                      삭제
+                      {t('common.delete')}
                     </button>
                   </span>
                 </div>
@@ -139,14 +140,14 @@ export function FeedbackAdminDialog({ open, onClose }: Props) {
                     type="button"
                     className="feedback-card-img-btn"
                     onClick={() => setZoomImage(item.image!)}
-                    title="크게 보기"
+                    title={t('account.fbZoom')}
                   >
-                    <img src={item.image} alt="첨부 스크린샷" />
+                    <img src={item.image} alt={t('account.fbScreenshot')} />
                   </button>
                 )}
                 <div className="feedback-card-meta small muted">
                   <span>{item.env}</span>
-                  {item.contact && <span>연락처: {item.contact}</span>}
+                  {item.contact && <span>{t('account.fbContact', { contact: item.contact })}</span>}
                 </div>
               </li>
             ))}
@@ -154,10 +155,10 @@ export function FeedbackAdminDialog({ open, onClose }: Props) {
         </div>
       </Modal>
 
-      <Modal open={zoomImage !== null} onClose={() => setZoomImage(null)} title="스크린샷 크게 보기">
+      <Modal open={zoomImage !== null} onClose={() => setZoomImage(null)} title={t('account.fbZoomTitle')}>
         {zoomImage && (
           <div className="feedback-lightbox">
-            <img src={zoomImage} alt="첨부 스크린샷 원본" />
+            <img src={zoomImage} alt={t('account.fbScreenshotOriginal')} />
           </div>
         )}
       </Modal>

@@ -1,4 +1,5 @@
 // 카탈로그에 없는 기기를 직접 입력해 등록하는 폼 (기기 추가 팝업 안에서 사용)
+import { t } from '../i18n'
 import { useState, type FormEvent } from 'react'
 import { categoryLabels } from '../labels'
 import { addDevice } from '../repo'
@@ -32,10 +33,10 @@ export function DeviceForm({ onAdded }: Props) {
 
   return (
     <form className="card form" onSubmit={handleSubmit}>
-      <h2>직접 추가</h2>
+      <h2>{t('device.addManual')}</h2>
       <div className="row">
-        <input placeholder="브랜드" value={brand} onChange={(e) => setBrand(e.target.value)} required />
-        <input placeholder="모델명" value={model} onChange={(e) => setModel(e.target.value)} required />
+        <input placeholder={t('device.brand')} value={brand} onChange={(e) => setBrand(e.target.value)} required />
+        <input placeholder={t('device.modelName')} value={model} onChange={(e) => setModel(e.target.value)} required />
         <Select value={category} onChange={(e) => setCategory(e.target.value as DeviceCategory)}>
           {Object.entries(categoryLabels).map(([value, label]) => (
             <option key={value} value={value}>
@@ -44,11 +45,11 @@ export function DeviceForm({ onAdded }: Props) {
           ))}
         </Select>
         <ToggleButton on={owned} onChange={setOwned}>
-          보유
+          {t('device.owned')}
         </ToggleButton>
       </div>
-      <input placeholder="메모 (선택)" value={notes} onChange={(e) => setNotes(e.target.value)} />
-      <button type="submit">등록</button>
+      <input placeholder={t('device.notesOpt')} value={notes} onChange={(e) => setNotes(e.target.value)} />
+      <button type="submit">{t('device.register')}</button>
     </form>
   )
 }

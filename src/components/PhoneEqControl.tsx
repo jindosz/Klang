@@ -16,6 +16,7 @@ import {
   useEqStatus,
 } from '../eqEngine'
 import type { PhoneEqSettings } from '../eqDevice'
+import { t } from '../i18n'
 import { ToggleButton } from './ToggleButton'
 
 /** 버튼을 누르는 동안의 상태와 오류를 함께 다룬다 */
@@ -56,15 +57,15 @@ export function PhoneEqStatusBar() {
   return (
     <div className="phone-eq-status small">
       <span>
-        지금 폰에 적용 중: <strong>{status.name}</strong>
-        {status.mode === 'sessions' && ' (재생 앱 신호 방식)'}
+        {t('eq.phoneApplied')} <strong>{status.name}</strong>
+        {status.mode === 'sessions' && t('eq.sessionMode')}
         {!balanceOnly && balance?.on && balance.db !== 0 && (
-          <span className="muted"> · 균형 {balance.db > 0 ? '왼쪽' : '오른쪽'} −{Math.abs(balance.db)}dB</span>
+          <span className="muted"> · {t('eq.balanceInfo', { side: balance.db > 0 ? t('eq.sideLeft') : t('eq.sideRight'), db: Math.abs(balance.db) })}</span>
         )}
-        {!balanceOnly && earProfile?.on && <span className="muted"> · 내 귀 보정</span>}
+        {!balanceOnly && earProfile?.on && <span className="muted"> · {t('eq.earOnlyName')}</span>}
       </span>
       <button type="button" onClick={() => run(off)} disabled={busy}>
-        끄기
+        {t('common.turnOff')}
       </button>
       {error && <span className="error">{error}</span>}
     </div>
@@ -110,11 +111,11 @@ export function PhoneEqControl({ presetId, name, eq }: Props) {
       <ToggleButton
         on={on}
         onChange={(next) => !busy && run(() => (next ? applyPreset(presetId, name, eq) : turnOffPhoneEq()))}
-        title="이 EQ를 폰 전체 소리(스포티파이 등)에 겁니다"
+        title={t('eq.applyTitle')}
       >
-        {busy ? '적용 중…' : on ? '폰에 적용 중' : '폰에 적용'}
+        {busy ? t('eq.applying') : on ? t('eq.applyOn') : t('eq.apply')}
       </ToggleButton>
-      {on && <span className="small muted">고치면 폰에도 바로 반영됩니다</span>}
+      {on && <span className="small muted">{t('eq.autoReflect')}</span>}
       {(error || autoError || status?.error) && <p className="error small">{error || autoError || status?.error}</p>}
     </div>
   )

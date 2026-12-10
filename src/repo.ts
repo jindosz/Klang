@@ -1,6 +1,7 @@
 // 데이터 읽기/쓰기 함수 모음.
 // 화면 코드는 db를 직접 건드리지 않고 이 함수들을 부른다.
 // 나중에 동기화(Supabase 등)를 붙일 때 이 파일만 고치면 되도록 하기 위함.
+import { t } from './i18n'
 import { db } from './db'
 import { BACKUP_APP, BACKUP_VERSION, type BackupData } from './backup'
 import { planDeviceCleanup } from './deviceCleanup'
@@ -145,11 +146,11 @@ export async function deleteMeasurement(id: string): Promise<void> {
 /** 새 비교 탭을 만들고 id를 돌려준다. 이름은 "비교 N" (지금 있는 번호 중 가장 큰 것 + 1) */
 export async function createTab(): Promise<string> {
   return db.transaction('rw', db.tabs, async () => {
-    const numbers = (await db.tabs.toArray()).map((t) => Number(t.name.match(/^비교 (\d+)$/)?.[1] ?? 0))
+    const numbers = (await db.tabs.toArray()).map((tab) => Number(tab.name.match(/^(?:Compare|비교) (\d+)$/)?.[1] ?? 0)) // i18n-ignore: 예전 한국어 이름도 번호로 센다
     const id = crypto.randomUUID()
     await db.tabs.add({
       id,
-      name: `비교 ${Math.max(0, ...numbers) + 1}`,
+      name: t('device.compareTabName', { n: Math.max(0, ...numbers) + 1 }),
       selections: [],
       normalizeHz: 1000,
       targetId: null,
@@ -183,7 +184,7 @@ export type ToggleResult = 'selected' | 'unselected' | 'full'
 export async function toggleSelection(tabId: string, measurementId: string): Promise<ToggleResult> {
   return db.transaction('rw', db.tabs, async () => {
     const tab = await db.tabs.get(tabId)
-    if (!tab) throw new Error('비교 탭을 찾을 수 없습니다.')
+    if (!tab) throw new Error(t('device.errTabNotFound'))
     const isSelected = tab.selections.some((s) => s.measurementId === measurementId)
     const next = isSelected
       ? removeSelection(tab.selections, [measurementId])

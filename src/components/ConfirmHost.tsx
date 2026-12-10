@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { setConfirmHandler, type ConfirmRequest } from '../confirm'
 import { Modal } from './Modal'
+import { t } from '../i18n'
 
 export function ConfirmHost() {
   const [request, setRequest] = useState<ConfirmRequest | null>(null)
@@ -21,16 +22,16 @@ export function ConfirmHost() {
   }
 
   return (
-    <Modal open={open} onClose={() => answer(null)} title={request?.title ?? '확인'}>
+    <Modal open={open} onClose={() => answer(null)} title={request?.title ?? t('common.ok')}>
       {request && (
         <div className="confirm">
           <p>{request.message}</p>
           <div className="confirm-actions">
             <button type="button" onClick={() => answer(false)}>
-              {request.cancel ?? '취소'}
+              {request.cancel ?? t('common.cancel')}
             </button>
             <button type="button" className={request.danger ? 'danger' : 'primary'} onClick={() => answer(true)} data-autofocus>
-              {request.ok ?? '확인'}
+              {request.ok ?? t('common.ok')}
             </button>
           </div>
         </div>

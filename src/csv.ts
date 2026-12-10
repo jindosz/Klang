@@ -1,5 +1,6 @@
 // 측정치 CSV(텍스트)를 FrCurve로 바꾸는 함수.
 // 화면이나 DB와 상관없는 "순수 함수"라서 따로 떼어 두면 테스트하기 쉽다.
+import { t } from './i18n'
 import type { FrCurve } from './types'
 
 export interface ParseResult {
@@ -40,7 +41,7 @@ export function parseFrCsv(text: string): ParseResult {
   const curve = points.filter((p, i) => i === 0 || p.freq !== points[i - 1].freq)
 
   if (curve.length < 2) {
-    throw new Error('주파수,dB 형식의 숫자 데이터를 2줄 이상 찾지 못했습니다.')
+    throw new Error(t('device.errCsv'))
   }
   return { curve, skippedLines }
 }

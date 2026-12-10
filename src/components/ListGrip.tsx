@@ -4,6 +4,7 @@
 // 높이는 .app의 CSS 변수 --list-h에 px로 적는다(중간 자리는 CSS 기본값으로 되돌림). 움직이는 효과는 CSS transition이 맡고,
 // 끄는 동안에는 .app에 sheet-dragging을 붙여 효과를 꺼서 손가락을 바로 따라오게 한다.
 // 끝을 알 수 없는 마우스·손가락 동작을 한 번에 다루려고 포인터 이벤트(pointerdown/move/up)를 쓴다
+import { t } from '../i18n'
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react'
 import { swallowNextClick } from '../swallowClick'
 import { clampListHeight, releaseSnap, sheetSnaps, tapSnap, type SheetSnaps } from '../listHeight'
@@ -111,8 +112,8 @@ export function ListGrip() {
     <button
       type="button"
       className="list-grip mobile-only"
-      aria-label="목록 높이 조절: 위아래로 끌거나 누르세요"
-      title="위아래로 끌거나 툭 밀어 목록 높이 조절, 누르면 펼치기/되돌리기"
+      aria-label={t('device.gripLabel')}
+      title={t('device.gripTitle')}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}

@@ -1,4 +1,5 @@
 // 저장한 EQ 목록 다루기(순수 함수): 같은 조합 찾기(중복 방지), 즐겨찾기·기기별 묶기, 검색.
+import { t } from './i18n'
 import { normalize } from './text'
 import type { EqPreset } from './types'
 
@@ -45,7 +46,7 @@ export function groupPresets(
 
   const groups: PresetGroup[] = []
   const favorites = shown.filter((p) => p.favorite).sort(byRecent)
-  if (favorites.length) groups.push({ key: 'favorites', title: '즐겨찾기', items: favorites })
+  if (favorites.length) groups.push({ key: 'favorites', title: t('eq.favorite'), items: favorites })
 
   const byDevice = new Map<string, EqPreset[]>()
   for (const p of shown) {

@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 // 내 귀 보정 측정 팝업: 준비(기기 고르기) → 왼쪽·오른쪽 귀 시험(삐 소리가 들리면 [들려요]) → 결과(EarEqResult).
 // 시험 중에는 폰에 걸린 EQ를 잠깐 끄고(setBypass), 끝나거나 닫으면 되돌린다. 중간에 닫으면 처음부터.
 // 계단법은 hearingTest.ts, 보정 계산은 earEq.ts, 소리는 tonePlayer.ts
@@ -62,7 +63,7 @@ function TestProgress({ ear, index, trial }: { ear: Ear; index: number; trial: n
     <div className="ear-eq-progress">
       <div className="ear-eq-progress-head">
         <span className="ear-balance-progress">
-          {ear === 'left' ? '왼쪽' : '오른쪽'} 귀 · {freqLabel(ORDER[index])}
+          {t('ear.earSide', { side: t(ear === 'left' ? 'ear.left' : 'ear.right') })} · {freqLabel(ORDER[index])}
         </span>
         <span className="muted small">{percent}%</span>
       </div>
@@ -70,7 +71,7 @@ function TestProgress({ ear, index, trial }: { ear: Ear; index: number; trial: n
         <div style={{ width: `${percent}%` }} />
       </div>
       <p className="muted small ear-eq-listening">
-        <i /> 듣는 중 · {index + 1}/{ORDER.length}단계 · {Math.max(trial, 1)}번째 소리
+        <i /> {t('ear.listening', { step: index + 1, total: ORDER.length, trial: Math.max(trial, 1) })}
       </p>
     </div>
   )
@@ -167,7 +168,7 @@ export function EarEqDialog({ open, onClose }: Props) {
     } catch (err) {
       if (!(err instanceof Cancelled)) {
         stopTest()
-        showToast('시험을 시작하지 못했어요')
+        showToast(t('ear.startFailed'))
         setStep({ kind: 'ready' })
       }
     }
@@ -187,7 +188,7 @@ export function EarEqDialog({ open, onClose }: Props) {
         profile.left.freqs,
       )
     } catch {
-      showToast('타깃을 받지 못해 기기 몫은 빼지 않았어요')
+      showToast(t('ear.noTargetNoDevice'))
     }
   }
 
@@ -265,7 +266,7 @@ export function EarEqDialog({ open, onClose }: Props) {
       await new Promise((r) => setTimeout(r, (end2 - ctx.currentTime) * 1000 + 200))
       void ctx.close()
     } catch {
-      showToast('소리를 내지 못했어요')
+      showToast(t('ear.toneFailed'))
     } finally {
       setChecking(false)
     }
@@ -273,7 +274,7 @@ export function EarEqDialog({ open, onClose }: Props) {
 
   async function save(p: EarProfile) {
     await saveEarProfile(p)
-    showToast(isAndroidApp() ? '저장하고 폰에 적용했어요' : '저장했어요')
+    showToast(isAndroidApp() ? t('ear.savedAndApplied') : t('common.saved'))
     close()
   }
 
@@ -284,15 +285,15 @@ export function EarEqDialog({ open, onClose }: Props) {
   }
 
   return (
-    <Modal open={open} onClose={close} title="내 귀 보정">
+    <Modal open={open} onClose={close} title={t('ear.eqTitle')}>
       <div className="ear-balance">
         {step.kind === 'ready' && (
           <>
-            <p>양쪽 귀에 작은 삐 소리를 들려줘요. 들리면 [들려요]를 눌러요. 5~8분 걸려요.</p>
+            <p>{t('ear.eqIntro')}</p>
             <label className="ear-eq-device">
-              <span className="muted small">지금 쓰는 기기</span>
+              <span className="muted small">{t('ear.currentDevice')}</span>
               <Select value={deviceChoice} onChange={(e) => setDeviceChoice(e.target.value)}>
-                <option value="">모름(기기 몫 빼지 않음)</option>
+                <option value="">{t('ear.deviceUnknown')}</option>
                 {options.map((o) => (
                   <option key={o.m.id} value={o.m.id}>
                     {o.label}
@@ -301,21 +302,16 @@ export function EarEqDialog({ open, onClose }: Props) {
               </Select>
             </label>
             {measurements && options.length === 0 && (
-              <p className="muted small">보유 기기가 없어요. 기기 목록에서 보유로 표시하면 고를 수 있어요</p>
+              <p className="muted small">{t('ear.noOwned')}</p>
             )}
-            <p className="warning small">측정치는 측정자마다 기준이 달라 원음을 해칠 수 있어요</p>
-            <Help>
-              조용한 곳에서 하고, 폰 볼륨은 평소 듣는 크기로 두고 시험 중엔 바꾸지 마세요. 무선 이어폰은 아주 작은 소리를 꺼 버릴 수 있어
-              유선이 더 정확해요. 이어폰 앱의 효과·노이즈 캔슬링·주변 소리 듣기와 삼성 사운드 효과는 꺼 주세요. 기기를 고르면 그 측정치가
-              타깃과 다른 만큼(기기 몫)을 빼는데, 측정치는 측정자·장비마다 기준이 달라 몇 dB씩 차이가 나서 원음을 해칠 수 있어요. 잘
-              모르겠으면 "모름"을 골라요(그럼 결과가 그 기기 전용이 돼요). 의료용 검사가 아니에요.
-            </Help>
+            <p className="warning small">{t('ear.measurerWarn')}</p>
+            <Help>{t('ear.eqHelp')}</Help>
             <div className="ear-balance-actions">
               <button type="button" onClick={() => void soundCheck()} disabled={checking}>
-                {checking ? '왼쪽 → 오른쪽…' : '소리 확인'}
+                {checking ? t('ear.soundChecking') : t('ear.soundCheck')}
               </button>
               <button type="button" className="primary" onClick={() => void begin()}>
-                시작
+                {t('ear.start')}
               </button>
             </div>
           </>
@@ -324,7 +320,7 @@ export function EarEqDialog({ open, onClose }: Props) {
         {step.kind === 'test' && (
           <>
             <TestProgress ear={step.ear} index={step.index} trial={trial} />
-            <p className="muted small">아주 작은 소리도 들리면 바로 눌러요. 안 들리면 그대로 기다려요(소리가 점점 커져요)</p>
+            <p className="muted small">{t('ear.testHint')}</p>
             <button
               type="button"
               className={`ear-eq-hear primary${flash ? ' flash' : ''}`}
@@ -333,7 +329,7 @@ export function EarEqDialog({ open, onClose }: Props) {
                 hear()
               }}
             >
-              들려요
+              {t('ear.iHearIt')}
             </button>
           </>
         )}

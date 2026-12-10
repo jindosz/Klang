@@ -13,6 +13,7 @@ import { showToast } from '../toast'
 import { CloseIcon } from './Icons'
 import { Modal } from './Modal'
 import { SegmentedGroup } from './SegmentedGroup'
+import { t } from '../i18n'
 
 interface Props {
   open: boolean
@@ -20,9 +21,9 @@ interface Props {
 }
 
 const CATEGORIES: { value: FeedbackCategory; label: string }[] = [
-  { value: 'bug', label: '버그 제보' },
-  { value: 'idea', label: '개선 제안' },
-  { value: 'other', label: '기타' },
+  { value: 'bug', label: t('account.fdBugReport') },
+  { value: 'idea', label: t('account.fdIdeaReport') },
+  { value: 'other', label: t('account.fbOther') },
 ]
 
 export function FeedbackDialog({ open, onClose }: Props) {
@@ -49,7 +50,7 @@ export function FeedbackDialog({ open, onClose }: Props) {
     try {
       setImage(await compressImageFile(file))
     } catch (e) {
-      setError(e instanceof Error ? e.message : '이미지를 첨부하지 못했어요')
+      setError(e instanceof Error ? e.message : t('account.fdAttachFailed'))
     } finally {
       setCompressing(false)
     }
@@ -86,10 +87,10 @@ export function FeedbackDialog({ open, onClose }: Props) {
       setMessage('')
       setContact('')
       setImage('')
-      showToast('소중한 의견 감사해요!')
+      showToast(t('account.fdThanks'))
       onClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : '보내지 못했어요. 인터넷 연결을 확인해 주세요')
+      setError(err instanceof Error ? err.message : t('account.fdSendFailed'))
     } finally {
       setSending(false)
     }
@@ -98,9 +99,9 @@ export function FeedbackDialog({ open, onClose }: Props) {
   const imageKb = image ? Math.max(1, Math.round(approxDataUrlBytes(image) / 1024)) : 0
 
   return (
-    <Modal open={open} onClose={onClose} title="의견·버그 제보">
+    <Modal open={open} onClose={onClose} title={t('account.fdTitle')}>
       <form className="feedback-form" onSubmit={handleSubmit} onPaste={handlePaste}>
-        <SegmentedGroup className="small" label="제보 종류">
+        <SegmentedGroup className="small" label={t('account.fdKind')}>
           {CATEGORIES.map((c) => (
             <button
               key={c.value}
@@ -115,16 +116,16 @@ export function FeedbackDialog({ open, onClose }: Props) {
         </SegmentedGroup>
 
         <label className="feedback-field">
-          <span className="small muted">내용</span>
+          <span className="small muted">{t('account.fdContent')}</span>
           <textarea
             rows={5}
             maxLength={FEEDBACK_LIMITS.messageMax}
             placeholder={
               category === 'bug'
-                ? '어떤 화면에서 어떤 문제가 생겼는지 적어 주세요.'
+                ? t('account.fdPlaceholderBug')
                 : category === 'idea'
-                  ? '있으면 좋을 기능이나 불편했던 점을 적어 주세요.'
-                  : '자유롭게 의견을 남겨 주세요.'
+                  ? t('account.fdPlaceholderIdea')
+                  : t('account.fdPlaceholderOther')
             }
             value={message}
             onChange={(e) => setMessage(e.target.value)}
@@ -135,22 +136,22 @@ export function FeedbackDialog({ open, onClose }: Props) {
         <div className="feedback-image-row">
           <input ref={fileRef} type="file" accept="image/*" onChange={handleFileChange} hidden />
           <button type="button" className="small" onClick={() => fileRef.current?.click()} disabled={compressing || sending}>
-            {compressing ? '이미지 줄이는 중…' : image ? '스크린샷 바꾸기' : '스크린샷 첨부'}
+            {compressing ? t('account.fdCompressing') : image ? t('account.fdChangeShot') : t('account.fdAttachShot')}
           </button>
           <span className="small muted">
-            {image ? `첨부됨 (약 ${imageKb}KB)` : '선택 · Ctrl+V로 바로 붙여넣기 가능'}
+            {image ? t('account.fdAttached', { kb: imageKb }) : t('account.fdAttachHint')}
           </span>
         </div>
 
         {image && (
           <div className="feedback-preview">
-            <img src={image} alt="첨부한 스크린샷 미리 보기" />
+            <img src={image} alt={t('account.fdPreview')} />
             <button
               type="button"
               className="icon-btn small feedback-preview-remove"
               onClick={() => setImage('')}
-              aria-label="첨부 이미지 지우기"
-              title="지우기"
+              aria-label={t('account.fdRemoveImage')}
+              title={t('account.fdRemove')}
             >
               <CloseIcon size={15} />
             </button>
@@ -158,27 +159,27 @@ export function FeedbackDialog({ open, onClose }: Props) {
         )}
 
         <label className="feedback-field">
-          <span className="small muted">연락처·닉네임 (선택)</span>
+          <span className="small muted">{t('account.fdContact')}</span>
           <input
             type="text"
             maxLength={FEEDBACK_LIMITS.contactMax}
-            placeholder="답변이 필요할 때만 적어 주세요"
+            placeholder={t('account.fdContactPlaceholder')}
             value={contact}
             onChange={(e) => setContact(e.target.value)}
             disabled={sending}
           />
         </label>
 
-        <p className="small muted feedback-env">함께 전송되는 정보: {env}</p>
+        <p className="small muted feedback-env">{t('account.fdEnv', { env })}</p>
 
         {error && <p className="error small">{error}</p>}
 
         <div className="row feedback-actions">
           <button type="button" onClick={onClose} disabled={sending}>
-            취소
+            {t('common.cancel')}
           </button>
           <button type="submit" className="primary" disabled={sending || compressing || !message.trim()}>
-            {sending ? '보내는 중…' : '보내기'}
+            {sending ? t('account.fdSending') : t('account.fdSend')}
           </button>
         </div>
       </form>

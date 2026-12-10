@@ -3,6 +3,7 @@ import { categoryLabels } from '../labels'
 import type { DeviceCategory } from '../types'
 import { setThemePref, useResolvedTheme } from '../theme'
 import { EarphoneIcon, EqIcon, GraphIcon, HeadphoneIcon, MoonIcon, SettingsIcon, SunIcon } from './Icons'
+import { t } from '../i18n'
 
 /** 오른쪽에 보이는 화면: 기기 목록과 비교 그래프, 또는 EQ */
 export type Page = 'devices' | 'eq'
@@ -24,7 +25,7 @@ export function Sidebar({ category, page, onChange, onOpenEq, onOpenSettings }: 
   // 테마 버튼: 지금 보이는 테마의 반대로 바로 바꾼다. "시스템 설정 따르기"는 설정 팝업에서 고른다
   const theme = useResolvedTheme()
   const next = theme === 'dark' ? 'light' : 'dark'
-  const themeLabel = next === 'dark' ? '다크 모드로' : '라이트 모드로'
+  const themeLabel = next === 'dark' ? t('compare.toDark') : t('compare.toLight')
   return (
     <nav className="sidebar">
       {(Object.keys(categoryLabels) as DeviceCategory[]).map((c) => {
@@ -44,7 +45,7 @@ export function Sidebar({ category, page, onChange, onOpenEq, onOpenSettings }: 
         aria-pressed={page === 'devices'}
       >
         <GraphIcon />
-        <span>그래프</span>
+        <span>{t('compare.navGraph')}</span>
       </button>
       <button className={page === 'eq' ? 'nav-item active' : 'nav-item'} onClick={onOpenEq} aria-pressed={page === 'eq'}>
         <EqIcon />
@@ -53,7 +54,7 @@ export function Sidebar({ category, page, onChange, onOpenEq, onOpenSettings }: 
       <button className="nav-item theme" onClick={() => setThemePref(next)} title={themeLabel} aria-label={themeLabel}>
         {next === 'dark' ? <MoonIcon /> : <SunIcon />}
       </button>
-      <button className="nav-item settings" onClick={onOpenSettings} title="설정 (백업·테마 등)" aria-label="설정">
+      <button className="nav-item settings" onClick={onOpenSettings} title={t('compare.settingsTitle')} aria-label={t('compare.settings')}>
         <SettingsIcon />
       </button>
     </nav>

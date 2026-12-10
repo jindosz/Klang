@@ -1071,6 +1071,8 @@ button.toggle.on {
 .estimated {
   font-style: italic;
   opacity: 0.75;
+  /* 기울어진 글자 끝이 잘리지 않게(줄임표로 자르는 칸 안에서 "Wired"의 d가 잘렸음) */
+  padding-right: 0.15em;
 }
 
 .spec-hint {

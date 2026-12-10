@@ -1,6 +1,7 @@
 // "전체 기기 카탈로그": AutoEQ 공개 목록 + squig.link 목록(squig.ts).
 // https://github.com/jaakkopasanen/AutoEq (코드는 MIT 라이선스, 측정치 저작권은 각 측정자에게 있음)
 // 측정치는 앱에 넣어 배포하지 않고, 사용자가 고를 때만 받아 출처를 붙여 저장한다.
+import { t } from './i18n'
 import { dbAt } from './curve'
 import { parseFrCsv } from './csv'
 import { addDevice, addMeasurement, findDeviceByName, getMeta, listMeasurementsByDevice, setMeta } from './repo'
@@ -93,7 +94,7 @@ const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
 
 async function fetchText(file: string): Promise<string> {
   const res = await fetch(`${RAW_BASE}/${file}`)
-  if (!res.ok) throw new Error(`목록을 받지 못했습니다 (${res.status})`)
+  if (!res.ok) throw new Error(t('device.errListFetch', { status: res.status }))
   return res.text()
 }
 
@@ -290,14 +291,14 @@ export async function fetchCatalogCurve(entry: CatalogEntry): Promise<FrCurve> {
     const curves = results.filter((c): c is FrCurve => c !== null)
     if (curves.length === 0) {
       const missing = statuses.length > 0 && statuses.every((code) => code === 404)
-      throw new Error(missing ? '측정치 파일이 없어요 (404)' : '측정치를 받지 못했습니다')
+      throw new Error(missing ? t('device.errCurveMissing') : t('device.errCurveFetch'))
     }
     return averageChannels(curves)
   }
   const fileName = entry.path.split('/').pop()
   const url = `${RAW_BASE}/${encodeURI(entry.path)}/${encodeURIComponent(`${fileName}.csv`)}`
   const res = await fetch(url)
-  if (!res.ok) throw new Error(`측정치를 받지 못했습니다 (${res.status})`)
+  if (!res.ok) throw new Error(t('device.errCurveFetchStatus', { status: res.status }))
   return parseFrCsv(await res.text()).curve
 }
 

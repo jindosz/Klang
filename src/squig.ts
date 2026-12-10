@@ -5,6 +5,7 @@
 // - 측정치: <사이트 주소>/data/<파일 이름> L.txt, R.txt (REW 텍스트 형식, 왼쪽·오른쪽)
 // 모두 CORS를 허용해서 브라우저에서 바로 받을 수 있다.
 // 측정치의 권리는 각 리뷰어에게 있으므로 AutoEQ처럼 고를 때만 받고, 출처(사이트 이름)를 붙여 저장한다.
+import { t } from './i18n'
 import type { CatalogEntry } from './catalog'
 import { cleanName, cleanPart, IEM_IN_NAME, stripTag } from './nameClean'
 import { getMeta, setMeta } from './repo'
@@ -199,7 +200,7 @@ export function loadSquigCatalog(): Promise<CatalogEntry[]> {
       return toEntries(JSON.parse(saved.value) as StoredDb[])
     }
     const dbs = await downloadAll(reportProgress)
-    if (dbs.length === 0) throw new Error('squig.link 목록을 받지 못했습니다.')
+    if (dbs.length === 0) throw new Error(t('device.errSquigList'))
     await setMeta(CACHE_KEY, JSON.stringify(dbs))
     return toEntries(dbs)
   })().catch((err) => {

@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react'
 import type { EarLayer } from './earEq'
 import { toDeviceEq, type PhoneEqSettings } from './eqDevice'
 import { EQ_APPLIED_KEY, readPref, writePref } from './localPrefs'
+import { t } from './i18n'
 import { isAndroidApp } from './platform'
 
 export interface EqStatus {
@@ -55,7 +56,7 @@ interface SystemEqPlugin {
 
 const noneEngine: EqEngine = {
   kind: 'none',
-  apply: async () => ({ on: false, error: '이 기기에서는 폰 전체 EQ를 쓸 수 없습니다' }),
+  apply: async () => ({ on: false, error: t('eq.noSystemEq') }),
   off: async () => ({ on: false }),
   status: async () => ({ on: false }),
   setBalance: async () => {},
@@ -92,7 +93,7 @@ function androidEngine(): EqEngine {
         plugin
           .status()
           .then(resolve)
-          .catch(() => resolve({ on: false, error: '폰 EQ 상태를 알 수 없습니다' }))
+          .catch(() => resolve({ on: false, error: t('eq.statusUnknown') }))
       }, RESULT_TIMEOUT_MS)
       listeners.add(done)
     })
@@ -177,10 +178,15 @@ function setApplied(next: AppliedEq | null) {
 // ---- 내 귀 균형·보정(earBalanceStore.ts·earEqStore.ts가 값을 알려 준다. 이 파일이 스토어를 import하면 서로 물려서 거꾸로 등록받음) ----
 
 /** EQ 없이 내 귀 균형·보정만 걸려 있을 때 폰 상태·알림에 보이는 이름 */
-export const EAR_ONLY_NAME = '내 귀 보정'
+export const EAR_ONLY_NAME = t('eq.earOnlyName')
 /** 예전(내 귀 균형만 있던 때) 이름. 이 이름으로 걸려 있어도 같은 상태로 본다 */
-const LEGACY_EAR_ONLY_NAME = '내 귀 균형'
-export const isEarOnly = (s: EqStatus | null) => !!s?.on && (s.name === EAR_ONLY_NAME || s.name === LEGACY_EAR_ONLY_NAME)
+// 다른 언어로 걸어 둔 이름·예전 이름으로 걸려 있어도 같은 상태로 본다(저장된 값 비교용)
+const EAR_ONLY_NAMES = [
+  '내 귀 보정', // i18n-ignore: 저장된 이름 비교용
+  'Ear compensation',
+  '내 귀 균형', // i18n-ignore: 예전 저장 이름 비교용
+]
+export const isEarOnly = (s: EqStatus | null) => !!s?.on && (s.name === EAR_ONLY_NAME || EAR_ONLY_NAMES.includes(s.name ?? ''))
 
 interface BalanceProvider {
   /** 지금 걸 균형 값(꺼져 있으면 0) */

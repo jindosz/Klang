@@ -8,6 +8,7 @@ import type { DeviceCategory, Rig } from '../types'
 import { FilePicker } from './FilePicker'
 import { Modal } from './Modal'
 import { Select } from './Select'
+import { t } from '../i18n'
 
 interface Props {
   open: boolean
@@ -20,7 +21,7 @@ interface Props {
 
 export function CustomTargetDialog({ open, category, onClose, onSaved }: Props) {
   return (
-    <Modal open={open} onClose={onClose} title="타깃 CSV 불러오기">
+    <Modal open={open} onClose={onClose} title={t('compare.importTargetTitle')}>
       <CustomTargetForm initialCategory={category} onSaved={onSaved} />
     </Modal>
   )
@@ -67,29 +68,28 @@ function CustomTargetForm({
   return (
     <form className="form detail" onSubmit={handleSubmit}>
       <p className="muted small">
-        한 줄에 "주파수, dB" 형식의 CSV/텍스트 파일. 측정치 업로드와 같은 형식이고, AutoEQ·squig.link에서 받은 타깃
-        파일도 쓸 수 있습니다.
+        {t('compare.importTargetHelp')}
       </p>
-      <FilePicker accept=".csv,.txt,text/csv,text/plain" onChange={handleFile} label="CSV 파일 고르기" />
+      <FilePicker accept=".csv,.txt,text/csv,text/plain" onChange={handleFile} label={t('compare.pickCsv')} />
 
       {error && <p className="error">{error}</p>}
       {parsed && first && last && (
         <p className="muted small">
-          {parsed.curve.length}포인트 · {first.freq}Hz ~ {last.freq}Hz
-          {parsed.skippedLines > 0 && ` · 건너뛴 줄 ${parsed.skippedLines}개`}
+          {t('compare.pointsRange', { n: parsed.curve.length, lo: first.freq, hi: last.freq })}
+          {parsed.skippedLines > 0 && t('compare.skippedLines', { n: parsed.skippedLines })}
         </p>
       )}
 
       <div className="row">
-        <input placeholder="타깃 이름" value={name} onChange={(e) => setName(e.target.value)} required />
-        <Select value={category} onChange={(e) => setCategory(e.target.value as DeviceCategory)} title="카테고리">
+        <input placeholder={t('compare.targetName')} value={name} onChange={(e) => setName(e.target.value)} required />
+        <Select value={category} onChange={(e) => setCategory(e.target.value as DeviceCategory)} title={t('compare.category')}>
           {Object.entries(categoryLabels).map(([value, label]) => (
             <option key={value} value={value}>
-              {label}용
+              {t('compare.forCategory', { label })}
             </option>
           ))}
         </Select>
-        <Select value={rig} onChange={(e) => setRig(e.target.value as Rig)} title="이 타깃이 기준으로 삼는 측정 리그">
+        <Select value={rig} onChange={(e) => setRig(e.target.value as Rig)} title={t('compare.targetRigTitle')}>
           {Object.entries(rigLabels).map(([value, label]) => (
             <option key={value} value={value}>
               {label}
@@ -97,9 +97,9 @@ function CustomTargetForm({
           ))}
         </Select>
       </div>
-      <p className="muted small">리그는 리그 불일치 경고에 쓰입니다. 모르면 "기타"를 고르세요.</p>
+      <p className="muted small">{t('compare.rigNote')}</p>
       <button type="submit" disabled={!parsed || !name.trim()}>
-        저장하고 이 탭에 적용
+        {t('compare.saveAndApply')}
       </button>
     </form>
   )

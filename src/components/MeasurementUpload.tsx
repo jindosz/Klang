@@ -1,4 +1,5 @@
 // CSV 파일을 골라 측정치로 저장하는 폼
+import { t } from '../i18n'
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { parseFrCsv, type ParseResult } from '../csv'
 import { channelLabels, rigLabels } from '../labels'
@@ -54,36 +55,36 @@ export function MeasurementUpload({ deviceId, onDone }: Props) {
 
   return (
     <form className="upload form" onSubmit={handleSubmit}>
-      <FilePicker accept=".csv,.txt,text/csv,text/plain" onChange={handleFile} label="CSV 파일 고르기" />
+      <FilePicker accept=".csv,.txt,text/csv,text/plain" onChange={handleFile} label={t('device.pickCsv')} />
 
       {error && <p className="error">{error}</p>}
       {parsed && first && last && (
         <p className="muted small">
-          {parsed.curve.length}포인트 · {first.freq}Hz ~ {last.freq}Hz
-          {parsed.skippedLines > 0 && ` · 건너뛴 줄 ${parsed.skippedLines}개`}
+          {t('device.pointsRange', { n: parsed.curve.length, from: first.freq, to: last.freq })}
+          {parsed.skippedLines > 0 && t('device.skippedLines', { n: parsed.skippedLines })}
         </p>
       )}
 
       <div className="row">
-        <input placeholder="구성 (예: 기본 팁, 벨루어 패드)" value={variant} onChange={(e) => setVariant(e.target.value)} />
-        <Select value={rig} onChange={(e) => setRig(e.target.value as Rig)} title="측정 리그">
+        <input placeholder={t('device.variantPh')} value={variant} onChange={(e) => setVariant(e.target.value)} />
+        <Select value={rig} onChange={(e) => setRig(e.target.value as Rig)} title={t('device.rigTitle')}>
           {Object.entries(rigLabels).map(([value, label]) => (
             <option key={value} value={value}>
               {label}
             </option>
           ))}
         </Select>
-        <Select value={channel} onChange={(e) => setChannel(e.target.value as Channel)} title="채널">
+        <Select value={channel} onChange={(e) => setChannel(e.target.value as Channel)} title={t('device.channel')}>
           {Object.entries(channelLabels).map(([value, label]) => (
             <option key={value} value={value}>
               {label}
             </option>
           ))}
         </Select>
-        <input placeholder="출처" value={source} onChange={(e) => setSource(e.target.value)} title="출처 (직접 측정이면 local)" />
+        <input placeholder={t('device.source')} value={source} onChange={(e) => setSource(e.target.value)} title={t('device.sourceTitle')} />
       </div>
       <button type="submit" disabled={!parsed}>
-        저장
+        {t('common.save')}
       </button>
     </form>
   )

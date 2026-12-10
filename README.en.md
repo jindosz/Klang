@@ -11,7 +11,7 @@ Search 13,000+ public measurements from AutoEQ and squig.link, compare them on o
 - **Android app**: [Releases → android-latest](https://github.com/jindosz/Klang/releases/tag/android-latest) ([install guide, Korean](docs/android-install.md))
 - **Web (PC · phone browser)**: **https://jindosz.github.io/Klang/** (installable to your home screen)
 
-> **Note:** the app interface is currently in **Korean only**. Screenshots below are from the Korean UI; button names are given in parentheses, e.g. **Apply to PC** (`PC에 적용`).
+> The app is available in **English and Korean**. It follows your browser language; switch any time in **Settings → Language** (or open https://jindosz.github.io/Klang/?lang=en). The screenshots below show the Korean UI.
 
 <p>
   <img src="docs/intro/img/pc-compare.png" alt="Comparison graph" width="720" />
@@ -27,10 +27,10 @@ Comparing, finding similar models and calculating EQ work the same on PC, phone 
 
 | ✓ What it does | ✕ What it doesn't |
 |---|---|
-| Search and compare measurements, find similar-sounding models | The interface is in Korean only for now |
-| Automatic EQ, fine-tune by dragging points on the graph | No system-wide EQ on iPhone (iOS doesn't allow it) |
-| **Windows PC app · Android app: system-wide EQ** | The PC app's EQ needs the free **VB-CABLE** driver and adds tens of ms of latency (for listening, not gaming) |
-| Export to Equalizer APO · Wavelet | No crinacle measurements (he doesn't want them reused) |
+| Search and compare measurements, find similar-sounding models | No system-wide EQ on iPhone (iOS doesn't allow it) |
+| Automatic EQ, fine-tune by dragging points on the graph | The PC app's EQ needs the free **VB-CABLE** driver and adds tens of ms of latency (for listening, not gaming) |
+| **Windows PC app · Android app: system-wide EQ** | No crinacle measurements (he doesn't want them reused) |
+| Export to Equalizer APO · Wavelet | |
 | PC ↔ phone auto sync, JSON backup | |
 
 ---
@@ -86,12 +86,12 @@ Comparing, finding similar models and calculating EQ work the same on PC, phone 
 Applies EQ directly to Spotify, YouTube and any other app.
 
 - **Windows PC app**
-  - One click on **Apply to PC** (`PC에 적용`) and all PC audio gets the EQ (via VB-CABLE)
+  - One click on **Apply to PC** and all PC audio gets the EQ (via VB-CABLE)
   - Switches the Windows default output automatically and restores the original device on exit
   - Keyboard volume keys follow the real output device
   - Right after auto EQ, applies **the exact target curve** (minimum-phase FIR)
 - **Android app**
-  - One tap on **Apply to phone** (`폰에 적용`) applies **the exact target curve** with 127 bands
+  - One tap on **Apply to phone** applies **the exact target curve** with 127 bands
   - Edits apply seamlessly 0.3 s later
   - Stays on after closing the app or rebooting; turn it off from the notification
   - **Ear balance and ear compensation** applied on top

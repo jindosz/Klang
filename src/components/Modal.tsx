@@ -3,6 +3,7 @@
 // 닫을 때는 .closing을 붙여 사라지는 애니메이션이 끝난 뒤 실제로 닫는다(CLOSE_MS).
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { CloseIcon } from './Icons'
+import { t } from '../i18n'
 
 interface Props {
   open: boolean
@@ -87,7 +88,7 @@ export function Modal({ open, onClose, title, children }: Props) {
     >
       <div className="dialog-head">
         <h2>{title}</h2>
-        <button className="link icon-close" onClick={onClose} aria-label="닫기">
+        <button className="link icon-close" onClick={onClose} aria-label={t('common.close')}>
           <CloseIcon size={20} />
         </button>
       </div>

@@ -2,6 +2,7 @@
 // <details>/<summary>는 누르면 펼치고 접는 HTML 기본 요소라 따로 상태 관리가 필요 없다
 import type { ReactNode } from 'react'
 import { InfoIcon } from './Icons'
+import { t } from '../i18n'
 
 interface Props {
   children: ReactNode
@@ -9,7 +10,7 @@ interface Props {
   label?: string
 }
 
-export function Help({ children, label = '도움말' }: Props) {
+export function Help({ children, label = t('common.help') }: Props) {
   return (
     <details className="help">
       <summary>

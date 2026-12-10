@@ -1,6 +1,7 @@
 // 측정치 미리 받기(추천용 데이터) 상자: 한 종류(헤드폰/이어폰)의 AutoEQ 추천 측정치를 요약해 저장한다(summaryJob.ts).
 // 몇 개 받았는지, 받기 시작/이어 받기/멈추기. 비슷한 기기 찾기 팝업과 설정 화면이 함께 쓴다.
 // 받아 두면 비슷한 기기 찾기의 후보가 되고, 기기 목록 줄에 성향 태그가 보인다
+import { t } from '../i18n'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { categoryLabels } from '../labels'
 import { getMeta, listSummaries } from '../repo'
@@ -31,31 +32,31 @@ export function CatalogDataBox({ category, saved: savedProp, title }: { category
   const percent = total ? Math.min(100, Math.round((saved / total) * 100)) : 0
 
   let message = ''
-  if (running && !thisJob && job.queued?.includes(category)) message = '[전체 받기] 차례를 기다리는 중이에요'
-  else if (running && !thisJob) message = '다른 종류를 받는 중이에요'
-  else if (running && job.retrying) message = `실패했던 것 다시 받는 중 ${percent}%`
-  else if (running) message = `받는 중 ${percent}% (닫아도 계속 받아요)`
-  else if (thisJob && job.status === 'error') message = `오류: ${job.error}`
-  else if (saved === 0) message = `받으면 ${categoryLabels[category]} 전체의 성향 태그가 보이고 비슷한 기기 찾기 후보가 돼요(처음 한 번, 수 분~수십 분)`
-  else if (retryCount > 0) message = `실패 ${retryCount}개 — 나중에 자동으로 다시 시도해요`
+  if (running && !thisJob && job.queued?.includes(category)) message = t('device.dbQueued')
+  else if (running && !thisJob) message = t('device.dbOtherRunning')
+  else if (running && job.retrying) message = t('device.dbRetrying', { percent })
+  else if (running) message = t('device.dbRunning', { percent })
+  else if (thisJob && job.status === 'error') message = t('device.dbError', { error: job.error ?? '' })
+  else if (saved === 0) message = t('device.dbFirst', { category: categoryLabels[category] })
+  else if (retryCount > 0) message = t('device.dbRetryCount', { n: retryCount })
   // 파일이 없어 받을 수 없는 것은 따로 알려 준다(다시 시도하지 않음)
-  if (gone > 0 && !running) message = [message, `받을 수 없음 ${gone}개(파일 없음)`].filter(Boolean).join(' · ')
+  if (gone > 0 && !running) message = [message, t('device.dbGone', { n: gone })].filter(Boolean).join(' · ')
 
   return (
     <div className="data-box">
       <div className="row">
         <span className="small">
-          {title ?? '추천 데이터'} <strong>{saved.toLocaleString()}</strong>
-          {total > 0 && ` / ${total.toLocaleString()}개`}
+          {title ?? t('device.dbTitle')} <strong>{saved.toLocaleString()}</strong>
+          {total > 0 && t('device.dbOfTotal', { n: total.toLocaleString() })}
         </span>
         {running && thisJob ? (
           <button type="button" className="small" onClick={stopSummaryJob} disabled={job.status === 'stopping'}>
-            {job.status === 'stopping' ? '멈추는 중…' : '멈추기'}
+            {job.status === 'stopping' ? t('device.dbStopping') : t('device.dbStop')}
           </button>
         ) : (
           (total === 0 || saved < total) && (
             <button type="button" className="small primary" onClick={() => startSummaryJob(category)} disabled={running}>
-              {saved > 0 ? '이어 받기' : '받기 시작'}
+              {saved > 0 ? t('device.dbResume') : t('device.dbStart')}
             </button>
           )
         )}

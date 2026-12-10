@@ -1,6 +1,7 @@
 // 그래프 범례: 색 점(또는 회색 점선 = 목표·타깃)과 이름. FrChart는 범례를 그리지 않아서 필요한 곳에 붙인다.
 // onToggle을 주면 이름이 버튼이 되어 눌러서 그 곡선을 숨기고 보인다(숨긴 곡선은 흐리게 + 가운데 줄)
 import { seriesColor } from '../selection'
+import { t } from '../i18n'
 
 export interface LegendItem {
   /** 켜고 끌 때 쓰는 열쇠(없으면 label) */
@@ -42,7 +43,7 @@ export function ChartLegend({ items, hidden, onToggle }: Props) {
             type="button"
             className={off ? 'off' : undefined}
             aria-pressed={!off}
-            title={off ? '이 곡선 보이기' : '이 곡선 숨기기'}
+            title={off ? t('compare.showCurve') : t('compare.hideCurve')}
             onClick={() => onToggle(key)}
           >
             {swatch}

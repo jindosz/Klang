@@ -215,7 +215,7 @@ public class SystemEqService extends Service {
         if (cutoffs.length == 0 || cutoffs.length != gains.length) {
             releaseAll();
             saveLast(false);
-            publish(false, null, null, "EQ 값이 올바르지 않습니다(밴드 수가 맞지 않음)");
+            publish(false, null, null, getString(R.string.eq_bad_values));
             return;
         }
         try {
@@ -235,7 +235,7 @@ public class SystemEqService extends Service {
             // 실패한 EQ가 "켜짐"으로 저장되어 나중에(재부팅 복원 등) 다시 걸리지 않게
             releaseAll();
             saveLast(false);
-            publish(false, null, null, "EQ를 걸지 못했습니다: " + t.getMessage());
+            publish(false, null, null, getString(R.string.eq_apply_failed, t.getMessage()));
         }
     }
 
@@ -405,7 +405,7 @@ public class SystemEqService extends Service {
         NotificationManager manager = getSystemService(NotificationManager.class);
         if (manager.getNotificationChannel(CHANNEL_ID) == null) {
             manager.createNotificationChannel(
-                    new NotificationChannel(CHANNEL_ID, "폰 전체 EQ", NotificationManager.IMPORTANCE_LOW));
+                    new NotificationChannel(CHANNEL_ID, getString(R.string.eq_channel_name), NotificationManager.IMPORTANCE_LOW));
         }
         Notification notification = buildNotification();
         if (Build.VERSION.SDK_INT >= 34) {
@@ -426,15 +426,15 @@ public class SystemEqService extends Service {
                 this, 1, new Intent(this, SystemEqService.class).setAction(ACTION_OFF), PendingIntent.FLAG_IMMUTABLE);
         Status s = getStatus();
         String text = s.on
-                ? ("sessions".equals(s.mode) ? "재생 앱 신호 방식으로 적용 중" : "폰 전체 소리에 적용 중")
-                : "준비 중";
+                ? ("sessions".equals(s.mode) ? getString(R.string.eq_on_sessions) : getString(R.string.eq_on_global))
+                : getString(R.string.eq_preparing);
         return new Notification.Builder(this, CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.ic_media_play)
                 .setContentTitle(s.on && s.name != null ? "EQ: " + s.name : "EQ")
                 .setContentText(text)
                 .setContentIntent(open)
                 .addAction(new Notification.Action.Builder(
-                        Icon.createWithResource(this, android.R.drawable.ic_menu_close_clear_cancel), "끄기", off).build())
+                        Icon.createWithResource(this, android.R.drawable.ic_menu_close_clear_cancel), getString(R.string.eq_turn_off), off).build())
                 .setOngoing(true)
                 .build();
     }

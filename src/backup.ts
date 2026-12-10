@@ -7,6 +7,7 @@
 import type { EarBalance } from './earBalanceStore'
 import type { EarProfile } from './earEq'
 import type { CompareTab, Device, EqPreset, Measurement, Target } from './types'
+import { t } from './i18n'
 
 /** 백업 파일 안의 앱 표시. 앱 이름이 Klang으로 바뀌었어도(2026-11-22) 예전 백업과 맞게 그대로 둔다 */
 export const BACKUP_APP = 'audio-gear'
@@ -140,9 +141,9 @@ function parseEar(v: unknown): EarBackup | undefined {
 
 /** 모든 항목이 검사를 통과하는지. 하나라도 틀리면 몇 번째가 틀렸는지 알려준다 */
 function checkAll<T>(list: unknown, check: (v: unknown) => v is T, label: string): T[] {
-  if (!Array.isArray(list)) throw new Error(`${label} 목록이 없습니다.`)
+  if (!Array.isArray(list)) throw new Error(t('account.backupNoList', { label }))
   const bad = list.findIndex((v) => !check(v))
-  if (bad >= 0) throw new Error(`${label} ${bad + 1}번째 항목의 형식이 올바르지 않습니다.`)
+  if (bad >= 0) throw new Error(t('account.backupBadItem', { label, n: bad + 1 }))
   return list as T[]
 }
 
@@ -155,18 +156,18 @@ export function parseBackup(text: string): BackupData {
   try {
     raw = JSON.parse(text)
   } catch {
-    throw new Error('JSON 파일이 아닙니다.')
+    throw new Error(t('account.backupNotJson'))
   }
-  if (!isObject(raw) || raw.app !== BACKUP_APP) throw new Error('Klang 백업 파일이 아닙니다.')
+  if (!isObject(raw) || raw.app !== BACKUP_APP) throw new Error(t('account.backupNotKlang'))
   if (!isNumber(raw.version) || raw.version > BACKUP_VERSION) {
-    throw new Error('이 앱보다 새로운 버전에서 만든 백업입니다. 앱을 업데이트한 뒤 가져오세요.')
+    throw new Error(t('account.backupTooNew'))
   }
 
-  const devices = checkAll(raw.devices, isDevice, '기기')
-  const measurements = checkAll(raw.measurements, isMeasurement, '측정치')
-  const targets = checkAll(raw.targets, isTarget, '타깃')
+  const devices = checkAll(raw.devices, isDevice, t('account.backupDevices'))
+  const measurements = checkAll(raw.measurements, isMeasurement, t('account.backupMeasurements'))
+  const targets = checkAll(raw.targets, isTarget, t('account.backupTargets'))
   const measurementIds = new Set(measurements.map((m) => m.id))
-  const tabs = checkAll(raw.tabs, isTab, '비교 탭').map((tab) => ({
+  const tabs = checkAll(raw.tabs, isTab, t('account.backupTabs')).map((tab) => ({
     ...tab,
     selections: tab.selections.filter((s) => measurementIds.has(s.measurementId)),
   }))

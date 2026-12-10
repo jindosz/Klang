@@ -6,7 +6,7 @@
 
 AutoEQ·squig.link의 공개 측정치 1만 3천여 개를 검색해 그래프로 비교하고, 지금 쓰는 헤드폰·이어폰에 EQ를 걸어 다른 기기 소리를 미리 들어보는 앱입니다.
 
-- **무료 · 광고 없음 · 로그인 없이 바로 사용**
+- **무료 · 광고 없음 · 로그인 없이 바로 사용 · 한국어/영어 화면**(설정 → 언어)
 - **Windows PC 앱**: [Releases → pc-latest](https://github.com/jindosz/Klang/releases/tag/pc-latest) ([설치 안내](docs/pc-install.md))
 - **안드로이드 앱**: [Releases → android-latest](https://github.com/jindosz/Klang/releases/tag/android-latest) ([설치 안내](docs/android-install.md))
 - **웹 (PC · 폰 브라우저)**: **https://jindosz.github.io/Klang/** (홈 화면에 설치 가능)

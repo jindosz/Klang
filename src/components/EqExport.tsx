@@ -2,6 +2,7 @@
 // "EQ로 들어보기" 팝업과 EQ 화면이 같이 쓴다.
 import { useState } from 'react'
 import { defaultApp, detectPlatform, EQ_APPS, eqText, type EqApp, type EqSettings } from '../eqExport'
+import { t } from '../i18n'
 import { isAndroidApp, saveTextFile } from '../platform'
 import { Help } from './Help'
 import { SegmentedGroup } from './SegmentedGroup'
@@ -71,7 +72,7 @@ export function EqExport({ eq, name }: Props) {
   const body = (
     <>
       <div className="row">
-        <SegmentedGroup label="EQ 앱">
+        <SegmentedGroup label={t('eq.appLabel')}>
           {(Object.keys(EQ_APPS) as EqApp[]).map((key) => (
             <button
               key={key}
@@ -85,9 +86,9 @@ export function EqExport({ eq, name }: Props) {
           ))}
         </SegmentedGroup>
       </div>
-      {platform === 'ios' && <p className="warning small">iPhone은 다른 앱 소리에 EQ를 걸 수 없어요</p>}
+      {platform === 'ios' && <p className="warning small">{t('eq.iosWarn')}</p>}
       {/* 넣는 방법은 처음 한 번만 보면 되니 접어 둔다 */}
-      <Help label="넣는 방법">
+      <Help label={t('eq.howTo')}>
         <ol className="howto">
           {EQ_APPS[app].howto.map((line) => (
             <li key={line}>{line}</li>
@@ -97,22 +98,22 @@ export function EqExport({ eq, name }: Props) {
       <textarea className="eq-text" readOnly value={text} rows={4} />
       <div className="row">
         <button type="button" className="primary" onClick={handleCopy}>
-          {copiedText === text ? '복사됨' : '복사'}
+          {copiedText === text ? t('eq.copied') : t('eq.copy')}
         </button>
         <button type="button" onClick={handleSave}>
-          파일로 저장
+          {t('eq.saveFile')}
         </button>
         {shareable && (
-          <button type="button" onClick={handleShare} title="폰의 공유 메뉴로 다른 앱에 파일 보내기">
-            공유
+          <button type="button" onClick={handleShare} title={t('eq.shareTitle')}>
+            {t('eq.share')}
           </button>
         )}
         {shareFailed && (
           <span className="error small">
-            {isAndroidApp() ? '내보내지 못했어요. 복사를 써 주세요.' : '공유하지 못했어요. "파일로 저장"을 써 주세요.'}
+            {isAndroidApp() ? t('eq.shareFailAndroid') : t('eq.shareFail')}
           </span>
         )}
-        {copyFailed && <span className="error small">자동 복사가 막혔어요. 선택된 글을 직접 복사하세요.</span>}
+        {copyFailed && <span className="error small">{t('eq.copyBlocked')}</span>}
       </div>
     </>
   )
@@ -121,14 +122,14 @@ export function EqExport({ eq, name }: Props) {
   if (isAndroidApp()) {
     return (
       <details className="export-box">
-        <summary>다른 EQ 앱으로 내보내기</summary>
+        <summary>{t('eq.exportOther')}</summary>
         {body}
       </details>
     )
   }
   return (
     <>
-      <h3>EQ 앱에 넣기</h3>
+      <h3>{t('eq.putInApp')}</h3>
       {body}
     </>
   )
